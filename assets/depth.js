@@ -24,8 +24,7 @@
     return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
   float fbm(vec2 p){ float v = 0.0, a = 0.5; mat2 m = mat2(1.6, 1.2, -1.2, 1.6);
     for (int i = 0; i < 4; i++){ v += a * n(p); p = m * p; a *= 0.5; } return v; }
-  void main(){
-    vec2 uv0 = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+  vec3 scene(vec2 uv0){
     // Black hole around the oneside star: space swirls (frame dragging) and bends light (gravitational lens)
     vec2 d0 = uv0 - uIgP; float r0 = length(d0);
     float ang = uSw / (r0 + 0.08); float ca = cos(ang), sa = sin(ang);
@@ -97,13 +96,45 @@
     }
     c *= (1.0 - uDim) * born;
     c += vec3(0.55, 0.65, 0.95) * front * 0.22;
-    vec3 col = mix(c, lc, uLight);
+    return mix(c, lc, uLight);
+  }
+  // ---- Liquid glass: every glass panel on the page is a real slab of glass over this sky.
+  // Inside a panel the sky is refracted toward the rim (Snell-like bend), split into RGB at the edge,
+  // and lit by a thin rim light from the top-left, like a thick pane catching the light.
+  uniform vec4 uG[16]; uniform float uGR[16]; uniform float uGN;
+  float sdRB(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
+  void main(){
+    vec2 uv0 = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+    float best = 1.0; vec4 G = vec4(0.0); float GR = 0.0;
+    for (int i = 0; i < 16; i++) {
+      if (float(i) >= uGN) break;
+      vec4 g = uG[i]; float d = sdRB(uv0 - g.xy, g.zw, uGR[i]);
+      if (d < 0.0) { best = d; G = g; GR = uGR[i]; }
+    }
+    vec3 col;
+    if (best < 0.0) {
+      vec2 lp = uv0 - G.xy; float e = -best, ep = 0.0012;
+      vec2 nrm = normalize(vec2(sdRB(lp + vec2(ep, 0.0), G.zw, GR) - sdRB(lp - vec2(ep, 0.0), G.zw, GR),
+                                sdRB(lp + vec2(0.0, ep), G.zw, GR) - sdRB(lp - vec2(0.0, ep), G.zw, GR)) + 1e-6);
+      float bev = clamp(min(G.z, G.w) * 0.5, 0.01, 0.07);
+      float f = exp(-e / (bev * 0.45));
+      // the whole slab magnifies a little (a lens), and the rim bends the sky hard
+      vec2 off = -lp * 0.06 - nrm * f * bev * 1.9;
+      if (f > 0.03) col = vec3(scene(uv0 + off * 1.22).r, scene(uv0 + off).g, scene(uv0 + off * 0.8).b);
+      else col = scene(uv0 + off);
+      vec2 L = normalize(vec2(-0.55, 0.85)); float lit = dot(nrm, L);
+      col = col * 1.05 + vec3(0.010, 0.014, 0.030);                                   // the body of the glass
+      col += vec3(0.62, 0.72, 1.0) * f * max(0.0, lit) * 0.14;                          // sheen on the lit shoulder
+      col *= 1.0 - f * max(0.0, -lit) * 0.28;                                          // thickness on the far side
+      col += vec3(0.88, 0.93, 1.0) * smoothstep(0.0032, 0.0, e) * (0.35 + 0.4 * max(0.0, lit));   // crisp rim light
+    } else col = scene(uv0);
     col += (h(gl_FragCoord.xy + uTime) - 0.5) / 255.0;
     gl_FragColor = vec4(col, 1.0);
   }`;
 
   const DUST_VS = `attribute vec4 a;
-  uniform float uZ, uTime, uDpr, uLight, uIg, uS, uR, uDim, uSw, uRh, uL; uniform vec2 uRes, uMouse, uIgP;
+  uniform float uZ, uTime, uDpr, uLight, uIg, uS, uR, uDim, uSw, uRh, uL, uGN; uniform vec2 uRes, uMouse, uIgP; uniform vec4 uG[16]; uniform float uGR[16];
+  float sdRB(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
   varying float vA; varying float vT; varying float vG;
   const float D = 6.0;
   void main(){
@@ -118,6 +149,13 @@
     dd = vec2(cn * dd.x - sn * dd.y, sn * dd.x + cn * dd.y) * (1.0 - uL * 0.3);
     float swallowed = uL > 0.0 ? smoothstep(uRh * 1.05, uRh * 1.6, rr) : 1.0;
     pr = ip + dd / uS;                              // pulled into the star, or flung out of it
+    gl_Position = vec4(pr.x * uRes.y / uRes.x, pr.y, 0.0, 1.0);
+    // seen through a glass panel, a star is displaced exactly as the sky behind it is
+    { vec2 u = pr * 0.5; for (int i = 0; i < 16; i++) { if (float(i) >= uGN) break; vec4 g = uG[i]; float dd = sdRB(u - g.xy, g.zw, uGR[i]);
+        if (dd < 0.0) { vec2 lp = u - g.xy; float ep = 0.0012;
+          vec2 nr = normalize(vec2(sdRB(lp + vec2(ep, 0.0), g.zw, uGR[i]) - sdRB(lp - vec2(ep, 0.0), g.zw, uGR[i]), sdRB(lp + vec2(0.0, ep), g.zw, uGR[i]) - sdRB(lp - vec2(0.0, ep), g.zw, uGR[i])) + 1e-6);
+          float bev = clamp(min(g.z, g.w) * 0.5, 0.01, 0.07), f = exp(dd / (bev * 0.45));
+          pr += (lp * 0.06 + nr * f * bev * 1.9) * 2.0; } } }
     gl_Position = vec4(pr.x * uRes.y / uRes.x, pr.y, 0.0, 1.0);
     vec2 sp = pr * 0.5;
     float wd = length(sp - uIgP) + d * 0.32;
@@ -194,6 +232,34 @@
 
   // "The source of light": a oneside star asks the sky to answer
   let igAt = -1, igP = [0, 0], zClock = 0, lastNow = performance.now(), hold = 1;
+  // the glass panels currently over the sky (largest first), as rounded rectangles in sky coordinates
+  const GLASS = ".tile, .glass, .glass-xl, .btn-glass, .jh-pill";   // floating bars (menu, dock) stay frosted: they pass over text
+  let gEls = [], gAt = 0, gN = 0, gKey = "", onSet = new Set();
+  const gArr = new Float32Array(64), gR = new Float32Array(16);
+  const glassPass = (now, vw, vh) => {
+    if (light > 0.5 || reduce) { if (onSet.size) { onSet.forEach((el) => el.classList.remove("lg-on")); onSet.clear(); } gN = 0; gKey = ""; return; }
+    if (now - gAt > 1200) { gEls = [...document.querySelectorAll(GLASS)]; gAt = now; }
+    const vis = [];
+    for (const el of gEls) {
+      const r = el.getBoundingClientRect();
+      if (r.width < 24 || r.height < 18 || r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) continue;
+      const cs = el._gcs || (el._gcs = getComputedStyle(el));
+      if (cs.visibility === "hidden" || cs.display === "none" || +cs.opacity < 0.05) continue;
+      vis.push([el, r]);
+    }
+    vis.sort((a, b) => b[1].width * b[1].height - a[1].width * a[1].height);
+    const take = vis.slice(0, 16), next = new Set(take.map((v) => v[0]));
+    onSet.forEach((el) => { if (!next.has(el)) el.classList.remove("lg-on"); });
+    next.forEach((el) => { if (!onSet.has(el)) el.classList.add("lg-on"); });
+    onSet = next; gN = take.length; let key = "";
+    take.forEach(([el, r], i) => {
+      const rad = Math.min(parseFloat(el._gcs.borderTopLeftRadius) || 0, r.width / 2, r.height / 2);
+      gArr[i * 4] = (r.left + r.width / 2 - vw / 2) / vh; gArr[i * 4 + 1] = -(r.top + r.height / 2 - vh / 2) / vh;
+      gArr[i * 4 + 2] = r.width / 2 / vh; gArr[i * 4 + 3] = r.height / 2 / vh; gR[i] = rad / vh;
+      key += (r.left | 0) + "," + (r.top | 0) + "," + (r.width | 0) + ";";
+    });
+    gKey = key;
+  };
   let bangAt = -1;
   window.BJ_bang = (x, y) => { const vw = innerWidth || 1, vh = innerHeight || 1; igP = [(x - vw / 2) / vh, -(y - vh / 2) / vh]; bangAt = performance.now(); goAt = -1; igAt = -1; };
   let goAt = -1;
@@ -242,8 +308,9 @@
 
     gl.disable(gl.BLEND);
     const scr = (scrollY / docH()) * 1.0 + sm * 0.05;
+    glassPass(now, innerWidth || 1, innerHeight || 1);
     const busy = bt >= 0 || ig >= 0 || (light !== wantLight) || reduce || !fbOk;
-    const moved = !vKey || Math.abs(scr - vKey[0]) > 0.0004 || Math.abs(mx - vKey[1]) > 0.002 || Math.abs(my - vKey[2]) > 0.002;
+    const moved = !vKey || vKey[3] !== gKey || Math.abs(scr - vKey[0]) > 0.0004 || Math.abs(mx - vKey[1]) > 0.002 || Math.abs(my - vKey[2]) > 0.002;
     const fresh = busy || moved || veilAt < 0 || now - veilAt > 32;
     if (fresh) {
       if (fbOk && !busy) gl.bindFramebuffer(gl.FRAMEBUFFER, veilFb);
@@ -254,11 +321,12 @@
       gl.uniform2f(veil.u.uRes, W, H); gl.uniform1f(veil.u.uTime, reduce ? 20 : zClock);
       gl.uniform1f(veil.u.uScroll, (scrollY / docH()) * 1.0 + sm * 0.05);
       gl.uniform2f(veil.u.uMouse, mx, my); gl.uniform1f(veil.u.uLight, light);
+      gl.uniform1f(veil.u.uGN, gN); if (gN) { gl.uniform4fv(veil.u["uG[0]"], gArr); gl.uniform1fv(veil.u["uGR[0]"], gR); }
       gl.uniform1f(veil.u.uIg, wave); gl.uniform1f(veil.u.uDim, Math.max(dim, bdim)); gl.uniform1f(veil.u.uS, S); gl.uniform1f(veil.u.uR, Rv); gl.uniform1f(veil.u.uSw, Sw); gl.uniform1f(veil.u.uTh, Th); gl.uniform1f(veil.u.uRh, Rh); gl.uniform1f(veil.u.uL, BL); gl.uniform2f(veil.u.uIgP, igP[0], igP[1]);
       const ss = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       gl.disableVertexAttribArray(lp);
-      if (fbOk && !busy) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); veilAt = now; vKey = [scr, mx, my]; }
+      if (fbOk && !busy) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); veilAt = now; vKey = [scr, mx, my, gKey]; }
       else veilAt = -1;
     }
     if (fbOk && !busy) {
@@ -275,7 +343,7 @@
     const la = gl.getAttribLocation(dust.p, "a");
     gl.enableVertexAttribArray(la); gl.vertexAttribPointer(la, 4, gl.FLOAT, false, 0, 0);
     gl.uniform1f(dust.u.uZ, (reduce ? 0 : zClock * 0.12 + 4.2 * (1 - Math.exp(-t / 0.7))) + sm * 1.6 + (reduce ? 0 : travel));
-    gl.uniform1f(dust.u.uIg, wave); gl.uniform1f(dust.u.uS, S); gl.uniform1f(dust.u.uR, Rv); gl.uniform1f(dust.u.uDim, bdim); gl.uniform1f(dust.u.uSw, Sw); gl.uniform1f(dust.u.uRh, Rh); gl.uniform1f(dust.u.uL, BL); gl.uniform2f(dust.u.uIgP, igP[0], igP[1]);
+    gl.uniform1f(dust.u.uIg, wave); gl.uniform1f(dust.u.uGN, gN); if (gN && dust.u["uG[0]"]) { gl.uniform4fv(dust.u["uG[0]"], gArr); gl.uniform1fv(dust.u["uGR[0]"], gR); } gl.uniform1f(dust.u.uS, S); gl.uniform1f(dust.u.uR, Rv); gl.uniform1f(dust.u.uDim, bdim); gl.uniform1f(dust.u.uSw, Sw); gl.uniform1f(dust.u.uRh, Rh); gl.uniform1f(dust.u.uL, BL); gl.uniform2f(dust.u.uIgP, igP[0], igP[1]);
     gl.uniform1f(dust.u.uTime, reduce ? 0 : zClock); gl.uniform1f(dust.u.uDpr, dpr * (mobile ? 0.75 : 0.9));
     gl.uniform2f(dust.u.uRes, W, H); gl.uniform2f(dust.u.uMouse, mx, my); gl.uniform1f(dust.u.uLight, light);
     gl.drawArrays(gl.POINTS, 0, N);

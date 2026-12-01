@@ -676,19 +676,26 @@
         hint.innerHTML = `<i></i><i></i><span>${t("bang.touch")}</span>`;
         document.body.appendChild(hint);
       });
-      const go = () => {   // the bang
+      const go = () => {   // the bang: the star becomes pure white light that fills everything
         if (!waiting) return; waiting = false;
         removeEventListener("pointerdown", go); removeEventListener("keydown", key);
         hint?.remove(); lone.getAnimations().forEach((a) => a.cancel());
-        window.BJ_bangGo?.(); bloom(); haptic(12);
-        flash.animate([{ opacity: 0 }, { opacity: 1, offset: .07 }, { opacity: .3, offset: .32 }, { opacity: 0 }], { duration: 2000, easing: "ease-out", fill: "forwards" });
-        lone.animate([{ transform: "scale(.9)", filter: "brightness(2.6) drop-shadow(0 0 40px #fff)" }, { transform: "scale(1.08)", filter: "brightness(1.5) drop-shadow(0 0 26px #fff)", offset: .3 }, { transform: "scale(1)", filter: "brightness(1)" }],
-          { duration: 2400, easing: "cubic-bezier(.16,1,.3,1)", fill: "forwards" });
-        dark.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 2000, easing: "ease-out", fill: "forwards" });
-        // everything returns exactly the way it left: the same paths, played backwards
-        let back = 0;
-        setTimeout(() => { anims.forEach((a) => { const t = a.effect.getComputedTiming(); back = Math.max(back, t.endTime || 0); a.playbackRate = reduce ? -4 : -1.15; a.play(); }); }, reduce ? 150 : 1300);
-        setTimeout(() => finish && finish(), reduce ? 1200 : 1300 + 2700);
+        bloom(); haptic(14);
+        const white = document.createElement("div"); white.className = "bang-white";
+        white.style.setProperty("--x", sx + "px"); white.style.setProperty("--y", sy + "px"); document.body.appendChild(white);
+        lone.animate([{ transform: "scale(.9)", filter: "brightness(1)" }, { transform: "scale(1.6)", filter: "brightness(4) drop-shadow(0 0 60px #fff)" }], { duration: 650, easing: "cubic-bezier(.5,0,.8,.4)", fill: "forwards" });
+        const R = Math.hypot(Math.max(sx, innerWidth - sx), Math.max(sy, innerHeight - sy)) + 40;
+        white.animate([{ clipPath: `circle(0px at ${sx}px ${sy}px)`, opacity: 1 }, { clipPath: `circle(${R}px at ${sx}px ${sy}px)`, opacity: 1 }],
+          { duration: reduce ? 200 : 750, easing: "cubic-bezier(.6,0,.4,1)", fill: "forwards" });
+        setTimeout(() => {   // inside the light, everything is already back in its place
+          anims.forEach((a) => a.cancel()); anims = [];
+          dark.remove(); lone.getAnimations().forEach((a) => a.cancel());   // the star is simply back, inside the light
+          window.BJ_bangGo?.();
+        }, reduce ? 220 : 900);
+        setTimeout(() => {   // the light slowly lets go, and the page is there
+          white.animate([{ opacity: 1 }, { opacity: 0 }], { duration: reduce ? 300 : 1800, easing: "cubic-bezier(.3,0,.2,1)", fill: "forwards" });
+        }, reduce ? 260 : 1250);
+        setTimeout(() => { white.remove(); finish && finish(); }, reduce ? 700 : 3200);
       };
       const key = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
       setTimeout(() => { addEventListener("pointerdown", go); addEventListener("keydown", key); }, 400);

@@ -1342,3 +1342,11 @@ main, .footer, .nav, .sig-word, .sig-line, .join-dock { transition: opacity 1.1s
 }
 [data-theme="light"] .jh-pill { color: #0b1426; background: rgba(255,255,255,.75); }
 @media (prefers-reduced-motion: reduce) { .jh-pill { animation: none; } }
+
+/* ===================== v32 — liquid glass ===================== */
+/* panels that the sky renders as real glass become clear: no frosting, no tint layer,
+   just a faint top light and a hairline edge — the refraction underneath does the rest */
+.lg-on { background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,0) 38%) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.lg-on.btn-glass, .lg-on.jh-pill { background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.01)) !important; }
+.bang-white { position: fixed; inset: 0; z-index: 400; pointer-events: none; background: radial-gradient(circle at var(--x) var(--y), #fff 0, #fff 40%, #f4f7ff 70%, #eef2ff 100%); clip-path: circle(0 at 50% 50%); }
