@@ -38,9 +38,9 @@
     vec2 r = vec2(fbm(p + 3.2 * q + vec2(1.7, 9.2) + 0.15 * t), fbm(p + 3.2 * q + vec2(8.3, 2.8) - 0.12 * t));
     float f = fbm(p + 2.6 * r);
 
-    vec3 base = vec3(0.014, 0.030, 0.078);
-    vec3 deep = vec3(0.036, 0.082, 0.210);
-    vec3 blue = vec3(0.085, 0.170, 0.400);
+    vec3 base = vec3(0.007, 0.014, 0.040);
+    vec3 deep = vec3(0.022, 0.050, 0.140);
+    vec3 blue = vec3(0.052, 0.108, 0.270);
     vec3 ice  = vec3(0.80, 0.84, 0.92);
     vec3 c = base;
     c = mix(c, deep, smoothstep(0.25, 0.95, f) * 0.9);
@@ -48,7 +48,7 @@
     c += ice * pow(smoothstep(0.55, 1.0, f * r.x * 1.25), 3.0) * 0.10;
     float shaft = 0.0;
     c *= 1.0 - 0.6 * dot(uv * 0.85, uv * 0.85);
-    c *= 0.82;
+    c *= 0.74;
 
     // deep field: three star layers at different distances, each drifting at its own speed
     for (int L = 0; L < 3; L++) {
@@ -237,7 +237,7 @@
   let gEls = [], gAt = 0, gN = 0, gKey = "", onSet = new Set();
   const gArr = new Float32Array(64), gR = new Float32Array(16);
   const glassPass = (now, vw, vh) => {
-    if (light > 0.5 || reduce) { if (onSet.size) { onSet.forEach((el) => el.classList.remove("lg-on")); onSet.clear(); } gN = 0; gKey = ""; return; }
+    if (true || light > 0.5 || reduce) { if (onSet.size) { onSet.forEach((el) => el.classList.remove("lg-on")); onSet.clear(); } gN = 0; gKey = ""; return; }
     if (now - gAt > 1200) { gEls = [...document.querySelectorAll(GLASS)]; gAt = now; }
     const vis = [];
     for (const el of gEls) {

@@ -111,10 +111,6 @@
       ctx.fillStyle = core; ctx.beginPath(); ctx.arc(c.X, c.Y, (c.c ? 6 : 4) * Math.min(1.4, c.k) * (hover === c ? 1.6 : 1), 0, 6.2832); ctx.fill();
     }
     ctx.globalCompositeOperation = "source-over";
-    if (!mobile) {
-      ctx.textAlign = "center"; ctx.font = "600 12px Inter, -apple-system, sans-serif";
-      for (const c of caps) if (c.c && c.k > 0.2) { ctx.fillStyle = `rgba(${ink},.78)`; ctx.fillText(c.n, c.X, c.Y - 12 * Math.min(1.3, c.k)); }
-    }
   }
 
   // hover / tap
@@ -123,15 +119,25 @@
   const setHover = (c) => {
     if (c === hover) return; hover = c;
     if (!c) { tip.classList.remove("on"); return; }
-    tip.textContent = c.n; tip.classList.toggle("contact", !!c.c); place(); tip.classList.add("on"); snd().sel?.();
+    const iso = ISO[c.n];
+    tip.innerHTML = ""; tip.append(c.n); if (iso) { const g = document.createElement("span"); g.className = "mt-go"; g.textContent = "›"; tip.append(g); }
+    tip.classList.toggle("link", !!iso); tip.dataset.iso = iso || "";
+    tip.classList.toggle("contact", !!c.c); place(); tip.classList.add("on"); snd().sel?.();
   };
+  // countries with a profile in the Law Atlas: the name becomes a door to it
+  const ISO = { Ankara: "TR", Paris: "FR", Rome: "IT", Madrid: "ES", Berlin: "DE", Kyiv: "UA", Bucharest: "RO", "Chișinău": "MD" };
+  tip.addEventListener("click", () => { const iso = tip.dataset.iso; if (!iso) return;
+    const root = document.querySelector(".nav-logo")?.getAttribute("href") || "./";
+    location.href = (root === "./" ? "" : root) + "atlas/?c=" + iso + "#profiles"; });
   stage.addEventListener("pointermove", (e) => {
+    if (e.target.closest(".map-tip")) return;
     const r = stage.getBoundingClientRect();
     tmx = ((e.clientX - r.left) / r.width) * 2 - 1; tmy = ((e.clientY - r.top) / r.height) * 2 - 1;
     if (e.pointerType === "mouse") setHover(pick(e.clientX - r.left, e.clientY - r.top));
   });
   stage.addEventListener("pointerleave", () => { tmx = tmy = 0; setHover(null); });
   stage.addEventListener("pointerdown", (e) => {
+    if (e.target.closest(".map-tip")) return;
     const r = stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     let bi = -1, bd = 1e9;
     for (let i = 0; i < N; i++) { const d = (sx[i] - x) ** 2 + (sy[i] - y) ** 2; if (d < bd) { bd = d; bi = i; } }
