@@ -870,8 +870,10 @@
     if (foot) new IntersectionObserver(([e]) => { footIn = e.isIntersecting; upd(); }).observe(foot);
     let joinIn = false; const jsec = $("#join, .wd-end");
     if (jsec) new IntersectionObserver(([e]) => { joinIn = e.isIntersecting; upd(); }, { threshold: 0.25 }).observe(jsec);
-    const upd = () => dock.classList.toggle("on", !closed && !footIn && !joinIn && scrollY > innerHeight * 0.7 && !document.body.classList.contains("lang-open"));
-    onS(upd); upd();
+    // it never covers what you are reading: it steps aside while you scroll and returns when you pause
+    let idle = true, idleT = 0;
+    const upd = () => dock.classList.toggle("on", idle && !closed && !footIn && !joinIn && scrollY > innerHeight * 0.7 && !document.body.classList.contains("lang-open"));
+    onS(() => { idle = false; upd(); clearTimeout(idleT); idleT = setTimeout(() => { idle = true; upd(); }, 1400); }); upd();
     $(".jd-x", dock).addEventListener("click", () => { closed = true; try { sessionStorage.setItem("bj-dock", "0"); } catch {} upd(); snd.tap(); });
     $("a", dock).addEventListener("click", () => snd.tap());
   }

@@ -1853,3 +1853,20 @@ html.open-on:not(.open-out) main, html.open-on:not(.open-out) .nav { animation: 
 .ig-live .ig-crop { position: relative; overflow: hidden; border-radius: 26px; }
 .ig-live iframe { position: relative; width: 100%; border: 0; display: block; }
 .ig-live::after { content: ""; position: absolute; inset: 0; border-radius: 26px; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), inset 0 -60px 60px -40px rgba(5,9,26,.55); }
+
+/* ===================== v45 — fixes ===================== */
+/* the sky always fills the window, whatever the window does */
+.depth { left: 0; top: 0; right: 0; bottom: 0; width: 100% !important; height: 100% !important; }
+/* the bar is solid when scrolled: nothing ghosts through it */
+html:not([data-theme="light"]) .nav.scrolled, html:not([data-theme="light"]) .nav.open { background: #02050f !important; box-shadow: 0 16px 28px -4px rgba(2,5,15,.9) !important; }
+[data-theme="light"] .nav.scrolled { background: #f7f9fc !important; box-shadow: 0 16px 28px -4px rgba(247,249,252,.95) !important; }
+/* the principles come out of the depth, but are crisp wherever you can read them */
+.maxim .wrap { filter: blur(calc(clamp(0, (0.45 - var(--p)) / 0.45, 1) * 6px)); opacity: clamp(0, calc(var(--p) * 1.8), 1); }
+/* the oneside star stands in its own light: no hairlines through the section */
+.os-hero::before, .os-hero::after { display: none !important; }
+/* the join heading never overlaps its label */
+.join .eyebrow { display: block; margin-bottom: 18px; }
+/* the invitation is smaller and only comes back when you pause */
+.join-dock { transform-origin: 50% 100%; transition: opacity .5s var(--ease), transform .6s cubic-bezier(.16,1,.3,1) !important; }
+.join-dock:not(.on) { opacity: 0; transform: translate(-50%, 16px) scale(.94) !important; pointer-events: none; }
+.join-dock.on { scale: .92; }

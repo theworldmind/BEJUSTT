@@ -327,12 +327,13 @@
   gl.bindBuffer(gl.ARRAY_BUFFER, dustBuf);
   gl.bufferData(gl.ARRAY_BUFFER, pts, gl.STATIC_DRAW);
 
-  let VW = 1, VH = 1, volTex = null, volFb = null, volSteps = mobile ? 22 : 32, perfN = 0, perfT = 0, perfLast = performance.now();
+  let lastVW = 0, lastVH = 0, VW = 1, VH = 1, volTex = null, volFb = null, volSteps = mobile ? 22 : 32, perfN = 0, perfT = 0, perfLast = performance.now();
   let W = 0, H = 0, dpr = 1, veilTex = null, veilFb = null, fbOk = false, veilAt = -1, vKey = null;
   const resize = () => {
     dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.5);
     const scale = mobile ? 0.8 : 0.85;
     const vw = innerWidth || document.documentElement.clientWidth || screen.width, vh = innerHeight || document.documentElement.clientHeight || screen.height;
+    lastVW = vw; lastVH = vh;
     W = Math.max(1, Math.round(vw * dpr * scale)); H = Math.max(1, Math.round(vh * dpr * scale));
     canvas.width = W; canvas.height = H; gl.viewport(0, 0, W, H);
     // the nebula is kept in a texture: it drifts so slowly that it only needs a fresh render
@@ -401,6 +402,7 @@
   const docH = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
 
   function frame(now) {
+    if (innerWidth !== lastVW || innerHeight !== lastVH) resize();
     // in-app browsers (Instagram, etc.) can report a 0×0 viewport at first: keep checking until real
     if (W <= 2 || H <= 2 || Math.abs(canvas.width / Math.max(1, innerWidth) - dpr * (mobile ? 0.8 : 0.85)) > 0.2) resize();
     const t = (now - t0) / 1000;
