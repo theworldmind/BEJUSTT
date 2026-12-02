@@ -160,7 +160,39 @@
     parts.forEach((p, i) => { if (i) { const im = document.createElement("img"); im.className = "bj-word"; im.src = ROOT + "assets/logo-sm.png"; im.alt = "Bejustt"; el.append(im); } if (p) el.append(p); });
   });
 
-  const all = () => { drawProfiles(); drawCompare(); drawDict(); drawCal(); logoize(); };
+  /* ---------- Menu (phones): a full sheet of deep glass; the two lines melt into one, never a cross ---------- */
+  const MENU = [["publications/", "nav.pub", "hm.d1"], ["academy/", "nav.acad", "hm.d2"], ["atlas/", "nav.atlas", "hm.d3"],
+    ["opportunities/", "nav.opp", "hm.d4"], ["events/", "nav.events", "hm.d5"], ["voices/", "nav.voices", "vo.c2d"], ["community/", "nav.comm", "hm.d6"]];
+  const MORE = [["magazine/", "nav.mag"], ["#about", "nav.about"], ["app/", "nav.app"], ["principles/", "nav.princ"], ["press/", "nav.press"]];
+  let menu = null;
+  const here = location.pathname.replace(/index\.html$/, "");
+  const fillMenu = () => { if (!menu) return; $$("[data-k]", menu).forEach((el) => (el.textContent = t(el.dataset.k))); };
+  const buildMenu = () => {
+    menu = document.createElement("div"); menu.className = "msheet"; menu.setAttribute("role", "dialog"); menu.setAttribute("aria-modal", "true");
+    menu.innerHTML = `<nav class="ms-main">${MENU.map(([u, k, d], i) => `<a href="${ROOT + u}" style="--i:${i}"${here.endsWith("/" + u) ? ' aria-current="page"' : ""}><b data-k="${k}"></b><small data-k="${d}"></small><span aria-hidden="true">›</span></a>`).join("")}</nav>
+      <div class="ms-more" style="--i:${MENU.length}">${MORE.map(([u, k]) => `<a href="${ROOT + u}" data-k="${k}"></a>`).join("")}</div>
+      <a class="ms-cta" style="--i:${MENU.length + 1}" href="https://ig.me/m/bejustt.law" target="_blank" rel="noopener" data-k="nav.join"></a>`;
+    document.body.appendChild(menu); fillMenu();
+    menu.addEventListener("click", (e) => { if (e.target.closest("a")) close(); });
+  };
+  const nav = $(".nav"), tog = $(".nav-toggle");
+  const open = () => { if (!menu) buildMenu(); document.documentElement.classList.add("menu-open"); nav?.classList.add("open"); tog?.setAttribute("aria-expanded", "true"); requestAnimationFrame(() => menu.classList.add("on")); snd().open?.(); };
+  const close = () => { if (!menu) return; menu.classList.remove("on"); document.documentElement.classList.remove("menu-open"); nav?.classList.remove("open"); tog?.setAttribute("aria-expanded", "false"); };
+  window.BJ_menu = { toggle: () => (menu?.classList.contains("on") ? (close(), snd().tap?.()) : open()), close };
+  addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+  addEventListener("resize", () => { if (innerWidth > 760) close(); });
+
+  /* ---------- Desktop menu: a soft pill of light glides to whatever you point at ---------- */
+  const links = $(".nav-links");
+  if (links && matchMedia("(hover: hover)").matches) {
+    const pill = document.createElement("span"); pill.className = "nav-pill"; links.prepend(pill);
+    const go = (a) => { if (!a) { pill.style.opacity = "0"; return; } const r = a.getBoundingClientRect(), p = links.getBoundingClientRect();
+      pill.style.opacity = "1"; pill.style.transform = `translate(${r.left - p.left}px, ${r.top - p.top}px)`; pill.style.width = r.width + "px"; pill.style.height = r.height + "px"; };
+    links.addEventListener("pointerover", (e) => { const a = e.target.closest("a:not(.nav-cta)"); if (a) go(a); });
+    links.addEventListener("pointerleave", () => go(null));
+  }
+
+  const all = () => { fillMenu(); drawProfiles(); drawCompare(); drawDict(); drawCal(); logoize(); };
   document.addEventListener("bj:lang", () => setTimeout(all));
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(all)); else setTimeout(all);
 })();

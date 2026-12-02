@@ -281,6 +281,7 @@
   /* ---------- Navigation ---------- */
   const nav = $(".nav"), toggle = $(".nav-toggle");
   toggle?.addEventListener("click", () => {
+    if (window.BJ_menu) { window.BJ_menu.toggle(); return; }
     const open = nav.classList.toggle("open");
     toggle.setAttribute("aria-expanded", open); snd.tap();
   });

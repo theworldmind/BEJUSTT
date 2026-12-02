@@ -18,12 +18,14 @@
 
   const VEIL_VS = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
   const VEIL_FS = `precision ${precision} float;
-  uniform vec2 uRes; uniform float uTime, uScroll, uLight, uIg, uDim, uS, uR, uSw, uTh, uRh, uL; uniform vec2 uMouse, uIgP;
+  uniform vec2 uRes; uniform float uTime, uScroll, uFly, uLight, uIg, uDim, uS, uR, uSw, uTh, uRh, uL; uniform vec2 uMouse, uIgP;
   float h(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
   float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
     return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
   float fbm(vec2 p){ float v = 0.0, a = 0.5; mat2 m = mat2(1.6, 1.2, -1.2, 1.6);
     for (int i = 0; i < 4; i++){ v += a * n(p); p = m * p; a *= 0.5; } return v; }
+  float fbm5(vec2 p){ float v = 0.0, a = 0.5; mat2 m = mat2(1.6, 1.2, -1.2, 1.6);
+    for (int i = 0; i < 6; i++){ v += a * n(p); p = m * p; a *= 0.5; } return v; }
   vec3 scene(vec2 uv0){
     // Black hole around the oneside star: space swirls (frame dragging) and bends light (gravitational lens)
     vec2 d0 = uv0 - uIgP; float r0 = length(d0);
@@ -33,45 +35,62 @@
     // Big Bang: the whole sky is pulled into (S>1) or flung out of the star
     vec2 uv = uIgP + d1 * uS;
     float t = uTime * 0.035;
-    vec2 p = uv * 1.35 + vec2(0.0, -uScroll * 1.6) + uMouse * 0.06;
-    vec2 q = vec2(fbm(p + vec2(0.0, t)), fbm(p + vec2(5.2, 1.3) - t));
-    vec2 r = vec2(fbm(p + 3.2 * q + vec2(1.7, 9.2) + 0.15 * t), fbm(p + 3.2 * q + vec2(8.3, 2.8) - 0.12 * t));
-    float f = fbm(p + 2.6 * r);
+    // ---- The Bejustt nebula: a deep navy void crossed by a diagonal river of blue light,
+    // with a pale core and wisps of gas. Scrolling flies you forward through it, layer by layer.
+    vec2 m = uMouse * 0.05;
+    vec2 rv = vec2(0.86 * uv.x - 0.5 * uv.y, 0.5 * uv.x + 0.86 * uv.y);           // along / across the river
+    float river = exp(-pow((rv.x + 0.08) / 0.62, 2.0));
+    vec3 c = mix(vec3(0.003, 0.008, 0.026), vec3(0.010, 0.030, 0.090), river);
+    vec3 neb = vec3(0.0);
+    for (int i = 0; i < 4; i++) {
+      float fi = float(i), zz = fi / 4.0 + uFly;
+      float z = fract(zz), seed = floor(zz) * 7.31 + fi * 3.7;
+      float sc = mix(2.6, 0.32, z);                                                   // far layers small, near ones swell past you
+      float fade = smoothstep(0.0, 0.3, z) * smoothstep(1.0, 0.72, z);
+      vec2 p = (uv + m * (0.4 + z)) * sc + vec2(seed * 1.7, seed * 0.9) + vec2(t * 0.6, -t * 0.4);
+      float w = fbm(p * 0.75 + seed);
+      float d = fbm5(p + vec2(w * 2.1, -w * 1.6) + seed * 0.5);
+      float cloud = smoothstep(0.44, 0.9, d);
+      float wisp = pow(smoothstep(0.58, 0.92, d), 2.6);
+      float mask = 0.28 + 0.92 * exp(-pow((rv.x + 0.08 + (fi - 1.5) * 0.06) / 0.5, 2.0));
+      vec3 col = mix(vec3(0.018, 0.070, 0.240), vec3(0.14, 0.36, 0.74), cloud);
+      col = mix(col, vec3(0.78, 0.90, 1.0), wisp * 0.85 * (0.4 + 0.6 * mask));
+      neb += col * cloud * fade * mask * 0.6;
+    }
+    c += neb;
+    // the pale core the river flows from
+    vec2 cp = uv - vec2(-0.06, -0.12) + m;
+    float core = exp(-dot(cp * vec2(1.25, 0.85), cp * vec2(1.25, 0.85)) * 3.2);
+    c += vec3(0.06, 0.17, 0.42) * core * 0.8 + vec3(0.55, 0.70, 0.88) * pow(core, 5.0) * 0.38;
+    float f = fbm(uv * 1.35 + t); vec2 r = vec2(f); float shaft = 0.0;   // (used by the light theme)
+    c *= 1.0 - 0.55 * dot(uv * 0.8, uv * 0.8);
+    c *= mix(0.8, 1.0, clamp(uRes.x / uRes.y, 0.0, 1.0));   // on tall phone screens the river sits behind the text: keep it calmer
 
-    vec3 base = vec3(0.007, 0.014, 0.040);
-    vec3 deep = vec3(0.022, 0.050, 0.140);
-    vec3 blue = vec3(0.052, 0.108, 0.270);
-    vec3 ice  = vec3(0.80, 0.84, 0.92);
-    vec3 c = base;
-    c = mix(c, deep, smoothstep(0.25, 0.95, f) * 0.9);
-    c = mix(c, blue, smoothstep(0.45, 1.05, f * (0.6 + length(q))) * 0.55);
-    c += ice * pow(smoothstep(0.55, 1.0, f * r.x * 1.25), 3.0) * 0.10;
-    float shaft = 0.0;
-    c *= 1.0 - 0.6 * dot(uv * 0.85, uv * 0.85);
-    c *= 0.74;
-
-    // deep field: three star layers at different distances, each drifting at its own speed
+    // stars you fly past: three depths, each one grows and slides out to the edges as you approach
     for (int L = 0; L < 3; L++) {
-      float fl = float(L);
-      float sc = 34.0 + fl * 26.0;
-      vec2 sp = uv * sc + vec2(fl * 17.3, -uScroll * (2.0 + fl * 5.5) * sc * 0.06) + uMouse * (0.4 + fl * 0.9);
+      float fl = float(L), zz = fl / 3.0 + uFly * 1.35;
+      float z = fract(zz), fz = floor(zz);
+      float sc = mix(70.0, 9.0, z);
+      float fade = smoothstep(0.0, 0.25, z) * smoothstep(1.0, 0.8, z);
+      vec2 sp = (uv + m * (0.6 + z)) * sc + vec2(fl * 17.3 + fz * 31.1, fz * 13.7);
       vec2 id = floor(sp), gv = fract(sp) - 0.5;
-      float rnd = h(id + fl * 31.7);
-      if (rnd > 0.86 - fl * 0.04) {
+      float rnd = h(id + fl * 31.7 + fz);
+      if (rnd > 0.80) {
         vec2 o = vec2(h(id + 3.1), h(id + 7.7)) - 0.5;
         float d = length(gv - o * 0.7);
-        float tw = 0.65 + 0.35 * sin(uTime * (0.6 + rnd * 1.8) + rnd * 40.0);
-        float sz = (0.035 + 0.05 * (1.0 - fl / 3.0)) ;
-        // the light wave from the oneside star reaches the near layer first, the far one last
+        float tw = 0.7 + 0.3 * sin(uTime * (0.6 + rnd * 1.8) + rnd * 40.0);
+        float sz = 0.05 + 0.05 * rnd;
         float wd = length(uv - uIgP) + fl * 0.55;
         float wave = uIg > 0.0 ? exp(-pow((wd - uIg) / 0.07, 2.0)) : 0.0;
         float after = uIg > 0.0 ? smoothstep(uIg, uIg - 0.5, wd) * 0.35 * smoothstep(3.2, 2.2, uIg) : 0.0;
-        c += vec3(0.78, 0.84, 1.0) * smoothstep(sz * (1.0 + wave * 1.6), 0.0, d) * (0.55 - fl * 0.12) * (tw + wave * 4.0 + after);
+        float b = smoothstep(sz * (1.0 + wave * 1.6), 0.0, d) * (0.4 + 0.6 * river + 0.3 * z);
+        c += vec3(0.80, 0.87, 1.0) * b * fade * 0.75 * (tw + wave * 4.0 + after);
       }
     }
-    // a distant core of light you fall toward as you scroll
-    float core = exp(-dot(uv * vec2(1.0, 1.3), uv * vec2(1.0, 1.3)) * (5.5 - min(uScroll, 1.0) * 2.0));
-    c += vec3(0.10, 0.16, 0.36) * core * 0.55;
+    // a fine dust of distant stars that never moves: the far wall of the sky
+    vec2 fp = uv * 260.0; vec2 fid = floor(fp);
+    float fr = h(fid + 9.1);
+    c += vec3(0.7, 0.8, 1.0) * step(0.985, fr) * smoothstep(0.42, 0.0, length(fract(fp) - 0.5)) * (0.25 + 0.5 * river) * (0.6 + 0.4 * sin(uTime * 0.8 + fr * 50.0));
 
     vec3 lb = vec3(0.955, 0.965, 0.985);
     vec3 lc = mix(lb, vec3(0.84, 0.87, 0.94), smoothstep(0.3, 1.0, f) * 0.75);
@@ -320,7 +339,7 @@
       gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
       gl.uniform2f(veil.u.uRes, W, H); gl.uniform1f(veil.u.uTime, reduce ? 20 : zClock);
       gl.uniform1f(veil.u.uScroll, (scrollY / docH()) * 1.0 + sm * 0.05);
-      gl.uniform2f(veil.u.uMouse, mx, my); gl.uniform1f(veil.u.uLight, light);
+      gl.uniform2f(veil.u.uMouse, mx, my); gl.uniform1f(veil.u.uLight, light); gl.uniform1f(veil.u.uFly, reduce ? 0.3 : sm * 0.13 + zClock * 0.0022);
       gl.uniform1f(veil.u.uGN, gN); if (gN) { gl.uniform4fv(veil.u["uG[0]"], gArr); gl.uniform1fv(veil.u["uGR[0]"], gR); }
       gl.uniform1f(veil.u.uIg, wave); gl.uniform1f(veil.u.uDim, Math.max(dim, bdim)); gl.uniform1f(veil.u.uS, S); gl.uniform1f(veil.u.uR, Rv); gl.uniform1f(veil.u.uSw, Sw); gl.uniform1f(veil.u.uTh, Th); gl.uniform1f(veil.u.uRh, Rh); gl.uniform1f(veil.u.uL, BL); gl.uniform2f(veil.u.uIgP, igP[0], igP[1]);
       const ss = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
