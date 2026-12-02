@@ -204,7 +204,7 @@
   // ---- The volume: the camera flies through a three-dimensional cloud of gas. Ray-marched at low resolution
   // (gas is soft, so it scales up without loss), lit by a bright core that waits ahead at the end of the page.
   const VOL_FS = `precision highp float;
-  uniform vec2 uRes, uMouse; uniform float uCam, uTime, uEnd, uSteps;
+  uniform vec2 uRes, uMouse; uniform float uCam, uTime, uEnd, uSteps, uProg;
   float h3(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
   float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
     return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y),
@@ -247,7 +247,8 @@
     float yaw = cos(uCam * 0.21) * 0.21 * 0.33 + cos(uCam * 0.07) * 0.07 * 0.9, pit = -sin(uCam * 0.17) * 0.17 * 0.3;
     vec3 rd = normalize(vec3(uv, 1.35));
     rd.xz = mat2(cos(yaw), -sin(yaw), sin(yaw), cos(yaw)) * rd.xz; rd.yz = mat2(cos(pit), -sin(pit), sin(pit), cos(pit)) * rd.yz;
-    vec3 core = vec3(2.2, 0.9, uCam + mix(16.0, 5.0, uEnd));               // the light ahead
+    float pg = uProg * uProg * (3.0 - 2.0 * uProg);
+    vec3 core = vec3(mix(2.2, 0.6, pg), mix(0.9, 0.3, pg), uCam + mix(18.0, 4.5, pg));   // the luminous heart ahead, nearer with every page you read               // the light ahead
     vec3 acc = vec3(0.0); float tr = 1.0, t = 0.15;
     for (int i = 0; i < 40; i++) {
       if (float(i) >= uSteps || tr < 0.04) break;
@@ -255,7 +256,7 @@
       vec3 nb = neb(p); float near = smoothstep(0.15, 0.9, t);              // nothing pops in front of your eyes
       float dd = nb.x * near, du = nb.y * near;
       if (dd + du > 0.002) {
-        float lc = 1.0 / (1.0 + dot(p - core, p - core) * 0.04);
+        float lc = 1.0 / (1.0 + dot(p - core, p - core) * mix(0.05, 0.022, pg));
         float reg = n3(p * 0.06 + 7.0);                                         // regions of the sky have their own colour
         vec3 lo = mix(vec3(0.010, 0.035, 0.160), vec3(0.030, 0.020, 0.150), smoothstep(0.45, 0.75, reg));
         vec3 hi = mix(vec3(0.05, 0.17, 0.58), vec3(0.11, 0.12, 0.50), smoothstep(0.45, 0.75, reg));
@@ -266,7 +267,7 @@
         float far = exp(-t * 0.11);
         gas = mix(gas * 0.3 + vec3(0.006, 0.018, 0.06), gas, far);
         float a = dd * 0.24;
-        acc += tr * gas * a * 0.85; tr *= (1.0 - a) * (1.0 - du * 0.35);    // dust only takes light away
+        acc += tr * gas * a * mix(0.7, 1.35, pg); tr *= (1.0 - a) * (1.0 - du * 0.35);    // dust only takes light away
       }
       t += 0.12 + t * 0.06;
     }
@@ -274,7 +275,7 @@
     { vec3 bd = rd * 2.2 + vec3(0.0, 0.0, uCam * 0.02);
       float bn = fbm3(bd + 4.0); float bn2 = fbm3(bd * 2.1 + 9.0);
       float glow = smoothstep(0.42, 0.78, bn) * (0.55 + 0.45 * bn2);
-      acc += tr * (mix(vec3(0.02, 0.06, 0.20), vec3(0.10, 0.22, 0.55), glow) * glow * 0.55 + vec3(0.03, 0.05, 0.14) * 0.25); }
+      acc += tr * (mix(vec3(0.02, 0.06, 0.20), vec3(0.10, 0.22, 0.55), glow) * glow * mix(0.45, 1.1, pg) + vec3(0.03, 0.05, 0.14) * mix(0.2, 0.55, pg)); }
     // the young clusters themselves: hot blue-white stars inside the cavities
     float kc = floor(ro.z / 7.0);
     for (int j = 0; j < 4; j++) {
@@ -301,7 +302,7 @@
     }
     // light of the core, seen through the gas
     vec3 cd = normalize(core - ro); float cs = max(0.0, dot(rd, cd));
-    acc += tr * (vec3(0.10, 0.22, 0.52) * pow(cs, 60.0) + vec3(0.55, 0.65, 0.85) * pow(cs, 900.0)) * (0.5 + 0.8 * uEnd);
+    acc += tr * (vec3(0.10, 0.22, 0.52) * pow(cs, mix(60.0, 9.0, pg)) * mix(0.5, 1.6, pg) + vec3(0.55, 0.65, 0.85) * pow(cs, mix(900.0, 120.0, pg))) * (0.6 + 0.5 * uEnd);
     acc = 1.0 - exp(-acc * 1.15);                                           // highlights roll off softly, never blow out
     gl_FragColor = vec4(acc, 1.0);
   }`;
@@ -447,7 +448,7 @@
         gl.useProgram(vol.p); gl.bindBuffer(gl.ARRAY_BUFFER, quad);
         const vp = gl.getAttribLocation(vol.p, "p"); gl.enableVertexAttribArray(vp); gl.vertexAttribPointer(vp, 2, gl.FLOAT, false, 0, 0);
         gl.uniform2f(vol.u.uRes, VW, VH); gl.uniform2f(vol.u.uMouse, mx, my); gl.uniform1f(vol.u.uCam, reduce ? 2.0 : sm * 2.1 + zClock * 0.012);
-        gl.uniform1f(vol.u.uTime, reduce ? 20 : zClock); gl.uniform1f(vol.u.uEnd, endE); gl.uniform1f(vol.u.uSteps, volSteps);
+        gl.uniform1f(vol.u.uTime, reduce ? 20 : zClock); gl.uniform1f(vol.u.uEnd, endE); gl.uniform1f(vol.u.uSteps, volSteps); gl.uniform1f(vol.u.uProg, Math.min(1, Math.max(0, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight))));
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(vp);
         gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H);
       }
