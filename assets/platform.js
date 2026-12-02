@@ -231,61 +231,14 @@
     n.classList.remove("compact"); if (lg.getBoundingClientRect().right > ln.getBoundingClientRect().left - 10) n.classList.add("compact"); };
   addEventListener("resize", fit);
 
-  /* ---------- Home: the stars of the sky gather and become the logo (once per visit) ---------- */
-  const stage = $(".logo-stage");
   const reduceM = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let seen = false; try { seen = sessionStorage.getItem("bj-assembled") === "1"; } catch {}
-  if (!(stage && !reduceM && !seen && scrollY < 40)) document.documentElement.classList.remove("assembling");
-  if (stage && !reduceM && !seen && scrollY < 40) {
-    document.documentElement.classList.add("assembling");
-    try { sessionStorage.setItem("bj-assembled", "1"); } catch {}
-    const img = new Image(); img.src = ROOT + "assets/logo.png";
-    const done = () => document.documentElement.classList.remove("assembling");
-    setTimeout(done, 6500);
-    img.onerror = done;
-    img.onload = () => {
-      const r = stage.getBoundingClientRect(); if (r.width < 10) { done(); return; }
-      const dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
-      const step = Math.max(3.2, r.width / 230), cw = Math.round(r.width / step), ch = Math.round(r.height / step);
-      const oc = document.createElement("canvas"); oc.width = cw; oc.height = ch; const ox = oc.getContext("2d"); ox.drawImage(img, 0, 0, cw, ch);
-      const px = ox.getImageData(0, 0, cw, ch).data, P = [];
-      // find the letters: runs of columns that hold ink
-      const colInk = new Uint8Array(cw);
-      for (let x = 0; x < cw; x++) for (let y = 0; y < ch; y++) if (px[(y * cw + x) * 4 + 3] > 110) { colInk[x] = 1; break; }
-      const letterOf = new Int16Array(cw).fill(-1); let L = -1;
-      for (let x = 0; x < cw; x++) { if (colInk[x] && (x === 0 || !colInk[x - 1])) L++; if (colInk[x]) letterOf[x] = L; }
-      const nL = L + 1;
-      // every letter is a small cloud of stars that sets out from its own corner of the sky
-      const LS = [...Array(nL)].map((_, i) => {
-        const side = i % 4, u = Math.random();
-        const ox0 = side === 0 ? -0.15 * W : side === 1 ? W * 1.15 : u * W, oy0 = side === 2 ? -0.2 * H : side === 3 ? H * 1.2 : (0.15 + u * 0.7) * H;
-        return { ox: ox0, oy: oy0, d: 120 + i * 140 + Math.random() * 120, bend: (Math.random() - 0.5) * 0.9 };
-      });
-      for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { const a = px[(y * cw + x) * 4 + 3]; if (a > 110) {
-        const l = LS[Math.max(0, letterOf[x])], ang = Math.random() * 6.283, rr = Math.random() * 46;
-        P.push({ tx: r.left + (x + .5) * step, ty: r.top + (y + .5) * step, sx: l.ox + Math.cos(ang) * rr, sy: l.oy + Math.sin(ang) * rr,
-          d: l.d + Math.random() * 120, s: 0.6 + Math.random() * 0.9, tw: Math.random() * 6.28, bend: l.bend }); } }
-      const cv = document.createElement("canvas"); cv.className = "assemble-cv"; cv.width = W * dpr; cv.height = H * dpr; cv.style.top = scrollY + "px"; document.body.appendChild(cv);
-      const g = cv.getContext("2d"); g.scale(dpr, dpr);
-      const t0 = performance.now(), DUR = 1900, rad0 = Math.max(0.9, step * 0.36);
-      const frame = (now) => {
-        const t = now - t0; g.clearRect(0, 0, W, H); g.fillStyle = "#fff";
-        let all = true;
-        for (const p of P) {
-          let k = Math.min(1, Math.max(0, (t - p.d) / DUR)); if (k < 1) all = false;
-          const e = k < 0.5 ? 16 * k ** 5 : 1 - Math.pow(-2 * k + 2, 5) / 2;   // each letter glides, then settles
-          const dx = p.tx - p.sx, dy = p.ty - p.sy, arc = Math.sin(e * Math.PI) * p.bend;
-          const x = p.sx + dx * e - dy * arc, y = p.sy + dy * e + dx * arc;
-          g.globalAlpha = Math.min(1, 0.25 + k * 1.2) * (0.75 + 0.25 * Math.sin(now / 300 + p.tw));
-          g.beginPath(); g.arc(x, y, rad0 * (k < 1 ? p.s : 1), 0, 6.283); g.fill();
-        }
-        if (all && t > p0end) { done(); cv.style.opacity = "0"; setTimeout(() => cv.remove(), 1300); return; }
-        requestAnimationFrame(frame);
-      };
-      const p0end = DUR + 1500;
-      requestAnimationFrame(frame);
-    };
-  }
+
+  /* ---------- Opening: two beams of light cross, the light opens, and the site is born from it (once per visit) ---------- */
+  const intro = $(".opening");
+  if (document.documentElement.classList.contains("open-on")) {
+    try { sessionStorage.setItem("bj-open", "1"); } catch {}
+    setTimeout(() => intro?.remove(), 2300);
+  } else intro?.remove();
 
   /* ---------- Voices: a breathing equaliser made of points of light ---------- */
   $$("canvas.dotwave").forEach((cv) => {

@@ -1711,11 +1711,6 @@ html:not([data-theme="light"]) .footer { background: linear-gradient(180deg, rgb
 [data-theme="light"] .pf-days span.today { color: #0b1426; } [data-theme="light"] .pf-days span.today::after { background: #0b1426; }
 .pf-voice { height: 260px; padding: 0; border-radius: 0; }
 
-/* the hero logo, assembled from the stars */
-html.assembling .logo-stage { animation: none; }
-html.assembling .logo-stage::before, html.assembling .logo-stage::after, html.assembling .logo-stage .sheen { opacity: 0; }
-.logo-stage::before, .logo-stage::after { transition: opacity 1.1s ease; }
-.assemble-cv { position: absolute; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 3; pointer-events: none; transition: opacity 1.2s ease; }
 .map-zoom { position: absolute; right: 16px; bottom: 16px; z-index: 3; display: flex; flex-direction: column; gap: 6px; }
 .map-zoom button { width: 40px; height: 40px; border: 0; border-radius: 50%; font: 500 20px/1 var(--font, Inter); color: #fff; cursor: pointer;
   background: rgba(2,5,15,.72); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.28); transition: transform .3s var(--spring), opacity .3s; }
@@ -1797,3 +1792,29 @@ html body .pf :is(.pf-prof, .pf-term, .prose, .pf-note) { background: none !impo
 .pf-hero .center-sub { margin-left: 0; }
 .pf-hero .ctas { justify-content: flex-start; }
 .pf-hero .h-big { font-size: clamp(52px, 8.6vw, 132px); line-height: .94; }
+
+/* ===================== v40 — opening light ===================== */
+.opening { display: none; }
+html.open-on .opening { display: block; position: fixed; inset: 0; z-index: 1000; pointer-events: none; overflow: hidden; background: #01030a;
+  animation: introOut .9s cubic-bezier(.4,0,.2,1) 1.25s forwards; }
+html.open-on body:has(> .opening) { overflow: hidden; }
+.opening .ib { position: absolute; left: 50%; top: 52%; border-radius: 50%; transform-origin: center; }
+.opening .w1, .opening .w2 { width: 190vmax; height: 34vmin; filter: blur(28px); background: radial-gradient(closest-side, rgba(70,135,240,.85), rgba(25,70,190,.35) 55%, transparent); }
+.opening .w1 { --r: -33deg; } .opening .w2 { --r: 57deg; height: 24vmin; }
+.opening .s1, .opening .s2 { width: 150vmax; height: 4px; filter: blur(1.5px); background: radial-gradient(closest-side, #fff, rgba(200,222,255,.85) 35%, rgba(120,170,255,.25) 70%, transparent); }
+.opening .s1 { --r: -31deg; } .opening .s2 { --r: 59deg; width: 110vmax; height: 3px; }
+.opening .ib { transform: translate(-50%, -50%) rotate(var(--r)) scaleX(0); opacity: 0; animation: introBeam 1.5s cubic-bezier(.16,1,.3,1) forwards; }
+.opening .w2, .opening .s2 { animation-delay: .12s; }
+.opening .ic { position: absolute; left: 50%; top: 52%; width: 34vmin; height: 34vmin; transform: translate(-50%, -50%) scale(0); border-radius: 50%; filter: blur(4px);
+  background: radial-gradient(closest-side, #fff 0, rgba(255,246,236,.95) 18%, rgba(255,222,200,.45) 38%, rgba(110,160,255,.2) 62%, transparent); animation: introCore 1.6s cubic-bezier(.2,.8,.2,1) .35s forwards; }
+@keyframes introBeam { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--r)) scaleX(0); } 35% { opacity: 1; } 100% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--r)) scaleX(1); } }
+@keyframes introCore { 0% { transform: translate(-50%, -50%) scale(0); opacity: 0; } 45% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(5); opacity: 0; } }
+@keyframes introOut { to { opacity: 0; transform: scale(1.06); } }
+/* light theme: the morning horizon opens instead */
+[data-theme="light"].open-on .opening { background: #e9eef8; }
+[data-theme="light"] .opening .w1, [data-theme="light"] .opening .w2 { background: radial-gradient(closest-side, rgba(255,255,255,.95), rgba(170,195,235,.5) 55%, transparent); }
+[data-theme="light"] .opening .ic { background: radial-gradient(closest-side, #fff, rgba(255,255,255,.8) 40%, transparent); }
+/* the logo and the first words are born out of that light */
+html.open-on .logo-stage { animation-delay: 1.35s; }
+html.open-on .e1 { animation-delay: 2.1s; } html.open-on .e2 { animation-delay: 2.3s; } html.open-on .e3 { animation-delay: 2.45s; } html.open-on .e4 { animation-delay: 2.6s; }
+body[data-page="home"] .opening :is(.ib, .ic) { top: 34%; }

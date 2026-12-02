@@ -29,7 +29,7 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(caches.match(r).then((m) => { const f = fetch(r, { cache: "no-cache" }).then(put).catch(() => m); return m || f; }));
 });
 """
-V = "38"  # bump to refresh browser caches after a change
+V = "39"  # bump to refresh browser caches after a change
 ROOT = Path(__file__).resolve().parent.parent
 LANGS = ["en", "tr", "fr", "it", "es", "de", "uk", "ro"]
 
@@ -119,7 +119,7 @@ def head(R, tkey, title, desc, path, noindex=False):
   <link rel="apple-touch-startup-image" media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="{R}assets/launch/1620x2160.jpg">
   <link rel="preload" href="{R}assets/fonts/InterDisplay-ExtraBold.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="{R}assets/fonts/Inter-Medium.woff" as="font" type="font/woff" crossorigin>
-  <script>try{{var t=localStorage.getItem("bj-theme")||"dark";if(t==="auto")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t;}}catch(e){{}}try{{if(document.querySelector&&!sessionStorage.getItem("bj-assembled")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("assembling")}}catch(e){{}}if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)document.documentElement.classList.add("is-app");</script>
+  <script>try{{var t=localStorage.getItem("bj-theme")||"dark";if(t==="auto")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t;}}catch(e){{}}try{{if(!sessionStorage.getItem("bj-open")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("open-on")}}catch(e){{}}if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)document.documentElement.classList.add("is-app");</script>
   <link rel="stylesheet" href="{R}assets/style.css?v={V}">
 </head>"""
 
@@ -214,7 +214,7 @@ JSONLD = """<script type="application/ld+json">{"@context":"https://schema.org",
 "url":"%s","logo":"%sassets/icon-512.png","description":"A legal community founded by law students, for law students.",
 "sameAs":["https://instagram.com/bejustt.law"]}</script>""" % (SITE, SITE)
 
-INTRO = """<div class="intro" aria-hidden="true"><img src="assets/logo.png" alt=""><i></i></div>"""
+INTRO = """<div class="opening" aria-hidden="true"><img src="assets/logo.png" alt=""><i></i></div>"""
 
 
 def build():
@@ -224,7 +224,7 @@ def build():
         html = head(R, tkey, title, desc, out, noindex)
         if key == "home":
             html = html.replace("</head>", JSONLD + "\n</head>")
-        html += f'\n<body data-title="{tkey}" data-page="{key}">\n'
+        html += f'\n<body data-title="{tkey}" data-page="{key}">\n<div class="opening" aria-hidden="true"><i class="ib w1"></i><i class="ib w2"></i><i class="ib s1"></i><i class="ib s2"></i><b class="ic"></b></div>\n'
         g = (f'<script src="{R}assets/map-data.js?v={V}"></script>\n<script src="{R}assets/europe-map.js?v={V}"></script>\n'
              if "map-stage" in body else "")
         if "poster" in body: g += f'<script src="{R}assets/frost.js?v={V}"></script>\n'
