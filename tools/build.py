@@ -29,7 +29,7 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(caches.match(r).then((m) => { const f = fetch(r, { cache: "no-cache" }).then(put).catch(() => m); return m || f; }));
 });
 """
-V = "50"  # bump to refresh browser caches after a change
+V = "51"  # bump to refresh browser caches after a change
 ROOT = Path(__file__).resolve().parent.parent
 LANGS = ["en", "tr", "fr", "it", "es", "de", "uk", "ro"]
 
@@ -134,6 +134,12 @@ def nav(R, key):
 
 def footer(R):
     return f"""
+<section class="finale" aria-label="Bejustt">
+  <div class="fin-in">
+    <img class="fin-logo" src="{R}assets/logo.png" alt="Bejustt" width="1796" height="423" loading="lazy" decoding="async">
+    <a class="btn btn-accent magnet fin-btn" href="{R}join/#apply"><span data-i18n="nav.join">Join us</span> <span class="arr">›</span></a>
+  </div>
+</section>
 <footer class="footer">
   <div class="wrap">
     <div class="f-brand">
@@ -186,6 +192,7 @@ def footer(R):
 <script src="{R}assets/i18n-p.js?v={V}"></script>
 <script src="{R}assets/site.js?v={V}"></script>
 <script src="{R}assets/platform.js?v={V}"></script>
+<script src="{R}assets/journey.js?v={V}"></script>
 {{GLOBE}}</body>
 </html>
 """

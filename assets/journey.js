@@ -1,0 +1,84 @@
+/* Bejustt — the journey: velvet scrolling, sections that come out of the depth and recede behind you,
+   and pages that open into one another like one continuous flight. */
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fine = matchMedia("(pointer: fine)").matches && !matchMedia("(pointer: coarse)").matches;
+  const root = document.documentElement;
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  if (reduce) return;
+
+  /* ---------- 1. Velvet scrolling (mouse wheel and touchpad; touch screens keep their own native glide) ---------- */
+  if (fine) {
+    let y = scrollY, goal = scrollY, raf = 0, last = 0, own = false;
+    const maxY = () => Math.max(0, root.scrollHeight - innerHeight);
+    // a wheel inside something that scrolls by itself (a menu, a list, a map that zooms) belongs to that thing
+    const ownScroller = (el, dy) => {
+      for (; el && el !== document.body && el !== root; el = el.parentElement) {
+        if (el.matches?.("iframe, [data-wheel], .sheet, .menu-sheet, .drum")) return true;
+        const cs = getComputedStyle(el);
+        if (/(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 1) {
+          if ((dy < 0 && el.scrollTop > 0) || (dy > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 1)) return true;
+        }
+      }
+      return false;
+    };
+    const step = (now) => {
+      const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
+      y += (goal - y) * (1 - Math.exp(-dt * 10));
+      if (Math.abs(goal - y) < 0.4) y = goal;
+      own = true; scrollTo(0, y);
+      raf = y !== goal ? requestAnimationFrame(step) : 0;
+    };
+    addEventListener("wheel", (e) => {
+      if (e.defaultPrevented || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || root.classList.contains("menu-open") || document.body.style.overflow === "hidden") return;
+      if (ownScroller(e.target, e.deltaY)) return;
+      const k = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1;
+      if (!raf) { y = scrollY; goal = scrollY; last = performance.now(); }
+      goal = clamp(goal + e.deltaY * k, 0, maxY());
+      e.preventDefault();
+      if (!raf) raf = requestAnimationFrame(step);
+    }, { passive: false });
+    // keys, the scrollbar or a link moved the page: follow it, do not fight it
+    addEventListener("scroll", () => { if (own) { own = false; return; } if (raf) { cancelAnimationFrame(raf); raf = 0; } y = goal = scrollY; }, { passive: true });
+  }
+
+  /* ---------- 2. Sections recede behind you as you pass them ---------- */
+  const sel = "main > section:not(.manifesto):not(.write-deep):not(.hero) > .wrap, main > section.hero > .wrap";
+  let items = [], ticking = false;
+  const collect = () => { items = [...document.querySelectorAll(sel)].filter((w) => !w.querySelector(".m-sticky, .wd-sticky")); };
+  const update = () => {
+    ticking = false; const vh = innerHeight;
+    for (const w of items) {
+      const r = w.parentElement.getBoundingClientRect();
+      if (r.bottom < -40 || r.top > vh) continue;
+      // it starts to recede when its end passes the upper half of the screen
+      const ex = clamp(1 - r.bottom / (vh * 0.5)), e = ex * ex * (3 - 2 * ex);
+      if (e <= 0.001) { if (w._e) { w.style.transform = ""; w.style.opacity = ""; w._e = 0; } continue; }
+      w._e = e;
+      w.style.transform = `translate3d(0, ${(-e * 40).toFixed(1)}px, 0) scale(${(1 - e * 0.08).toFixed(4)})`;
+      w.style.opacity = (1 - e * 0.85).toFixed(3);
+    }
+  };
+  const kick = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+  const boot = () => { collect(); items.forEach((w) => (w.style.transformOrigin = "50% 0%")); update(); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+  addEventListener("scroll", kick, { passive: true }); addEventListener("resize", kick);
+
+  /* the finale lights up when you reach it */
+  const fin = document.querySelector(".finale");
+  if (fin) new IntersectionObserver(([e]) => { if (e.isIntersecting) fin.classList.add("in"); }, { threshold: 0.3 }).observe(fin);
+
+  /* ---------- 3. Pages open into one another: a short flight forward, then the next page is born from the light ---------- */
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a[href]");
+    if (!a || a.target || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.defaultPrevented || a.hasAttribute("download")) return;
+    const u = new URL(a.href, location.href);
+    if (u.origin !== location.origin || (u.pathname === location.pathname && u.search === location.search) || /\.(png|jpe?g|pdf|zip|webmanifest)$/i.test(u.pathname)) return;
+    e.preventDefault();
+    try { sessionStorage.setItem("bj-flight", "1"); } catch {}
+    window.BJ_warp?.(); document.body.classList.add("flying");
+    setTimeout(() => (location.href = u.href), 430);
+  }, true);
+  addEventListener("pageshow", (e) => { if (e.persisted) document.body.classList.remove("flying"); });
+  try { if (sessionStorage.getItem("bj-flight")) { sessionStorage.removeItem("bj-flight"); root.classList.add("arrive"); setTimeout(() => root.classList.remove("arrive"), 1400); } } catch {}
+})();

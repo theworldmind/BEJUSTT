@@ -1870,3 +1870,101 @@ html:not([data-theme="light"]) .nav.scrolled, html:not([data-theme="light"]) .na
 .join-dock { transform-origin: 50% 100%; transition: opacity .5s var(--ease), transform .6s cubic-bezier(.16,1,.3,1) !important; }
 .join-dock:not(.on) { opacity: 0; transform: translate(-50%, 16px) scale(.94) !important; pointer-events: none; }
 .join-dock.on { scale: .92; }
+
+/* ===== Instagram on an orbit: the account on its own card, every post on its own card ===== */
+.igfeed .wrap { max-width: 1240px; }
+.igo { display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: clamp(28px, 4vw, 64px); align-items: center; }
+.igo-profile { position: relative; padding: 34px 30px 30px; border-radius: 28px; background: linear-gradient(165deg, #0d1534 0%, #070c22 60%, #050918 100%);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.07), 0 40px 90px -40px rgba(0,0,0,.9), 0 0 120px -40px rgba(70,90,200,.35);
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .5s cubic-bezier(.2,.7,.2,1); overflow: hidden; }
+.igo-profile::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: radial-gradient(420px circle at var(--mx, 30%) var(--my, 0%), rgba(200,210,255,.10), transparent 60%); }
+.igo-profile .eyebrow { margin: 0 0 26px; }
+.igo-logo { display: block; width: 72%; max-width: 230px; height: auto; margin: 0 0 22px; filter: drop-shadow(0 0 22px rgba(150,170,255,.25)); }
+.igo-handle { font-size: 15px; font-weight: 600; letter-spacing: .01em; color: #fff; margin: 0 0 12px; }
+.igo-bio { font-size: 15px; line-height: 1.55; color: rgba(225,230,245,.72); margin: 0 0 18px; }
+.igo-stats { display: flex; align-items: center; gap: 12px; font-size: 14px; color: rgba(225,230,245,.62); margin: 0 0 22px; }
+.igo-stats b { color: #fff; font-weight: 600; margin-right: 3px; }
+.igo-dot { width: 3px; height: 3px; border-radius: 50%; background: rgba(255,255,255,.35); }
+.igo-act { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.igo-nav { display: inline-flex; gap: 8px; }
+.igo-nav[hidden] { display: none; }
+.igo-b { width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer; font-size: 22px; line-height: 1; color: #fff; background: rgba(255,255,255,.06);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); transition: background .3s, opacity .3s, transform .3s; }
+.igo-b:hover:not(:disabled) { background: rgba(255,255,255,.14); transform: translateY(-1px); }
+.igo-b:disabled { opacity: .3; cursor: default; }
+.igo-stage { position: relative; perspective: 1500px; perspective-origin: 50% 40%; outline: none; }
+.igo-ring { position: relative; height: clamp(420px, 40vw, 560px); transform-style: preserve-3d; display: grid; place-items: center; }
+.igo-card { position: relative; display: block; border-radius: 22px; overflow: hidden; background: #0a1124; color: #fff; text-decoration: none;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 50px 100px -45px rgba(0,0,0,.95); }
+.igo-post { position: absolute; width: clamp(240px, 24vw, 340px); aspect-ratio: 4 / 5; transform-style: preserve-3d; will-change: transform, opacity; cursor: grab; user-select: none; -webkit-user-select: none; }
+.igo-post:active { cursor: grabbing; }
+.igo-post img, .igo-post video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.igo-post video { opacity: 0; transition: opacity .6s; } .igo-post video.on { opacity: 1; }
+.igo-post::before { content: ""; position: absolute; inset: 0; z-index: 3; background: #040817; opacity: var(--dim, 0); pointer-events: none; transition: opacity .2s; }
+.igo-post.on { box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 60px 120px -40px rgba(0,0,0,.95), 0 0 90px -30px rgba(90,110,230,.45); }
+.igo-cap { position: absolute; inset: auto 0 0 0; z-index: 2; padding: 70px 20px 18px; display: grid; gap: 6px; background: linear-gradient(transparent, rgba(3,6,18,.9) 70%);
+  font-size: 14px; line-height: 1.45; opacity: 0; transform: translateY(8px); transition: opacity .5s, transform .5s; }
+.igo-cap span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.igo-cap time { font-size: 12px; color: rgba(220,226,245,.6); letter-spacing: .02em; }
+.igo-post.on .igo-cap { opacity: 1; transform: none; }
+.igo-post .ig-play { z-index: 2; }
+.igo-sheen { position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: inherit; opacity: 0; transition: opacity .5s;
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,.14), transparent 55%); }
+.igo-card.on:hover .igo-sheen, .igo-embed:hover .igo-sheen { opacity: 1; }
+.igo-post:focus-visible { outline: 2px solid rgba(255,255,255,.8); outline-offset: 4px; }
+/* until the feed is set: the live profile embed on one 3D card */
+.igo-one { display: grid; place-items: center; }
+.igo-embed { width: 100%; max-width: 760px; transform: perspective(1400px) rotateY(calc(-7deg + var(--ry, 0deg))) rotateX(calc(2deg + var(--rx, 0deg))); transition: transform .6s cubic-bezier(.2,.7,.2,1); background: #05091a; }
+.igo-embed .ig-crop { position: relative; overflow: hidden; border-radius: 22px; }
+.igo-embed iframe { display: block; width: 100%; border: 0; }
+@media (max-width: 900px) {
+  .igo { grid-template-columns: 1fr; }
+  .igo-profile { max-width: 520px; width: 100%; margin: 0 auto; }
+  .igo-embed { transform: none; }
+  .igo-ring { height: clamp(380px, 112vw, 500px); }
+  .igo-post { width: min(66vw, 300px); }
+}
+[data-theme="light"] .igo-profile { box-shadow: 0 0 0 1px rgba(10,20,60,.08), 0 40px 80px -40px rgba(10,20,60,.45); }
+@media (prefers-reduced-motion: reduce) { .igo-profile, .igo-embed { transform: none; } }
+
+/* ===== The journey ===== */
+/* sections come out of the depth */
+.reveal { transform: translate3d(0, 56px, 0) scale(.94); transform-origin: 50% 100%; }
+.reveal.in { transform: none; }
+main > section > .wrap { will-change: auto; }
+/* headlines are lit: dim at first, then a band of light passes across them and leaves them bright */
+.grad.reveal { background-image: linear-gradient(112deg, rgba(0,0,0,0) 0 44%, #ffffff 48.5%, #2b3558 53% 100%), linear-gradient(180deg, #ffffff 38%, #aeb7c9 125%);
+  background-size: 320% 100%, 100% 100%; background-repeat: no-repeat; background-position: 0% 0, 0 0; }
+.grad.reveal.in { animation: hlight 2.4s .25s cubic-bezier(.45,.05,.25,1) both; }
+@keyframes hlight { from { background-position: 100% 0, 0 0; } to { background-position: 0% 0, 0 0; } }
+[data-theme="light"] .grad.reveal { background-image: linear-gradient(112deg, rgba(0,0,0,0) 0 44%, #5a6cff 48.5%, #c9cfdc 53% 100%), linear-gradient(180deg, #0b1426 35%, #56627a 115%); }
+/* the finale: the brightest point of the journey, and the logo alone in it */
+.finale { position: relative; min-height: 78vh; min-height: 78svh; display: grid; place-items: end center; padding: 0 24px clamp(70px, 12vh, 130px); text-align: center; }
+.fin-in { display: grid; justify-items: center; gap: clamp(30px, 5vh, 46px); }
+.fin-logo { width: min(66vw, 520px); height: auto; display: block; filter: drop-shadow(0 0 40px rgba(130,150,255,.35)) drop-shadow(0 0 2px rgba(255,255,255,.4));
+  opacity: 0; transform: translate3d(0, 30px, 0) scale(.94); transition: opacity 1.8s var(--ease), transform 2.2s var(--ease); }
+.fin-btn { opacity: 0; transform: translateY(16px); transition: opacity 1.2s .5s var(--ease), transform 1.2s .5s var(--ease); }
+.finale.in .fin-logo, .finale.in .fin-btn { opacity: 1; transform: none; }
+.finale + .footer { border-top: 0; }
+[data-theme="light"] .fin-logo { filter: invert(1) brightness(.12); }
+/* pages open into one another */
+body.flying main, body.flying .finale, body.flying .footer { opacity: 0 !important; transform: scale(1.07); filter: none !important; transition: opacity .38s cubic-bezier(.5,0,.75,0), transform .42s cubic-bezier(.5,0,.75,0) !important; transform-origin: 50% 40vh; }
+body.flying .nav { opacity: .4; transition: opacity .3s; }
+html.arrive main { animation: arrive 1.1s cubic-bezier(.2,.7,.2,1) both; transform-origin: 50% 30vh; }
+@keyframes arrive { from { opacity: 0; transform: scale(.955); } to { opacity: 1; transform: none; } }
+/* the invitation: small, in the corner, never over what you read */
+@media (min-width: 761px) {
+  .join-dock { left: auto; right: 24px; bottom: 24px; transform: translateY(140%); padding: 5px 5px 5px 6px; }
+  .join-dock.on { transform: none; }
+  .join-dock a { gap: 10px; padding: 2px 12px 2px 2px; }
+  .jd-ig { width: 34px; height: 34px; } .jd-ig svg { width: 18px; height: 18px; }
+  .jd-t b { font-size: 13.5px; } .jd-t small { font-size: 11.5px; }
+  .jd-x { width: 28px; height: 28px; font-size: 15px; }
+}
+@media (max-width: 760px) { .jd-ig { width: 36px; height: 36px; } .jd-t b { font-size: 14px; } .jd-t small { font-size: 12px; } .finale { min-height: 70svh; } }
+@media (prefers-reduced-motion: reduce) { .grad.reveal.in { animation: none; } .fin-logo, .fin-btn { opacity: 1; transform: none; } html.arrive main { animation: none; } }
+/* the issue is a real object: the edge of its pages shows when it turns */
+.poster::before { content: ""; position: absolute; top: .8%; bottom: .8%; right: 0; width: 14px; transform-origin: 100% 50%; transform: rotateY(90deg);
+  background: repeating-linear-gradient(90deg, #eef1f7 0 1px, #b7bdcb 1px 2px); border-radius: 0 3px 3px 0; box-shadow: inset 0 0 6px rgba(0,0,0,.35); }
+.poster-sm::before, .poster.frozen::before { display: none; }

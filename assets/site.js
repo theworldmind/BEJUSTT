@@ -868,11 +868,13 @@
     let closed = false; try { closed = sessionStorage.getItem("bj-dock") === "0"; } catch {}
     const foot = $(".footer"); let footIn = false;
     if (foot) new IntersectionObserver(([e]) => { footIn = e.isIntersecting; upd(); }).observe(foot);
-    let joinIn = false; const jsec = $("#join, .wd-end");
-    if (jsec) new IntersectionObserver(([e]) => { joinIn = e.isIntersecting; upd(); }, { threshold: 0.25 }).observe(jsec);
+    // it also steps aside where the page already invites you (Instagram, the join section, the finale)
+    let joinIn = false; const inSet = new Set();
+    const jo = new IntersectionObserver((es) => { es.forEach((e) => (e.isIntersecting ? inSet.add(e.target) : inSet.delete(e.target))); joinIn = inSet.size > 0; upd(); }, { threshold: 0.12 });
+    $$("#join, .wd-end, .finale, #instagram").forEach((el) => jo.observe(el));
     // it never covers what you are reading: it steps aside while you scroll and returns when you pause
     let idle = true, idleT = 0;
-    const upd = () => dock.classList.toggle("on", idle && !closed && !footIn && !joinIn && scrollY > innerHeight * 0.7 && !document.body.classList.contains("lang-open"));
+    const upd = () => dock.classList.toggle("on", idle && !closed && !footIn && !joinIn && scrollY > innerHeight * 1.3 && !document.body.classList.contains("lang-open"));
     onS(() => { idle = false; upd(); clearTimeout(idleT); idleT = setTimeout(() => { idle = true; upd(); }, 1400); }); upd();
     $(".jd-x", dock).addEventListener("click", () => { closed = true; try { sessionStorage.setItem("bj-dock", "0"); } catch {} upd(); snd.tap(); });
     $("a", dock).addEventListener("click", () => snd.tap());

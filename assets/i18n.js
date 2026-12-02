@@ -395,6 +395,9 @@ window.BJ_setLang = function (code, opts = {}) {
   document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
     const v = dict[el.dataset.i18nPh] ?? en[el.dataset.i18nPh]; if (v != null) el.placeholder = v;
   });
+  document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+    const v = dict[el.dataset.i18nAria] ?? en[el.dataset.i18nAria]; if (v != null) el.setAttribute("aria-label", v);
+  });
   const t = document.body.dataset.title;
   if (t && dict[t]) document.title = dict[t];
   try { localStorage.setItem("bj-lang", L); } catch {}

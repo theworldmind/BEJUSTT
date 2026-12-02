@@ -349,35 +349,120 @@
     requestAnimationFrame(draw);
   });
 
-  /* ---------- Instagram: the latest posts, live. Set the feed address once (Behold.so JSON feed or any
-     endpoint returning a list of posts); new posts then appear here by themselves. ---------- */
+  /* ---------- Instagram, on an orbit: the account on its own card, every post on its own card.
+     Set IG_FEED once to a Behold.so JSON feed (or any endpoint returning a list of posts): new posts then
+     appear here by themselves. Until then the live profile embed sits on a single 3D card. ---------- */
   const IG_FEED = "";
   const igSec = $("#instagram");
-  if (igSec && IG_FEED) {
-    fetch(IG_FEED, { cache: "no-cache" }).then((r) => r.json()).then((j) => {
-      const list = (Array.isArray(j) ? j : j.posts || j.data || []).slice(0, 6);
-      if (!list.length) return;
-      $(".ig-grid", igSec).innerHTML = list.map((p) => {
-        const img = p.sizes?.medium?.mediaUrl || p.thumbnailUrl || p.thumbnail_url || p.mediaUrl || p.media_url || "";
-        const cap = (p.prunedCaption || p.caption || "").slice(0, 140);
-        const vid = /VIDEO|REEL/i.test(p.mediaType || p.media_type || "");
-        return `<a class="ig-post" href="${esc(p.permalink || "https://instagram.com/bejustt.law")}" target="_blank" rel="noopener" aria-label="${esc(cap || "Instagram")}">
-          <img src="${esc(img)}" alt="" loading="lazy" decoding="async">${vid ? '<span class="ig-play" aria-hidden="true"></span>' : ""}<span class="ig-cap">${esc(cap)}</span></a>`;
-      }).join("");
-      igSec.hidden = false;
-    }).catch(() => {});
-  } else if (igSec) {
-    // no feed address yet: Instagram's own live profile embed, which always shows the latest posts with their images
-    const g = $(".ig-grid", igSec); g.classList.add("ig-live");
-    g.innerHTML = '<div class="ig-crop"><iframe src="https://www.instagram.com/bejustt.law/embed/" title="Bejustt on Instagram" loading="lazy" scrolling="no" allowtransparency="true"></iframe></div>';
-    // Instagram's profile card has a white header above the posts: on wide screens we trim it and show two clean rows of posts
-    const crop = $(".ig-crop", g), fr = $("iframe", g);
+  const reduceIG = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // a card that leans toward the pointer, with light gliding over it
+  const tilt = (el, max) => {
+    if (reduceIG || matchMedia("(pointer: coarse)").matches) return;
+    el.addEventListener("pointermove", (e) => {
+      const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      el.style.setProperty("--rx", ((0.5 - y) * max).toFixed(2) + "deg"); el.style.setProperty("--ry", ((x - 0.5) * max).toFixed(2) + "deg");
+      el.style.setProperty("--mx", (x * 100).toFixed(1) + "%"); el.style.setProperty("--my", (y * 100).toFixed(1) + "%");
+    });
+    el.addEventListener("pointerleave", () => { el.style.setProperty("--rx", "0deg"); el.style.setProperty("--ry", "0deg"); });
+  };
+  if (igSec) tilt($(".igo-profile", igSec), 7);
+  const igEmbed = () => {
+    const st = $(".igo-stage", igSec); st.classList.add("igo-one");
+    st.innerHTML = '<div class="igo-card igo-embed"><div class="ig-crop"><iframe src="https://www.instagram.com/bejustt.law/embed/" title="Bejustt on Instagram" loading="lazy" scrolling="no" allowtransparency="true"></iframe></div><i class="igo-sheen"></i></div>';
+    const card = $(".igo-embed", st), crop = $(".ig-crop", st), fr = $("iframe", st);
+    // Instagram's profile card has a white header above the posts: trim it and show two clean rows
     const fitIG = () => { const w = crop.clientWidth, HEAD = 162; if (!w) return;
-      if (w >= 560) { const rows = Math.round(w / 3) * 2 + 2; crop.style.height = rows + "px"; fr.style.height = (HEAD + w * 1.4 + 120) + "px"; fr.style.marginTop = -HEAD + "px"; }
+      if (w >= 520) { crop.style.height = Math.round(w / 3) * 2 + 2 + "px"; fr.style.height = (HEAD + w * 1.4 + 120) + "px"; fr.style.marginTop = -HEAD + "px"; }
       else { crop.style.height = ""; fr.style.height = Math.round(w * 1.45 + 170) + "px"; fr.style.marginTop = ""; } };
-    igSec.hidden = false; fitIG();
-    if ("ResizeObserver" in window) new ResizeObserver(fitIG).observe(crop); else addEventListener("resize", fitIG);
-  }
+    fitIG(); if ("ResizeObserver" in window) new ResizeObserver(fitIG).observe(crop); else addEventListener("resize", fitIG);
+    tilt(card, 6);
+  };
+  const igOrbit = (j) => {
+    const list = (Array.isArray(j) ? j : j.posts || j.data || []).filter((p) => p && (p.permalink || p.mediaUrl || p.media_url)).slice(0, 12);
+    if (list.length < 2) return igEmbed();
+    const st = $(".igo-stage", igSec);
+    const fl = j.followersCount ?? j.followers_count, pc = j.mediaCount ?? j.media_count;
+    const stats = $(".igo-stats", igSec);
+    const putStats = () => {
+      const D = window.BJ_I18N || {}, L = D[document.documentElement.lang] || D.en || {}, en = D.en || {}, nf = new Intl.NumberFormat(document.documentElement.lang);
+      const parts = []; if (pc != null) parts.push(`<b>${nf.format(pc)}</b> ${esc(L["ig.po"] || en["ig.po"] || "posts")}`); if (fl != null) parts.push(`<b>${nf.format(fl)}</b> ${esc(L["ig.fl"] || en["ig.fl"] || "followers")}`);
+      stats.innerHTML = parts.join('<span class="igo-dot"></span>'); stats.hidden = !parts.length; };
+    putStats(); document.addEventListener("bj:lang", putStats);
+    const dfmt = () => new Intl.DateTimeFormat(document.documentElement.lang, { day: "numeric", month: "long", year: "numeric" });
+    st.innerHTML = '<div class="igo-ring">' + list.map((p, i) => {
+      const img = p.sizes?.large?.mediaUrl || p.sizes?.medium?.mediaUrl || p.thumbnailUrl || p.thumbnail_url || p.mediaUrl || p.media_url || "";
+      const vid = /VIDEO/i.test(p.mediaType || p.media_type || "") ? (p.mediaUrl || p.media_url || "") : "";
+      const cap = (p.prunedCaption || p.caption || "").replace(/\s+/g, " ").trim().slice(0, 160);
+      const ts = p.timestamp ? new Date(p.timestamp) : null;
+      return `<a class="igo-card igo-post" data-i="${i}" ${vid ? `data-v="${esc(vid)}"` : ""} href="${esc(p.permalink || "https://instagram.com/bejustt.law")}" target="_blank" rel="noopener" aria-label="${esc(cap || "Instagram")}" draggable="false">
+        <img src="${esc(img)}" alt="" ${i > 3 ? 'loading="lazy"' : ""} decoding="async" draggable="false">${vid ? '<span class="ig-play" aria-hidden="true"></span>' : ""}
+        <span class="igo-cap">${ts && !isNaN(ts) ? `<time datetime="${esc(p.timestamp)}" data-t="${ts.getTime()}">${esc(dfmt().format(ts))}</time>` : ""}<span>${esc(cap)}</span></span><i class="igo-sheen"></i></a>`;
+    }).join("") + "</div>";
+    document.addEventListener("bj:lang", () => { const f = dfmt(); $$("time[data-t]", st).forEach((t) => (t.textContent = f.format(new Date(+t.dataset.t)))); });
+    const cards = $$(".igo-post", st), N = cards.length;
+    let pos = 0, target = 0, raf = 0, vis = false, hover = false, lastAct = 0, drag = null, moved = 0, playing = null;
+    const nav = $(".igo-nav", igSec); nav.hidden = false;
+    const go = (t) => { target = Math.max(0, Math.min(N - 1, Math.round(t))); lastAct = performance.now(); kick(); };
+    $(".igo-prev", nav).addEventListener("click", () => go(target - 1));
+    $(".igo-next", nav).addEventListener("click", () => go(target + 1));
+    st.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") { go(target - 1); e.preventDefault(); } if (e.key === "ArrowRight") { go(target + 1); e.preventDefault(); } });
+    st.addEventListener("pointerenter", () => (hover = true)); st.addEventListener("pointerleave", () => (hover = false));
+    st.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, p: target, id: e.pointerId, lock: 0 }; moved = 0; });
+    addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.lock && Math.abs(dx) + Math.abs(dy) > 8) drag.lock = Math.abs(dx) > Math.abs(dy) ? 1 : 2;
+      if (drag.lock !== 1) return;
+      moved = Math.max(moved, Math.abs(dx)); const w = cards[0].offsetWidth * 0.6;
+      target = Math.max(-0.35, Math.min(N - 0.65, drag.p - dx / w)); lastAct = performance.now(); kick();
+    }, { passive: true });
+    const up = () => { if (!drag) return; drag = null; go(target); };
+    addEventListener("pointerup", up); addEventListener("pointercancel", up);
+    st.style.touchAction = "pan-y";
+    cards.forEach((c, i) => {
+      c.addEventListener("click", (e) => { if (moved > 8) { e.preventDefault(); return; } if (i !== Math.round(pos)) { e.preventDefault(); go(i); } });
+      c.addEventListener("pointermove", (e) => { if (i !== Math.round(pos) || reduceIG) return; const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        c._t = [(0.5 - y) * 8, (x - 0.5) * 10]; c.style.setProperty("--mx", (x * 100).toFixed(1) + "%"); c.style.setProperty("--my", (y * 100).toFixed(1) + "%"); kick(); });
+      c.addEventListener("pointerleave", () => { c._t = null; kick(); });
+    });
+    // a video post plays, silently, while it is the one in front
+    const play = (i) => {
+      if (playing && playing !== cards[i]) { const v = $("video", playing); if (v) v.remove(); playing = null; }
+      const c = cards[i]; if (!c || !c.dataset.v || reduceIG || playing === c) return;
+      const v = document.createElement("video"); v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true; v.preload = "auto"; v.src = c.dataset.v;
+      v.addEventListener("playing", () => v.classList.add("on")); c.insertBefore(v, c.children[1]); v.play().catch(() => {}); playing = c;
+    };
+    const lay = () => {
+      const w = cards[0].offsetWidth, mob = st.clientWidth < 620;
+      cards.forEach((c, i) => {
+        const d = i - pos, ad = Math.abs(d), sd = Math.sign(d);
+        const x = sd * (1 - Math.exp(-ad * 0.8)) * w * (mob ? 0.95 : 1.05) + d * w * 0.08;   // they bunch up as they recede around the orbit
+        const z = -Math.min(ad, 4) * w * 0.55, y = Math.min(ad, 4) * Math.min(ad, 4) * -4;
+        const ry = -Math.max(-1.6, Math.min(1.6, d)) * 30, tt = c._t && ad < 0.5 ? c._t : [0, 0];
+        c.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${(ry + tt[1]).toFixed(2)}deg) rotateX(${tt[0].toFixed(2)}deg)`;
+        c.style.opacity = Math.max(0, Math.min(1, 2.9 - ad)).toFixed(3);
+        c.style.zIndex = String(100 - Math.round(ad * 10));
+        c.style.setProperty("--dim", Math.min(0.62, ad * 0.3).toFixed(3));
+        c.classList.toggle("on", ad < 0.5); c.tabIndex = ad < 0.5 ? 0 : -1;
+        c.style.visibility = ad > 2.95 ? "hidden" : "";
+      });
+      $(".igo-prev", nav).disabled = target <= 0; $(".igo-next", nav).disabled = target >= N - 1;
+    };
+    const tick = () => {
+      raf = 0; const k = reduceIG ? 1 : drag ? 0.35 : 0.085; pos += (target - pos) * k;
+      if (Math.abs(target - pos) < 0.0015) pos = target;
+      lay(); if (pos === Math.round(pos)) play(pos);
+      if (pos !== target || cards.some((c) => c._t)) raf = requestAnimationFrame(tick);
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    // it turns by itself, slowly, while you are looking and not touching it
+    setInterval(() => { if (!vis || hover || drag || document.hidden || reduceIG || performance.now() - lastAct < 9000) return; target = target >= N - 1 ? 0 : target + 1; kick(); }, 5200);
+    new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (!vis && playing) { const v = $("video", playing); if (v) v.remove(); playing = null; } else if (vis) play(Math.round(pos)); }).observe(st);
+    addEventListener("resize", kick);
+    lay(); kick();
+  };
+  if (igSec && IG_FEED) fetch(IG_FEED).then((r) => r.json()).then(igOrbit).catch(igEmbed);
+  else if (igSec) igEmbed();
 
   const all = () => { fillMenu(); fit(); drawProfiles(); drawCompare(); drawDict(); drawCal(); logoize(); };
   document.addEventListener("bj:lang", () => setTimeout(all));
