@@ -1844,3 +1844,17 @@ html.open-on:not(.open-out) main, html.open-on:not(.open-out) .nav { animation: 
 
 .ig-grid.ig-live { display: block; max-width: 660px; margin: 0 auto; border-radius: 22px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px var(--rule), 0 50px 120px -60px rgba(0,0,0,.9); }
 .ig-live iframe { display: block; width: 100%; height: min(860px, 118vw); border: 0; }
+
+/* ===================== v44 ===================== */
+/* the continent arrives out of a glow of nebula light */
+.map-stage { --g: 0; }
+.map-stage::before { content: ""; position: absolute; inset: -12% -8%; z-index: -1; pointer-events: none; border-radius: 50%;
+  background: radial-gradient(50% 45% at 52% 55%, rgba(60,110,230,.32), rgba(30,60,170,.12) 45%, transparent 72%);
+  opacity: calc(var(--g) * 1.1); transform: scale(calc(.55 + var(--g) * .45)); filter: blur(30px); }
+
+/* Instagram, dressed for the night: the profile header is trimmed away, only the posts remain, framed */
+.ig-grid.ig-live { max-width: 980px; background: #05091a; border-radius: 26px; padding: 0; position: relative;
+  box-shadow: 0 0 0 1px rgba(140,170,255,.14), 0 0 80px -10px rgba(60,110,230,.35), 0 60px 140px -60px rgba(0,0,0,.95); }
+.ig-live .ig-crop { position: relative; overflow: hidden; border-radius: 26px; }
+.ig-live iframe { position: relative; width: 100%; border: 0; display: block; }
+.ig-live::after { content: ""; position: absolute; inset: 0; border-radius: 26px; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), inset 0 -60px 60px -40px rgba(5,9,26,.55); }

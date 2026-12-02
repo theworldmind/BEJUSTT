@@ -270,6 +270,11 @@
       }
       t += 0.12 + t * 0.06;
     }
+    // far behind the near formations: a vast, faint nebula that keeps the whole sky glowing softly
+    { vec3 bd = rd * 2.2 + vec3(0.0, 0.0, uCam * 0.02);
+      float bn = fbm3(bd + 4.0); float bn2 = fbm3(bd * 2.1 + 9.0);
+      float glow = smoothstep(0.42, 0.78, bn) * (0.55 + 0.45 * bn2);
+      acc += tr * (mix(vec3(0.02, 0.06, 0.20), vec3(0.10, 0.22, 0.55), glow) * glow * 0.55 + vec3(0.03, 0.05, 0.14) * 0.25); }
     // the young clusters themselves: hot blue-white stars inside the cavities
     float kc = floor(ro.z / 7.0);
     for (int j = 0; j < 4; j++) {

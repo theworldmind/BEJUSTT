@@ -27,7 +27,10 @@
   // the journey: as you arrive, the stars of the sky drift into place and become the map
   const offX = new Float32Array(N), offY = new Float32Array(N);
   const dly = new Float32Array(N);
-  for (let i = 0; i < N; i++) { const a = Math.random() * 6.2832, r = 0.5 + Math.random() * 1.3; offX[i] = Math.cos(a) * r; offY[i] = Math.sin(a) * r; dly[i] = Math.random() * 0.45; }
+  for (let i = 0; i < N; i++) { const a = Math.random() * 6.2832, r = 0.5 + Math.random() * 1.3; offX[i] = Math.cos(a) * r; offY[i] = Math.sin(a) * r; dly[i] = 0; }
+  { let cx0 = 0, cy0 = 0; for (let i = 0; i < N; i++) { cx0 += D.dots[i * 2]; cy0 += D.dots[i * 2 + 1]; } cx0 /= N; cy0 /= N; let mxd = 0;
+    const dd = new Float32Array(N); for (let i = 0; i < N; i++) { dd[i] = Math.hypot(D.dots[i * 2] - cx0, D.dots[i * 2 + 1] - cy0); mxd = Math.max(mxd, dd[i]); }
+    for (let i = 0; i < N; i++) dly[i] = (dd[i] / mxd) * 0.5 + Math.random() * 0.06; }   // a wave of light from the heart of Europe to its shores
   const mover = new Uint8Array(N); for (let i = 0; i < N; i++) mover[i] = 0;   // only a few travel as stars; the rest simply light up
   const trav = new Float32Array(N);
   let gather = reduce ? 1 : 0;
@@ -174,7 +177,8 @@
     const p = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
     const e = 1 - Math.pow(1 - p, 2);
     const gt = reduce ? 1 : Math.min(1, Math.max(0, (vh * 0.95 - r.top) / (vh * 0.75)));
-    gather += (gt * gt * (3 - 2 * gt) - gather) * 0.08;
+    gather += (gt * gt * (3 - 2 * gt) - gather) * 0.05;
+    stage.style.setProperty("--g", gather.toFixed(3));
     mx += (tmx - mx) * 0.05; my += (tmy - my) * 0.05;
     const idle = reduce ? 0 : Math.sin(now / 4200) * 1.2;
     tilt = (mobile ? 42 : 52) - 16 * e + my * 3 + idle;
