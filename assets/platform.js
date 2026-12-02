@@ -368,6 +368,11 @@
       }).join("");
       igSec.hidden = false;
     }).catch(() => {});
+  } else if (igSec) {
+    // no feed address yet: Instagram's own live profile embed, which always shows the latest posts with their images
+    const g = $(".ig-grid", igSec); g.classList.add("ig-live");
+    g.innerHTML = '<iframe src="https://www.instagram.com/bejustt.law/embed/" title="Bejustt on Instagram" loading="lazy" scrolling="no" allowtransparency="true"></iframe>';
+    igSec.hidden = false;
   }
 
   const all = () => { fillMenu(); fit(); drawProfiles(); drawCompare(); drawDict(); drawCal(); logoize(); };
