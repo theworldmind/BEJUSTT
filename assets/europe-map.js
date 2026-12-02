@@ -26,7 +26,9 @@
   const ripples = [];
   // the journey: as you arrive, the stars of the sky drift into place and become the map
   const offX = new Float32Array(N), offY = new Float32Array(N);
-  for (let i = 0; i < N; i++) { const a = Math.random() * 6.2832, r = 0.35 + Math.random() * 0.9; offX[i] = Math.cos(a) * r; offY[i] = Math.sin(a) * r; }
+  const dly = new Float32Array(N);
+  for (let i = 0; i < N; i++) { const a = Math.random() * 6.2832, r = 0.5 + Math.random() * 1.3; offX[i] = Math.cos(a) * r; offY[i] = Math.sin(a) * r; dly[i] = Math.random() * 0.45; }
+  const trav = new Float32Array(N);
   let gather = reduce ? 1 : 0;
   const contacts = caps.filter((c) => c.c);
 
@@ -41,10 +43,12 @@
   };
 
   let tilt = 55, yaw = 0, zoom = 1, mx = 0, my = 0, tmx = 0, tmy = 0;
+  // the map can be enlarged: pinch, ctrl/⌘ + wheel or trackpad pinch, double-tap, or the + / − buttons; drag to move when enlarged
+  let uz = 1, uzT = 1, px = 0, py = 0, pxT = 0, pyT = 0;
   let ct = 1, st = 0, cyw = 1, syw = 0;
   // map units → camera space
   const xf = (x, y, h) => {
-    const X = (x - 4) * S * zoom, Y = (y + 5.5) * S * zoom;
+    const Z = S * zoom * uz, X = (x - 4 - px) * Z, Y = (y + 5.5 - py) * Z;
     let y3 = Y * ct + h * S * st, z3 = Y * st - h * S * ct;
     const x3 = X * cyw - z3 * syw; z3 = X * syw + z3 * cyw;
     return [x3, y3, z3];
@@ -67,8 +71,11 @@
       if (p[2] < zmin) zmin = p[2]; if (p[2] > zmax) zmax = p[2];
     }
     const zr = zmax - zmin || 1;
-    const sp = 1 - gather, sp2 = sp * sp;
-    if (sp > 0.001) for (let i = 0; i < N; i++) { if (sx[i] < -9000) continue; sx[i] += offX[i] * W * 0.8 * sp2; sy[i] += offY[i] * H * 0.9 * sp2; }
+    const sp = 1 - gather;
+    for (let i = 0; i < N; i++) {
+      const g = Math.min(1, Math.max(0, (gather - dly[i]) / 0.55)), q = 1 - g * g * (3 - 2 * g); trav[i] = q;
+      if (q > 0.001 && sx[i] > -9000) { const sw = Math.sin(t / 900 + i) * 6 * q; sx[i] += offX[i] * W * 0.75 * q * q + sw; sy[i] += offY[i] * H * 0.95 * q * q; }
+    }
     const T = reduce ? 0.6 : t / 1000;
     for (let r = ripples.length - 1; r >= 0; r--) if (T - ripples[r].t > 7) ripples.splice(r, 1);
     const B = 10, buckets = Array.from({ length: B }, () => []);
@@ -85,7 +92,7 @@
         const age = T - rp.t, rad = age * 6.5, dx = mxp - rp.x, dy = myp - rp.y, dd = Math.sqrt(dx * dx + dy * dy) - rad;
         boost += Math.exp(-(dd * dd) / 3.5) * Math.max(0, 1 - age / 6.5) * rp.k;
       }
-      const v = Math.min(0.999, (near * 0.5 + glow[i] * 0.55 + Math.min(1, boost) * 0.5) * fade);
+      const v = Math.min(0.999, (near * 0.5 + glow[i] * 0.55 + Math.min(1, boost) * 0.5) * fade + trav[i] * 0.6);
       buckets[(v * B) | 0].push(i);
     }
     const base = S * 0.085;
@@ -94,7 +101,7 @@
       ctx.fillStyle = `rgba(${ink},${a.toFixed(3)})`;
       ctx.beginPath();
       for (const i of buckets[b]) {
-        const r = Math.max(0.55, base * (F / (F + sz[i])) * (0.9 + v * 0.25));
+        const r = Math.max(0.55, base * (F / (F + sz[i])) * (0.9 + v * 0.25)) * (1 + trav[i] * 1.6);
         ctx.moveTo(sx[i] + r, sy[i]); ctx.arc(sx[i], sy[i], r, 0, 6.2832);
       }
       ctx.fill();
@@ -118,6 +125,11 @@
       ctx.fillStyle = core; ctx.beginPath(); ctx.arc(c.X, c.Y, (c.c ? 6 : 4) * Math.min(1.4, c.k) * (hover === c ? 1.6 : 1), 0, 6.2832); ctx.fill();
     }
     ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+    if (uz > 1.7) {   // enlarged: the cities say their names
+      ctx.globalAlpha = Math.min(1, (uz - 1.7) * 1.4); ctx.textAlign = "center"; ctx.font = "600 12px Inter, system-ui, sans-serif"; ctx.fillStyle = `rgba(${ink},.82)`;
+      for (const c of caps) { if (c.k <= 0.2 || c.X < 0 || c.X > W || c.Y < 0 || c.Y > H) continue; ctx.fillText(c.n, c.X, c.Y - 12); }
+      ctx.globalAlpha = 1;
+    }
   }
 
   // hover / tap
@@ -167,10 +179,42 @@
     tilt = (mobile ? 42 : 52) - 16 * e + my * 3 + idle;
     yaw = mx * 5 + (reduce ? 0 : Math.sin(now / 7000) * 1.5);
     zoom = 0.94 + 0.08 * e;
+    uz += (uzT - uz) * 0.14; px += (pxT - px) * 0.14; py += (pyT - py) * 0.14;
+    tilt = tilt / (1 + (uz - 1) * 0.5);
     autoRipple(now / 1000); draw(now); place();
     if (visible && !document.hidden) raf = requestAnimationFrame(loop);
   };
   const start = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); };
+
+  const MAXZ = 4.5;
+  const clampPan = () => { const lim = 30 * (1 - 1 / uzT); pxT = Math.max(-lim, Math.min(lim, pxT)); pyT = Math.max(-lim * 0.8, Math.min(lim * 0.8, pyT)); };
+  const zoomAt = (f, x, y) => {   // keep the point under the finger roughly in place
+    const nz = Math.max(1, Math.min(MAXZ, uzT * f)), Z0 = S * zoom * uzT, Z1 = S * zoom * nz;
+    pxT += (x - cx) / Z0 - (x - cx) / Z1; pyT -= (y - cy) / Z0 - (y - cy) / Z1;
+    uzT = nz; if (uzT <= 1.001) { pxT = pyT = 0; } clampPan(); sync();
+  };
+  const ui = document.createElement("div"); ui.className = "map-zoom";
+  ui.innerHTML = '<button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="reset" aria-label="Reset" hidden>↺</button>';
+  stage.appendChild(ui);
+  const sync = () => { const zoomed = uzT > 1.01; stage.classList.toggle("zoomed", zoomed); stage.style.touchAction = zoomed ? "none" : "pan-y"; ui.querySelector('[data-z="reset"]').hidden = !zoomed; ui.querySelector('[data-z="out"]').disabled = !zoomed; ui.querySelector('[data-z="in"]').disabled = uzT >= MAXZ - 0.01; };
+  ui.addEventListener("pointerdown", (e) => e.stopPropagation());
+  ui.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const z = b.dataset.z;
+    if (z === "in") zoomAt(1.6, cx, cy); else if (z === "out") zoomAt(1 / 1.6, cx, cy); else { uzT = 1; pxT = pyT = 0; sync(); } snd().tap?.(); });
+  stage.addEventListener("wheel", (e) => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); const r = stage.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY * 0.01), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+  stage.addEventListener("dblclick", (e) => { const r = stage.getBoundingClientRect(); if (uzT >= MAXZ - 0.01) { uzT = 1; pxT = pyT = 0; sync(); } else zoomAt(2, e.clientX - r.left, e.clientY - r.top); });
+  const pts = new Map(); let pinch0 = 0, lastTap = 0, moved = false;
+  stage.addEventListener("pointerdown", (e) => { if (e.target.closest(".map-tip, .map-zoom")) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = false;
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); }
+    if (e.pointerType === "touch") { const now = performance.now(); if (now - lastTap < 300) { const r = stage.getBoundingClientRect(); uzT >= MAXZ - 0.01 ? (uzT = 1, pxT = pyT = 0, sync()) : zoomAt(2, e.clientX - r.left, e.clientY - r.top); lastTap = 0; } else lastTap = now; }
+    if (uzT > 1.01) stage.setPointerCapture?.(e.pointerId); });
+  stage.addEventListener("pointermove", (e) => { const o = pts.get(e.pointerId); if (!o) return; const r = stage.getBoundingClientRect();
+    if (pts.size === 2) { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinch0) zoomAt(d / pinch0, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top); pinch0 = d; return; }
+    if (uzT > 1.01) { const Z = S * zoom * uzT; pxT -= (e.clientX - o.x) / Z; pyT += (e.clientY - o.y) / Z; clampPan(); moved = true; stage.classList.add("panning"); }
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); });
+  const up = (e) => { pts.delete(e.pointerId); if (pts.size < 2) pinch0 = 0; stage.classList.remove("panning"); };
+  stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);
+  stage.style.touchAction = "pan-y"; sync();
   new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) start(); }, { rootMargin: "120px" }).observe(stage);
   document.addEventListener("visibilitychange", () => { if (!document.hidden && visible) start(); });
   addEventListener("resize", () => { size(); draw(performance.now()); });

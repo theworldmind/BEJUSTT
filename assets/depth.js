@@ -58,6 +58,21 @@
       neb += col * cloud * fade * mask * 0.6;
     }
     c += neb;
+    // new nebulae ahead: distant bodies of gas that grow as you fly toward them, then swallow you and fall behind
+    for (int k = 0; k < 2; k++) {
+      float zb = uFly * 0.7 + float(k) * 0.5, z = fract(zb), sd = floor(zb) * 5.31 + float(k) * 11.1;
+      vec2 c0 = (vec2(h(vec2(sd, 1.7)), h(vec2(sd, 4.2))) - 0.5) * vec2(1.4, 0.9);
+      float sz = mix(0.05, 2.6, z * z * z);
+      vec2 q = (uv - c0 * mix(0.5, 2.4, z * z) + m * z) / sz;
+      float body = exp(-dot(q, q) * 1.4);
+      float gas = fbm(q * 1.8 + sd);
+      float shape = body * smoothstep(0.3, 0.85, gas + 0.35 * body);
+      float pk = h(vec2(sd, 9.3));
+      vec3 pal = pk < 0.34 ? vec3(0.10, 0.28, 0.78) : (pk < 0.67 ? vec3(0.17, 0.20, 0.66) : vec3(0.06, 0.34, 0.62));
+      float fade = smoothstep(0.0, 0.18, z) * smoothstep(1.0, 0.8, z);
+      c += (pal * shape * 0.55 + vec3(0.6, 0.72, 0.95) * pow(shape, 3.0) * 0.35) * fade;
+      c += pal * 0.07 * smoothstep(0.72, 0.9, z) * smoothstep(1.0, 0.92, z);     // inside it: the whole sky takes its colour
+    }
     // the pale core the river flows from
     vec2 cp = uv - vec2(-0.06, -0.12) + m;
     float core = exp(-dot(cp * vec2(1.25, 0.85), cp * vec2(1.25, 0.85)) * 3.2);

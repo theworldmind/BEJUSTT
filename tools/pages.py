@@ -132,7 +132,7 @@ PAGES["publications"] = "\n".join([
     hero("pb", btn("pb.cfb", "#cfp", True) + btn("nav.mag", "{R}magazine/")),
     sec("pb.ce", "pb.ch", cards([("book", "pb.c1t", "pb.c1d", "st.prep", "{R}magazine/"), ("doc", "pb.c2t", "pb.c2d", "st.prep"), ("scale", "pb.c3t", "pb.c3d", "st.prep"),
                                 ("news", "pb.c4t", "pb.c4d", "st.prep"), ("star", "pb.c5t", "pb.c5d", "st.prep"), ("award", "pb.c6t", "pb.c6d", "st.soon")])),
-    sec("pb.le", None, f'<div class="pf-filter reveal">{T("pb.te", "span", "pf-label")}{chips(["tp.%d" % i for i in range(1, 9)], True)}</div>' + empty("pb.lt", "empty.note"), "latest"),
+    sec("pb.le", None, f'<div class="pf-filter reveal">{T("pb.te", "span", "pf-label")}{chips(["tp.%d" % i for i in range(1, 9)])}</div>' + empty("pb.lt", "empty.note"), "latest"),
     sec("pb.pe", "pb.ph", steps([("pb.s%dt" % i, "pb.s%dd" % i) for i in range(1, 6)])),
     sec("pb.cfe", "pb.cfh", f"""<div class="pf-split">
         <div class="reveal">{T("pb.cfp", "p", "sub")}<div class="ctas">{btn("pb.cfb", IG, True, True)}</div></div>
@@ -167,7 +167,7 @@ PAGES["atlas"] = "\n".join([
 
 PAGES["opportunities"] = "\n".join([
     hero("op"),
-    sec(None, None, f'<div class="pf-filter reveal">{chips(["op.f%d" % i for i in range(6)], True)}</div>' + empty("op.et", "op.ep", "op.eb"), "board"),
+    sec(None, None, f'<div class="pf-filter reveal">{chips(["op.f%d" % i for i in range(1, 6)])}</div>' + empty("op.et", "op.ep", "op.eb"), "board"),
     sec("op.ce", "op.ch", cards([("scale", "op.k1t", "op.k1d"), ("shield", "op.k2t", "op.k2d"), ("cap", "op.k3t", "op.k3d"),
                                 ("globe", "op.k4t", "op.k4d"), ("brief", "op.k5t", "op.k5d"), ("build", "op.k6t", "op.k6d")])),
     sec("op.me", "op.mh", f"""<div class="pf-split">
