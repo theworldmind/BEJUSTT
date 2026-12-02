@@ -149,7 +149,7 @@
   document.addEventListener("click", (e) => { if (e.target.closest(".nav-search")) { e.preventDefault(); openSearch(); } });
   addEventListener("keydown", (e) => {
     if (e.key === "Escape") closeSearch();
-    else if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName))) { e.preventDefault(); openSearch(); }
+
   });
 
   /* ---------- The word "Bejustt" in brand labels becomes the logo itself ---------- */
@@ -166,13 +166,12 @@
   });
 
   /* ---------- Menu (phones): a full sheet of deep glass; the two lines melt into one, never a cross ---------- */
-  const MENU = [["publications/", "nav.pub", "hm.d1"], ["academy/", "nav.acad", "hm.d2"], ["atlas/", "nav.atlas", "hm.d3"],
-    ["opportunities/", "nav.opp", "hm.d4"], ["events/", "nav.events", "hm.d5"], ["voices/", "nav.voices", "vo.c2d"], ["community/", "nav.comm", "hm.d6"]];
-  const MORE = [["magazine/", "nav.mag"], ["#about", "nav.about"], ["app/", "nav.app"], ["principles/", "nav.princ"], ["press/", "nav.press"]];
+  const MENU = [["#about", "nav.about", "about.sub"], ["magazine/", "nav.mag", "pb.c1d"], ["voices/", "nav.int", "vo.sub"], ["join/", "nav.team", "cm.sub"]];
+  const MORE = [["app/", "nav.app"], ["principles/", "nav.princ"], ["privacy/", "foot.privacy"]];
   let menu = null;
   const here = location.pathname.replace(/index\.html$/, "");
   const fillMenu = () => { if (!menu) return; $$("[data-k]", menu).forEach((el) => (el.textContent = t(el.dataset.k))); };
-  const MICON = {"publications/": "M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM4 19.5A2 2 0 0 0 6 21h14M8 7h8", "academy/": "M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5M22 9v6", "atlas/": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.8 2.6 4 5.6 4 9s-1.2 6.4-4 9c-2.8-2.6-4-5.6-4-9s1.2-6.4 4-9z", "opportunities/": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.5 8.5l-2 5-5 2 2-5z", "events/": "M4 6h16v15H4zM4 10h16M8 3v5M16 3v5", "voices/": "M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3", "community/": "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3"};
+  const MICON = {"#about": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 8v.01M11 12h1v5h1", "magazine/": "M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM4 19.5A2 2 0 0 0 6 21h14M8 7h8", "voices/": "M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3", "join/": "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3","publications/": "M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM4 19.5A2 2 0 0 0 6 21h14M8 7h8", "academy/": "M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5M22 9v6", "atlas/": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.8 2.6 4 5.6 4 9s-1.2 6.4-4 9c-2.8-2.6-4-5.6-4-9s1.2-6.4 4-9z", "opportunities/": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.5 8.5l-2 5-5 2 2-5z", "events/": "M4 6h16v15H4zM4 10h16M8 3v5M16 3v5", "voices/": "M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3", "community/": "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3"};
   const buildMenu = () => {
     menu = document.createElement("div"); menu.className = "msheet"; menu.setAttribute("role", "dialog"); menu.setAttribute("aria-modal", "true");
     const roman = ["I", "II", "III", "IV", "V", "VI", "VII"];
@@ -233,12 +232,74 @@
 
   const reduceM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ---------- Opening: two beams of light cross, the light opens, and the site is born from it (once per visit) ---------- */
+  /* ---------- Opening: in the dark, fans of blue light reach for each other; where they cross, a warm white light is born and opens into the sky ---------- */
   const intro = $(".opening");
-  if (document.documentElement.classList.contains("open-on")) {
+  if (document.documentElement.classList.contains("open-on") && intro) {
     try { sessionStorage.setItem("bj-open", "1"); } catch {}
-    setTimeout(() => intro?.remove(), 2300);
+    const end = () => { intro.classList.add("out"); setTimeout(() => intro.remove(), 950); };
+    const cv = document.createElement("canvas"); intro.appendChild(cv);
+    const gl = cv.getContext("webgl", { alpha: false, antialias: false, premultipliedAlpha: false });
+    if (!gl) { setTimeout(end, 300); }
+    else {
+      const dpr = Math.min(devicePixelRatio || 1, 1.5), W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr);
+      cv.width = W; cv.height = H; gl.viewport(0, 0, W, H);
+      const VS = "attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }";
+      const FS = `precision highp float;
+      uniform vec2 R; uniform float T, L;   // T: 0→1 through the opening, L: light theme
+      float hs(vec2 p){ p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }
+      float n1(float x){ float i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(hs(vec2(i, 1.3)), hs(vec2(i + 1.0, 1.3)), f); }
+      float fan(vec2 d, float ang, float w, float fib){   // a soft fan of light leaving the crossing point
+        float a = atan(d.y, d.x), da = abs(mod(a - ang + 3.14159, 6.28318) - 3.14159);
+        float f = exp(-da * da / (w * w));
+        return f * (0.75 + 0.25 * n1(a * fib + 3.0)) ;
+      }
+      void main(){
+        vec2 uv = (gl_FragCoord.xy - 0.5 * R) / R.y;
+        vec2 X = vec2((-0.10 + 0.04 * T) * min(1.0, R.x / R.y), -0.02);                 // where the light crosses
+        vec2 d = uv - X; float r = length(d);
+        float grow = smoothstep(0.0, 0.55, T);                  // the fans reach out of the dark
+        float reach = mix(0.05, 1.6, grow);
+        float fall = smoothstep(reach, reach * 0.25, r) * (0.35 + 0.65 * exp(-r * 0.9));
+        float wide = fan(d, 2.05, 0.55, 7.0) * 1.0 + fan(d, 1.12, 0.42, 9.0) * 0.9 + fan(d, -2.75, 0.40, 6.0) * 0.95 + fan(d, 0.30, 0.48, 8.0) * 0.65;
+        float sharp = fan(d, 1.05, 0.045, 40.0) * 1.2 + fan(d, -2.68, 0.05, 36.0) + fan(d, 0.42, 0.06, 30.0) * 0.6;
+        float fl = smoothstep(0.30, 0.62, T);                   // the crossing ignites
+        vec3 blue = vec3(0.10, 0.34, 0.86), pale = vec3(0.62, 0.78, 1.0), warm = vec3(1.0, 0.86, 0.74);
+        vec3 col = blue * wide * fall * 0.85 * grow + pale * sharp * fall * (0.4 + 0.8 * fl) * grow;
+        float core = exp(-r * mix(48.0, 22.0, fl)) * fl;
+        col += warm * core * 1.1 + vec3(1.0) * exp(-r * 90.0) * fl * 0.8;
+        float open = smoothstep(0.70, 1.0, T);                  // and the light opens into the sky
+        col += mix(vec3(0.05, 0.12, 0.30), vec3(0.35, 0.45, 0.65), exp(-r * 2.0)) * open * 0.9;
+        col *= 1.0 - 0.45 * dot(uv * 0.7, uv * 0.7);
+        if (L > 0.5) {   // morning: bright horizon, pale rays, a soft white sun on the left
+          vec2 S = vec2(-0.55, -0.18); vec2 e = uv - S; float rs = length(e);
+          float hz = exp(-pow((uv.y + 0.20) / 0.06, 2.0)) * smoothstep(0.9, -0.7, uv.x);
+          float rays = fan(e, 0.55, 0.5, 9.0) + fan(e, 1.25, 0.35, 11.0) * 0.8 + fan(e, 2.0, 0.4, 7.0) * 0.6;
+          vec3 base = mix(vec3(0.70, 0.78, 0.90), vec3(0.32, 0.42, 0.62), smoothstep(-0.4, 1.0, uv.x + uv.y));
+          col = base * mix(0.25, 0.95, grow) + vec3(0.95, 0.97, 1.0) * (rays * 0.2 * smoothstep(mix(0.1, 2.0, grow), 0.0, rs) + hz * 0.5 * grow) + vec3(1.0, 0.97, 0.92) * exp(-rs * 9.0) * fl * 0.7;
+          col = mix(col, vec3(0.90, 0.93, 0.98), open * 0.5);
+        }
+        col += (hs(gl_FragCoord.xy + T * 50.0) - 0.5) * 0.045;   // grain, like the photograph
+        gl_FragColor = vec4(col, 1.0);
+      }`;
+      const mk = (t, src) => { const sh = gl.createShader(t); gl.shaderSource(sh, src); gl.compileShader(sh); return sh; };
+      const pr = gl.createProgram(); gl.attachShader(pr, mk(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { setTimeout(end, 300); }
+      else {
+        gl.useProgram(pr);
+        const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        const lp = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
+        const uR = gl.getUniformLocation(pr, "R"), uT = gl.getUniformLocation(pr, "T"), uL = gl.getUniformLocation(pr, "L");
+        gl.uniform2f(uR, W, H); gl.uniform1f(uL, document.documentElement.dataset.theme === "light" ? 1 : 0);
+        const DUR = 2300, t0 = performance.now(); let ended = false;
+        const step = (now) => { const T = Math.min(1, (now - t0) / DUR);
+          gl.uniform1f(uT, T); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+          if (T >= 0.97 && !ended) { ended = true; end(); }
+          if (T < 1) requestAnimationFrame(step); };
+        requestAnimationFrame(step);
+      }
+    }
   } else intro?.remove();
+  window.BJ_introFrame = null;
 
   /* ---------- Voices: a breathing equaliser made of points of light ---------- */
   $$("canvas.dotwave").forEach((cv) => {

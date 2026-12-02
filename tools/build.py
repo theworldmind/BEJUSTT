@@ -29,7 +29,7 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(caches.match(r).then((m) => { const f = fetch(r, { cache: "no-cache" }).then(put).catch(() => m); return m || f; }));
 });
 """
-V = "39"  # bump to refresh browser caches after a change
+V = "41"  # bump to refresh browser caches after a change
 ROOT = Path(__file__).resolve().parent.parent
 LANGS = ["en", "tr", "fr", "it", "es", "de", "uk", "ro"]
 
@@ -45,24 +45,10 @@ PAGES = [
      "Install the Bejustt app on iPhone, Android, Mac and PC.", "app"),
     ("privacy.html", "privacy/index.html", "../", "title.privacy", "Privacy — Bejustt",
      "How the Bejustt website handles your privacy. No cookies, no trackers.", "privacy"),
-    ("publications.html", "publications/index.html", "../", "title.pub", "Publications — Bejustt",
-     "The Bejustt journal, articles, case notes, the European Law Bulletin and book reviews by law students.", "pub"),
-    ("academy.html", "academy/index.html", "../", "title.acad", "Academy — Bejustt",
-     "Online seminars, workshops, moot court preparation and study guides for law students.", "acad"),
-    ("atlas.html", "atlas/index.html", "../", "title.atlas", "Law Atlas — Bejustt",
-     "Country profiles, a comparison tool and a legal dictionary in eight languages.", "atlas"),
-    ("opportunities.html", "opportunities/index.html", "../", "title.opp", "Opportunities — Bejustt",
-     "Internships, Erasmus, summer schools, scholarships, competitions and career paths for law students.", "opp"),
-    ("events.html", "events/index.html", "../", "title.events", "Events — Bejustt",
-     "Online meet-ups, seminars and the annual Bejustt Conference.", "events"),
-    ("voices.html", "voices/index.html", "../", "title.voices", "Voices — Bejustt",
+    ("voices.html", "voices/index.html", "../", "title.int", "Interviews — Bejustt",
      "Interviews, podcast and video talks with young lawyers, academics and researchers.", "voices"),
-    ("community.html", "community/index.html", "../", "title.comm", "Community — Bejustt",
-     "Editorial board, academic advisers, country representatives, ambassadors and volunteers.", "comm"),
     ("principles.html", "principles/index.html", "../", "title.princ", "Editorial principles — Bejustt",
      "Bejustt is academic, impartial and not affiliated with any political party, movement or ideology.", "princ"),
-    ("press.html", "press/index.html", "../", "title.press", "Press and partnerships — Bejustt",
-     "Bejustt press kit, logo files and contact for partnerships.", "press"),
     ("article-template.html", "magazine/_template.html", "../", "title.mag", "Article — Bejustt Magazine",
      "Bejustt Magazine article.", "mag"),
 ]
@@ -132,15 +118,13 @@ def nav(R, key):
 <header class="nav">
   <a class="nav-logo" href="{R or './'}" aria-label="Bejustt home"><img src="{R}assets/logo-sm.png" alt="Bejustt" width="113" height="27"></a>
   <ul class="nav-links">
-    <li><a href="{R}publications/" data-i18n="nav.pub"{cur('pub')}>Publications</a></li>
-    <li><a href="{R}academy/" data-i18n="nav.acad"{cur('acad')}>Academy</a></li>
-    <li><a href="{R}atlas/" data-i18n="nav.atlas"{cur('atlas')}>Atlas</a></li>
-    <li><a href="{R}opportunities/" data-i18n="nav.opp"{cur('opp')}>Opportunities</a></li>
-    <li><a href="{R}community/" data-i18n="nav.comm"{cur('comm')}>Community</a></li>
+    <li><a href="{R}#about" data-i18n="nav.about">About</a></li>
+    <li><a href="{R}magazine/" data-i18n="nav.mag"{cur('mag')}>Magazine</a></li>
+    <li><a href="{R}voices/" data-i18n="nav.int"{cur('voices')}>Interviews</a></li>
+    <li><a href="{R}join/" data-i18n="nav.team"{cur('join')}>Team</a></li>
     <li>{cta}</li>
   </ul>
   <a class="nav-getapp" href="{R}app/"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg><span class="ga-l" data-i18n="nav.getapp">Get the app</span><span class="ga-s" data-i18n="nav.getapp_s">Get app</span></a>
-  <button class="nav-search" aria-label="Search"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
 
   <button class="lang-btn"  aria-expanded="false" aria-label="Language">{GLOBE}<span class="lang-code">EN</span></button>
   <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span></button>
@@ -160,12 +144,9 @@ def footer(R):
     </div>
     <div class="f-side">
       <nav aria-label="Footer" class="f-cols">
-        <div class="f-col"><b data-i18n="nav.pub">Publications</b><a href="{R}magazine/" data-i18n="nav.mag">Magazine</a><a href="{R}publications/" data-i18n="pb.c2t">Articles</a><a href="{R}publications/" data-i18n="pb.c3t">Case notes</a><a href="{R}publications/#cfp" data-i18n="pb.cfe">Call for papers</a><a href="{R}voices/" data-i18n="nav.voices">Voices</a></div>
-        <div class="f-col"><b data-i18n="nav.acad">Academy</b><a href="{R}academy/" data-i18n="ac.c1t">Seminars</a><a href="{R}academy/" data-i18n="ac.c2t">Workshops</a><a href="{R}academy/#moot" data-i18n="ac.c3t">Moot Court</a><a href="{R}events/" data-i18n="nav.events">Events</a></div>
-        <div class="f-col"><b data-i18n="nav.explore">Explore</b><a href="{R}atlas/" data-i18n="nav.atlas">Atlas</a><a href="{R}atlas/#dictionary" data-i18n="nav.dict">Legal dictionary</a><a href="{R}opportunities/" data-i18n="nav.opp">Opportunities</a><a href="{R}community/" data-i18n="nav.comm">Community</a><a href="{R}app/" data-i18n="nav.app">App</a></div>
-        <div class="f-col"><b data-i18n="foot.org">Bejustt</b><a href="{R}#about" data-i18n="nav.about">About</a><a href="{R}join/" data-i18n="foot.join">Join</a><a href="{R}principles/" data-i18n="nav.princ">Editorial principles</a><a href="{R}press/" data-i18n="nav.press">Press</a><a href="{R}privacy/" data-i18n="foot.privacy">Privacy</a></div>
-        <div class="f-col"><a href="https://instagram.com/bejustt.law" target="_blank" rel="noopener">Instagram</a></div>
-      </nav>      <div class="f-controls">
+        <div class="f-col"><b>Bejustt</b><a href="{R}#about" data-i18n="nav.about">About</a><a href="{R}magazine/" data-i18n="nav.mag">Magazine</a><a href="{R}voices/" data-i18n="nav.int">Interviews</a><a href="{R}join/" data-i18n="nav.team">Team</a></div>
+        <div class="f-col"><b data-i18n="nav.more">More</b><a href="{R}app/" data-i18n="nav.app">App</a><a href="{R}principles/" data-i18n="nav.princ">Editorial principles</a><a href="{R}privacy/" data-i18n="foot.privacy">Privacy</a><a href="https://instagram.com/bejustt.law" target="_blank" rel="noopener">Instagram</a></div>
+      </nav>     <div class="f-controls">
         <div class="seg" role="radiogroup" aria-label="Appearance">
           <span class="seg-thumb" aria-hidden="true"></span>
           <button role="radio" data-theme-set="dark" data-i18n="th.dark">Dark</button>
@@ -224,7 +205,7 @@ def build():
         html = head(R, tkey, title, desc, out, noindex)
         if key == "home":
             html = html.replace("</head>", JSONLD + "\n</head>")
-        html += f'\n<body data-title="{tkey}" data-page="{key}">\n<div class="opening" aria-hidden="true"><i class="ib w1"></i><i class="ib w2"></i><i class="ib s1"></i><i class="ib s2"></i><b class="ic"></b></div>\n'
+        html += f'\n<body data-title="{tkey}" data-page="{key}">\n<div class="opening" aria-hidden="true"></div>\n'
         g = (f'<script src="{R}assets/map-data.js?v={V}"></script>\n<script src="{R}assets/europe-map.js?v={V}"></script>\n'
              if "map-stage" in body else "")
         if "poster" in body: g += f'<script src="{R}assets/frost.js?v={V}"></script>\n'

@@ -128,74 +128,10 @@ def btn(key, href, accent=False, ext=False):
 
 PAGES = {}
 
-PAGES["publications"] = "\n".join([
-    hero("pb", btn("pb.cfb", "#cfp", True) + btn("nav.mag", "{R}magazine/")),
-    sec("pb.ce", "pb.ch", cards([("book", "pb.c1t", "pb.c1d", "st.prep", "{R}magazine/"), ("doc", "pb.c2t", "pb.c2d", "st.prep"), ("scale", "pb.c3t", "pb.c3d", "st.prep"),
-                                ("news", "pb.c4t", "pb.c4d", "st.prep"), ("star", "pb.c5t", "pb.c5d", "st.prep"), ("award", "pb.c6t", "pb.c6d", "st.soon")])),
-    sec("pb.le", None, f'<div class="pf-filter reveal">{T("pb.te", "span", "pf-label")}{chips(["tp.%d" % i for i in range(1, 9)])}</div>' + empty("pb.lt", "empty.note"), "latest"),
-    sec("pb.pe", "pb.ph", steps([("pb.s%dt" % i, "pb.s%dd" % i) for i in range(1, 6)])),
-    sec("pb.cfe", "pb.cfh", f"""<div class="pf-split">
-        <div class="reveal">{T("pb.cfp", "p", "sub")}<div class="ctas">{btn("pb.cfb", IG, True, True)}</div></div>
-        <div class="glass-xl pf-panel reveal d1">{T("pb.ge", "h3")}{bullets(["pb.g1", "pb.g2", "pb.g3", "pb.g4"])}</div>
-      </div>""", "cfp"),
-])
-
-MOOTS = ["Philip C. Jessup International Law Moot Court Competition", "Willem C. Vis International Commercial Arbitration Moot",
-         "European Law Moot Court Competition", "Monroe E. Price Media Law Moot Court Competition",
-         "Telders International Law Moot Court Competition", "John H. Jackson Moot Court Competition on WTO Law"]
-PAGES["academy"] = "\n".join([
-    hero("ac"),
-    sec("ac.pe", "ac.ph", cards([("chat", "ac.c1t", "ac.c1d", "st.soon"), ("pen", "ac.c2t", "ac.c2d", "st.soon"),
-                                ("scale", "ac.c3t", "ac.c3d", "st.prep"), ("book", "ac.c4t", "ac.c4d", "st.prep")], 4)),
-    sec("ac.we", "ac.wh", cards([("pen", "ac.w1t", "ac.w1d"), ("compass", "ac.w2t", "ac.w2d"), ("globe", "ac.w3t", "ac.w3d")])),
-    sec("ac.me", "ac.mh", f"""<div class="pf-split">
-        <div class="reveal">{T("ac.mp", "p", "sub")}</div>
-        <div class="glass-xl pf-panel reveal d1"><ul class="pf-moots">{"".join(f"<li><b>{i + 1:02d}</b>{m}</li>" for i, m in enumerate(MOOTS))}</ul></div>
-      </div>""", "moot"),
-    sec("ac.ce", None, f'<div class="prose glass reveal pf-note">{ic("award")}{T("ac.cp", "p")}</div>'),
-])
-
-PAGES["atlas"] = "\n".join([
-    hero("at", btn("at.ce", "#compare", True) + btn("at.de", "#dictionary")),
-    '''  <section class="pf-map"><div class="map-stage reveal" aria-label="Map of Europe"><canvas></canvas><div class="map-tip" aria-hidden="true"></div></div></section>''',
-    sec("at.pe", "at.ph", '<div id="atlas-profiles" class="pf-profiles"></div>' + T("at.note", "p", "pf-fine reveal"), "profiles"),
-    sec("at.ce", "at.ch", '<div id="atlas-compare" class="pf-compare glass-xl reveal"></div>', "compare"),
-    sec("at.de", "at.dh", f"""<div class="pf-search reveal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="dict-q" type="search" data-i18n-ph="at.dph" placeholder="{K['at.dph'][0]}" autocomplete="off"></div>
-      <div id="atlas-dict" class="pf-dict"></div>""", "dictionary"),
-    sec(None, None, cards([("cap", "at.fe", "at.fp", "st.prep")], 1)),
-])
-
-PAGES["opportunities"] = "\n".join([
-    hero("op"),
-    sec(None, None, f'<div class="pf-filter reveal">{chips(["op.f%d" % i for i in range(1, 6)])}</div>' + empty("op.et", "op.ep", "op.eb"), "board"),
-    sec("op.ce", "op.ch", cards([("scale", "op.k1t", "op.k1d"), ("shield", "op.k2t", "op.k2d"), ("cap", "op.k3t", "op.k3d"),
-                                ("globe", "op.k4t", "op.k4d"), ("brief", "op.k5t", "op.k5d"), ("build", "op.k6t", "op.k6d")])),
-    sec("op.me", "op.mh", f"""<div class="pf-split">
-        <div class="rcard glass pf-card reveal"><div class="pf-top">{ic("users")}{status("st.prep")}</div>{T("op.mp", "p", "pf-lead")}</div>
-        <div class="glass-xl pf-panel reveal d1">{T("op.ve", "h3")}{bullets(["op.v1", "op.v2", "op.v3", "op.v4"])}</div>
-      </div>"""),
-])
-
-PAGES["events"] = "\n".join([
-    hero("ev"),
-    sec("ev.ce", None, f'<div id="ev-cal" class="pf-cal glass-xl reveal"></div>{T("ev.none", "p", "pf-fine reveal")}', "calendar"),
-    sec("ev.te", "ev.th", cards([("chat", "ev.t1t", "ev.t1d", "st.soon"), ("cap", "ev.t2t", "ev.t2d", "st.soon"), ("users", "ev.t3t", "ev.t3d", "st.soon")])),
-    sec(None, None, empty("ev.ae", "ev.ap")),
-])
-
 PAGES["voices"] = "\n".join([
     hero("vo"),
     sec(None, None, '<div class="pf-voice reveal"><canvas class="dotwave" aria-hidden="true"></canvas></div>'),
-    sec(None, None, cards([("doc", "vo.c1t", "vo.c1d", "st.prep"), ("mic", "vo.c2t", "vo.c2d", "st.prep"), ("video", "vo.c3t", "vo.c3d", "st.soon")])),
     sec(None, None, empty("vo.et", "vo.ep", "vo.eb")),
-])
-
-PAGES["community"] = "\n".join([
-    hero("cm", btn("join.apply", "{R}join/", True)),
-    sec("cm.se", "cm.sh", cards([("pen", "cm.c1t", "cm.c1d"), ("cap", "cm.c2t", "cm.c2d"), ("globe", "cm.c3t", "cm.c3d"),
-                                ("build", "cm.c4t", "cm.c4d"), ("link", "cm.c5t", "cm.c5d"), ("heart", "cm.c6t", "cm.c6d")])),
-    sec("cm.ve", None, chips(["cm.r%d" % i for i in range(1, 7)])),
-    sec(None, None, f"""<div class="pf-cta glass-xl reveal">{T("cm.jh", "h2", "h-mid grad")}<div class="ctas">{btn("join.apply", "{R}join/", True)}{btn("cta.ig", IG, False, True)}</div></div>"""),
 ])
 
 
@@ -206,20 +142,16 @@ def numbered(n):
 PAGES["principles"] = "\n".join([
     hero("pr"),
     sec(None, None, numbered(6)),
-    sec("pr.ee", None, f'<div class="prose glass reveal pf-note">{ic("shield")}{T("pr.ep", "p")}</div>'),
+    sec("pr.ee", None, f'<div class="prose glass reveal pf-note">{T("pr.ep", "p")}</div>'),
 ])
 
-PAGES["press"] = "\n".join([
-    hero("ps"),
-    sec("ps.ae", None, f'<div class="prose glass reveal">{T("ps.ap", "p")}</div>'),
-    sec("ps.le", None, f"""<div class="pf-grid c2">
-        <a class="rcard glass pf-card pf-dl reveal" href="{{R}}assets/logo.png" download><div class="pf-logo"><img src="{{R}}assets/logo.png" alt="Bejustt"></div>{T("ps.l1", "h3")}<span class="pf-arrow" aria-hidden="true">↓</span></a>
-        <a class="rcard glass pf-card pf-dl reveal d1" href="{{R}}assets/app-icon-1024.png" download><div class="pf-logo"><img class="pf-appic" src="{{R}}assets/app-icon-360.png" alt=""></div>{T("ps.l2", "h3")}<span class="pf-arrow" aria-hidden="true">↓</span></a>
-      </div>"""),
-    sec("ps.ce", None, '<div class="pf-swatches reveal">' + "".join(
-        f'<div class="pf-sw"><i style="background:{c}"></i>{T(k, "b")}<code>{c}</code></div>' for k, c in [("ps.c1", "#02050F"), ("ps.c2", "#0A1638"), ("ps.c3", "#FFFFFF")]) + "</div>"),
-    sec("ps.pe", None, f'<div class="prose glass reveal">{T("ps.pp", "p")}</div>'),
-    sec("ps.ke", None, f'<div class="pf-cta glass-xl reveal">{T("ps.kp", "p", "sub")}<div class="ctas">{btn("cta.ig", IG, True, True)}</div></div>'),
+# the magazine page gains the editorial process, the call for papers and the author guidelines
+CFP = "\n".join([
+    sec("pb.pe", "pb.ph", steps([("pb.s%dt" % i, "pb.s%dd" % i) for i in range(1, 6)])),
+    sec("pb.cfe", "pb.cfh", f"""<div class="pf-split">
+        <div class="reveal">{T("pb.cfp", "p", "sub")}<div class="ctas">{btn("pb.cfb", IG, True, True)}</div></div>
+        <div class="pf-panel reveal d1">{T("pb.ge", "h3")}{bullets(["pb.g1", "pb.g2", "pb.g3", "pb.g4"])}</div>
+      </div>""", "cfp"),
 ])
 
 
@@ -231,6 +163,14 @@ def main():
           "(function () { const P = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) +
           "; Object.keys(P).forEach((l) => Object.assign(window.BJ_I18N[l] || (window.BJ_I18N[l] = {}), P[l])); })();\n")
     (ROOT / "assets" / "i18n-p.js").write_text(js)
+    mp = ROOT / "src" / "magazine.html"; m = mp.read_text()
+    blk = "<!-- CFP -->\n<div class=\"pf\">\n" + CFP + "\n</div>\n<!-- /CFP -->"
+    if "<!-- CFP -->" in m:
+        import re as _re
+        m = _re.sub(r"<!-- CFP -->.*?<!-- /CFP -->", lambda _: blk, m, flags=_re.S)
+    else:
+        m = m.replace("</main>", blk + "\n</main>", 1) if "</main>" in m else m + "\n" + blk + "\n"
+    mp.write_text(m)
     print(len(PAGES), "pages,", len(K), "keys")
 
 

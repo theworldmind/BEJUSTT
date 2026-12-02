@@ -18,7 +18,7 @@
 
   const VEIL_VS = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
   const VEIL_FS = `precision ${precision} float;
-  uniform vec2 uRes; uniform float uTime, uScroll, uFly, uEnd, uLight, uIg, uDim, uS, uR, uSw, uTh, uRh, uL; uniform vec2 uMouse, uIgP;
+  uniform vec2 uRes; uniform sampler2D uVol; uniform float uTime, uScroll, uFly, uEnd, uLight, uIg, uDim, uS, uR, uSw, uTh, uRh, uL; uniform vec2 uMouse, uIgP;
   float h(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
   float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
     return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
@@ -41,44 +41,15 @@
     vec2 rv = vec2(0.86 * uv.x - 0.5 * uv.y, 0.5 * uv.x + 0.86 * uv.y);           // along / across the river
     float river = exp(-pow((rv.x + 0.08) / 0.62, 2.0));
     vec3 c = mix(vec3(0.003, 0.008, 0.026), vec3(0.010, 0.030, 0.090), river);
-    vec3 neb = vec3(0.0);
-    for (int i = 0; i < 4; i++) {
-      float fi = float(i), zz = fi / 4.0 + uFly;
-      float z = fract(zz), seed = floor(zz) * 7.31 + fi * 3.7;
-      float sc = mix(2.6, 0.32, z);                                                   // far layers small, near ones swell past you
-      float fade = smoothstep(0.0, 0.3, z) * smoothstep(1.0, 0.72, z);
-      vec2 p = (uv + m * (0.4 + z)) * sc + vec2(seed * 1.7, seed * 0.9) + vec2(t * 0.6, -t * 0.4);
-      float w = fbm(p * 0.75 + seed);
-      float d = fbm5(p + vec2(w * 2.1, -w * 1.6) + seed * 0.5);
-      float cloud = smoothstep(0.44, 0.9, d);
-      float wisp = pow(smoothstep(0.58, 0.92, d), 2.6);
-      float mask = 0.28 + 0.92 * exp(-pow((rv.x + 0.08 + (fi - 1.5) * 0.06) / 0.5, 2.0));
-      vec3 col = mix(vec3(0.018, 0.070, 0.240), vec3(0.14, 0.36, 0.74), cloud);
-      col = mix(col, vec3(0.78, 0.90, 1.0), wisp * 0.85 * (0.4 + 0.6 * mask));
-      neb += col * cloud * fade * mask * 0.6;
-    }
-    c += neb;
-    // new nebulae ahead: distant bodies of gas that grow as you fly toward them, then swallow you and fall behind
-    for (int k = 0; k < 2; k++) {
-      float zb = uFly * 0.7 + float(k) * 0.5, z = fract(zb), sd = floor(zb) * 5.31 + float(k) * 11.1;
-      vec2 c0 = (vec2(h(vec2(sd, 1.7)), h(vec2(sd, 4.2))) - 0.5) * vec2(1.4, 0.9);
-      float sz = mix(0.05, 2.6, z * z * z);
-      vec2 q = (uv - c0 * mix(0.5, 2.4, z * z) + m * z) / sz;
-      float body = exp(-dot(q, q) * 1.4);
-      float gas = fbm(q * 1.8 + sd);
-      float shape = body * smoothstep(0.3, 0.85, gas + 0.35 * body);
-      float pk = h(vec2(sd, 9.3));
-      vec3 pal = pk < 0.34 ? vec3(0.10, 0.28, 0.78) : (pk < 0.67 ? vec3(0.17, 0.20, 0.66) : vec3(0.06, 0.34, 0.62));
-      float fade = smoothstep(0.0, 0.18, z) * smoothstep(1.0, 0.8, z);
-      c += (pal * shape * 0.55 + vec3(0.6, 0.72, 0.95) * pow(shape, 3.0) * 0.35) * fade;
-      c += pal * 0.07 * smoothstep(0.72, 0.9, z) * smoothstep(1.0, 0.92, z);     // inside it: the whole sky takes its colour
-    }
+    // the nebula itself is a real volume of gas, rendered in its own pass (VOL_FS) and laid in here
+    c += texture2D(uVol, clamp((uv * uRes.y + 0.5 * uRes) / uRes, 0.0, 1.0)).rgb;
+
     // the pale core the river flows from
     vec2 cp = uv - vec2(-0.06, -0.12) + m;
     float core = exp(-dot(cp * vec2(1.25, 0.85), cp * vec2(1.25, 0.85)) * 3.2);
-    c += vec3(0.06, 0.17, 0.42) * core * 0.8 + vec3(0.55, 0.70, 0.88) * pow(core, 5.0) * 0.38;
+    
     // the destination: near the end of every page the core opens, and the light grows to meet you
-    c += (vec3(0.05, 0.14, 0.36) * core * 0.5 + vec3(0.55, 0.68, 0.88) * pow(core, 4.0) * 0.16) * uEnd;
+    
     float f = fbm(uv * 1.35 + t); vec2 r = vec2(f); float shaft = 0.0;   // (used by the light theme)
     c *= 1.0 - 0.55 * dot(uv * 0.8, uv * 0.8);
     c *= mix(0.8, 1.0, clamp(uRes.x / uRes.y, 0.0, 1.0));   // on tall phone screens the river sits behind the text: keep it calmer
@@ -230,10 +201,48 @@
     for (let i = 0; i < n; i++) { const k = gl.getActiveUniform(p, i).name; u[k] = gl.getUniformLocation(p, k); }
     return { p, u };
   }
+  // ---- The volume: the camera flies through a three-dimensional cloud of gas. Ray-marched at low resolution
+  // (gas is soft, so it scales up without loss), lit by a bright core that waits ahead at the end of the page.
+  const VOL_FS = `precision highp float;
+  uniform vec2 uRes, uMouse; uniform float uCam, uTime, uEnd, uSteps;
+  float h3(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+  float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y),
+               mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }
+  float fbm3(vec3 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 4; i++){ v += a * n3(p); p = p * 2.03 + vec3(1.7, 9.2, 3.1); a *= 0.5; } return v; }
+  float dens(vec3 p){
+    float big = n3(p * vec3(0.16, 0.16, 0.11) + 3.0);                       // where the clouds gather
+    float d = fbm3(p * 0.55 + vec3(0.0, 0.0, uTime * 0.02));
+    return smoothstep(0.39, 0.70, d) * (0.35 + 0.65 * smoothstep(0.15, 0.55, big));
+  }
+  void main(){
+    vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+    vec3 ro = vec3(uMouse.x * 0.35 + sin(uCam * 0.21) * 0.8, uMouse.y * 0.25 + cos(uCam * 0.17) * 0.5, uCam);
+    vec3 rd = normalize(vec3(uv, 1.35));
+    vec3 core = vec3(2.2, 0.9, uCam + mix(16.0, 5.0, uEnd));               // the light ahead
+    vec3 acc = vec3(0.0); float tr = 1.0, t = 0.15;
+    for (int i = 0; i < 40; i++) {
+      if (float(i) >= uSteps || tr < 0.04) break;
+      vec3 p = ro + rd * t;
+      float dd = dens(p) * smoothstep(0.15, 0.9, t);                         // nothing pops in front of your eyes
+      if (dd > 0.002) {
+        float lc = 1.0 / (1.0 + dot(p - core, p - core) * 0.04);
+        vec3 gas = mix(vec3(0.012, 0.040, 0.150), vec3(0.07, 0.19, 0.52), smoothstep(0.1, 0.9, dd));
+        gas += vec3(0.62, 0.72, 0.92) * pow(dd, 3.0) * 0.45 + vec3(0.18, 0.32, 0.78) * lc * 0.45 * dd;
+        float a = dd * 0.26;
+        acc += tr * gas * a * 1.0; tr *= 1.0 - a;
+      }
+      t += 0.12 + t * 0.06;
+    }
+    // light of the core, seen through the gas
+    vec3 cd = normalize(core - ro); float cs = max(0.0, dot(rd, cd));
+    acc += tr * (vec3(0.10, 0.22, 0.52) * pow(cs, 60.0) + vec3(0.55, 0.65, 0.85) * pow(cs, 900.0)) * (0.5 + 0.8 * uEnd);
+    gl_FragColor = vec4(acc, 1.0);
+  }`;
   const BLIT_VS = `attribute vec2 p; varying vec2 v; void main(){ v = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`;
   const BLIT_FS = `precision mediump float; varying vec2 v; uniform sampler2D t; void main(){ gl_FragColor = texture2D(t, v); }`;
   let veil, dust, blit;
-  try { veil = prog(VEIL_VS, VEIL_FS); dust = prog(DUST_VS, DUST_FS); blit = prog(BLIT_VS, BLIT_FS); }
+  let vol; try { veil = prog(VEIL_VS, VEIL_FS); dust = prog(DUST_VS, DUST_FS); blit = prog(BLIT_VS, BLIT_FS); vol = prog(VEIL_VS, VOL_FS); }
   catch (e) { canvas.remove(); document.documentElement.classList.remove("has-depth"); return; }
 
   const quad = gl.createBuffer();
@@ -252,6 +261,7 @@
   gl.bindBuffer(gl.ARRAY_BUFFER, dustBuf);
   gl.bufferData(gl.ARRAY_BUFFER, pts, gl.STATIC_DRAW);
 
+  let VW = 1, VH = 1, volTex = null, volFb = null, volSteps = mobile ? 22 : 32, perfN = 0, perfT = 0, perfLast = performance.now();
   let W = 0, H = 0, dpr = 1, veilTex = null, veilFb = null, fbOk = false, veilAt = -1, vKey = null;
   const resize = () => {
     dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.5);
@@ -268,6 +278,14 @@
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.bindFramebuffer(gl.FRAMEBUFFER, veilFb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, veilTex, 0);
     fbOk = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE; gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    VW = Math.max(1, Math.round(W * (mobile ? 0.36 : 0.5))); VH = Math.max(1, Math.round(H * (mobile ? 0.36 : 0.5)));
+    if (!volTex) { volTex = gl.createTexture(); volFb = gl.createFramebuffer(); }
+    gl.bindTexture(gl.TEXTURE_2D, volTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, VW, VH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, volFb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, volTex, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     veilAt = -1;
     if (reduce) frame(performance.now());
   };
@@ -355,8 +373,22 @@
     const moved = !vKey || vKey[3] !== gKey || Math.abs(scr - vKey[0]) > 0.0004 || Math.abs(mx - vKey[1]) > 0.002 || Math.abs(my - vKey[2]) > 0.002;
     const fresh = busy || moved || veilAt < 0 || now - veilAt > 32;
     if (fresh) {
+      const endE = (() => { const left = (document.documentElement.scrollHeight - innerHeight - scrollY) / innerHeight; const e = Math.min(1, Math.max(0, 1 - left / 1.6)); return e * e * (3 - 2 * e); })();
+      if (light < 0.999) {   // the volume of gas
+        gl.bindFramebuffer(gl.FRAMEBUFFER, volFb); gl.viewport(0, 0, VW, VH);
+        gl.useProgram(vol.p); gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+        const vp = gl.getAttribLocation(vol.p, "p"); gl.enableVertexAttribArray(vp); gl.vertexAttribPointer(vp, 2, gl.FLOAT, false, 0, 0);
+        gl.uniform2f(vol.u.uRes, VW, VH); gl.uniform2f(vol.u.uMouse, mx, my); gl.uniform1f(vol.u.uCam, reduce ? 2.0 : sm * 1.4 + zClock * 0.012);
+        gl.uniform1f(vol.u.uTime, reduce ? 20 : zClock); gl.uniform1f(vol.u.uEnd, endE); gl.uniform1f(vol.u.uSteps, volSteps);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(vp);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H);
+      }
+      // if this device struggles, the gas is drawn with fewer steps (never below a soft minimum)
+      perfN++; perfT += Math.min(100, now - perfLast); perfLast = now;
+      if (perfN >= 90) { if (perfT / perfN > 26 && volSteps > 14) volSteps -= 4; perfN = 0; perfT = 0; }
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, volTex); gl.activeTexture(gl.TEXTURE0);
       if (fbOk && !busy) gl.bindFramebuffer(gl.FRAMEBUFFER, veilFb);
-      gl.useProgram(veil.p);
+      gl.useProgram(veil.p); gl.uniform1i(veil.u.uVol, 1);
       gl.bindBuffer(gl.ARRAY_BUFFER, quad);
       const lp = gl.getAttribLocation(veil.p, "p");
       gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);

@@ -28,6 +28,7 @@
   const offX = new Float32Array(N), offY = new Float32Array(N);
   const dly = new Float32Array(N);
   for (let i = 0; i < N; i++) { const a = Math.random() * 6.2832, r = 0.5 + Math.random() * 1.3; offX[i] = Math.cos(a) * r; offY[i] = Math.sin(a) * r; dly[i] = Math.random() * 0.45; }
+  const mover = new Uint8Array(N); for (let i = 0; i < N; i++) mover[i] = Math.random() < 0.12 ? 1 : 0;   // only a few travel as stars; the rest simply light up
   const trav = new Float32Array(N);
   let gather = reduce ? 1 : 0;
   const contacts = caps.filter((c) => c.c);
@@ -74,7 +75,7 @@
     const sp = 1 - gather;
     for (let i = 0; i < N; i++) {
       const g = Math.min(1, Math.max(0, (gather - dly[i]) / 0.55)), q = 1 - g * g * (3 - 2 * g); trav[i] = q;
-      if (q > 0.001 && sx[i] > -9000) { const sw = Math.sin(t / 900 + i) * 6 * q; sx[i] += offX[i] * W * 0.75 * q * q + sw; sy[i] += offY[i] * H * 0.95 * q * q; }
+      if (q > 0.001 && mover[i] && sx[i] > -9000) { const sw = Math.sin(t / 900 + i) * 6 * q; sx[i] += offX[i] * W * 0.75 * q * q + sw; sy[i] += offY[i] * H * 0.95 * q * q; }
     }
     const T = reduce ? 0.6 : t / 1000;
     for (let r = ripples.length - 1; r >= 0; r--) if (T - ripples[r].t > 7) ripples.splice(r, 1);
@@ -92,7 +93,7 @@
         const age = T - rp.t, rad = age * 6.5, dx = mxp - rp.x, dy = myp - rp.y, dd = Math.sqrt(dx * dx + dy * dy) - rad;
         boost += Math.exp(-(dd * dd) / 3.5) * Math.max(0, 1 - age / 6.5) * rp.k;
       }
-      const v = Math.min(0.999, (near * 0.5 + glow[i] * 0.55 + Math.min(1, boost) * 0.5) * fade + trav[i] * 0.6);
+      const v = Math.min(0.999, (near * 0.5 + glow[i] * 0.55 + Math.min(1, boost) * 0.5) * fade * (mover[i] ? 1 : 1 - trav[i]) + (mover[i] ? trav[i] * 0.5 : 0));
       buckets[(v * B) | 0].push(i);
     }
     const base = S * 0.085;
@@ -101,7 +102,7 @@
       ctx.fillStyle = `rgba(${ink},${a.toFixed(3)})`;
       ctx.beginPath();
       for (const i of buckets[b]) {
-        const r = Math.max(0.55, base * (F / (F + sz[i])) * (0.9 + v * 0.25)) * (1 + trav[i] * 1.6);
+        const r = Math.max(0.55, base * (F / (F + sz[i])) * (0.9 + v * 0.25)) * (1 + (mover[i] ? trav[i] * 1.4 : 0));
         ctx.moveTo(sx[i] + r, sy[i]); ctx.arc(sx[i], sy[i], r, 0, 6.2832);
       }
       ctx.fill();
@@ -144,7 +145,7 @@
     tip.classList.toggle("contact", !!c.c); place(); tip.classList.add("on"); snd().sel?.();
   };
   // countries with a profile in the Law Atlas: the name becomes a door to it
-  const ISO = { Ankara: "TR", Paris: "FR", Rome: "IT", Madrid: "ES", Berlin: "DE", Kyiv: "UA", Bucharest: "RO", "Chișinău": "MD" };
+  const ISO = {};
   tip.addEventListener("click", () => { const iso = tip.dataset.iso; if (!iso) return;
     const root = document.querySelector(".nav-logo")?.getAttribute("href") || "./";
     location.href = (root === "./" ? "" : root) + "atlas/?c=" + iso + "#profiles"; });
