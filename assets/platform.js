@@ -153,11 +153,16 @@
   });
 
   /* ---------- The word "Bejustt" in brand labels becomes the logo itself ---------- */
-  const logoize = () => $$(".eyebrow, .pf-brand").forEach((el) => {
-    if (el.querySelector(".bj-word") || !/Bejustt/.test(el.textContent) || el.children.length) return;
-    const parts = el.textContent.split("Bejustt");
-    el.textContent = "";
-    parts.forEach((p, i) => { if (i) { const im = document.createElement("img"); im.className = "bj-word"; im.src = ROOT + "assets/logo-sm.png"; im.alt = "Bejustt"; el.append(im); } if (p) el.append(p); });
+  const logoize = () => $$(".eyebrow, .pf-brand, .pf-hero h1, .h-big, .h-mid, .jh-title").forEach((el) => {
+    if (el.querySelector(".bj-word")) return;
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = []; let n;
+    while ((n = walker.nextNode())) if (/Bejustt(?![\p{L}’'])/u.test(n.textContent)) nodes.push(n);
+    const big = !el.classList.contains("eyebrow") && !el.classList.contains("pf-brand");
+    nodes.forEach((tn) => {
+      const parts = tn.textContent.split(/Bejustt(?![\p{L}’'])/u), frag = document.createDocumentFragment();
+      parts.forEach((p, i) => { if (i) { const im = document.createElement("img"); im.className = "bj-word" + (big ? " big" : ""); im.src = ROOT + "assets/logo.png"; im.alt = "Bejustt"; frag.append(im); } if (p) frag.append(p); });
+      tn.replaceWith(frag);
+    });
   });
 
   /* ---------- Menu (phones): a full sheet of deep glass; the two lines melt into one, never a cross ---------- */
@@ -172,9 +177,9 @@
     menu = document.createElement("div"); menu.className = "msheet"; menu.setAttribute("role", "dialog"); menu.setAttribute("aria-modal", "true");
     const roman = ["I", "II", "III", "IV", "V", "VI", "VII"];
     menu.innerHTML = `<div class="ms-orbit" aria-hidden="true"><svg viewBox="0 0 600 600"><circle cx="300" cy="300" r="290"/><circle cx="300" cy="300" r="250"/><circle cx="300" cy="300" r="170"/><ellipse cx="300" cy="300" rx="290" ry="96" transform="rotate(-24 300 300)"/><ellipse cx="300" cy="300" rx="210" ry="70" transform="rotate(38 300 300)"/></svg></div>
-      <div class="ms-head" style="--i:0"><span data-k="ms.index"></span><i></i><span class="ms-la">Tabulae</span></div>
+      
       <nav class="ms-main">${MENU.map(([u, k, d], i) => `<a href="${ROOT + u}" style="--i:${i + 1}"${here.endsWith("/" + u) ? ' aria-current="page"' : ""}>
-          <span class="ms-n">§ ${roman[i]}</span>
+          <span class="ms-n" aria-hidden="true"><i></i></span>
           <span class="ms-t"><b data-k="${k}"></b><small data-k="${d}"></small></span>
           <span class="ms-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${MICON[u]}"/></svg></span></a>`).join("")}</nav>
       <a class="ms-app" href="${ROOT}app/" style="--i:${MENU.length + 1}"><img src="${ROOT}assets/app-icon-360.png" alt=""><span><b data-k="nav.getapp"></b><small data-k="nav.getapp_d"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></a>
@@ -226,7 +231,74 @@
     n.classList.remove("compact"); if (lg.getBoundingClientRect().right > ln.getBoundingClientRect().left - 10) n.classList.add("compact"); };
   addEventListener("resize", fit);
 
-  const all = () => { fillMenu(); accent(); fit(); drawProfiles(); drawCompare(); drawDict(); drawCal(); logoize(); };
+  /* ---------- Home: the stars of the sky gather and become the logo (once per visit) ---------- */
+  const stage = $(".logo-stage");
+  const reduceM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let seen = false; try { seen = sessionStorage.getItem("bj-assembled") === "1"; } catch {}
+  if (!(stage && !reduceM && !seen && scrollY < 40)) document.documentElement.classList.remove("assembling");
+  if (stage && !reduceM && !seen && scrollY < 40) {
+    document.documentElement.classList.add("assembling");
+    try { sessionStorage.setItem("bj-assembled", "1"); } catch {}
+    const img = new Image(); img.src = ROOT + "assets/logo.png";
+    const done = () => document.documentElement.classList.remove("assembling");
+    setTimeout(done, 5000);
+    img.onerror = done;
+    img.onload = () => {
+      const r = stage.getBoundingClientRect(); if (r.width < 10) { done(); return; }
+      const dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+      const step = Math.max(3.2, r.width / 230), cw = Math.round(r.width / step), ch = Math.round(r.height / step);
+      const oc = document.createElement("canvas"); oc.width = cw; oc.height = ch; const ox = oc.getContext("2d"); ox.drawImage(img, 0, 0, cw, ch);
+      const px = ox.getImageData(0, 0, cw, ch).data, P = [];
+      for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { const a = px[(y * cw + x) * 4 + 3]; if (a > 110) {
+        const ang = Math.random() * 6.283, rad = Math.hypot(W, H) * (0.35 + Math.random() * 0.6);
+        P.push({ tx: r.left + (x + .5) * step, ty: r.top + (y + .5) * step, sx: W / 2 + Math.cos(ang) * rad, sy: H / 2 + Math.sin(ang) * rad * 0.7,
+          d: Math.random() * 650 + (x / cw) * 350, s: 0.6 + Math.random() * 0.9, tw: Math.random() * 6.28 }); } }
+      const cv = document.createElement("canvas"); cv.className = "assemble-cv"; cv.width = W * dpr; cv.height = H * dpr; document.body.appendChild(cv);
+      const g = cv.getContext("2d"); g.scale(dpr, dpr);
+      const t0 = performance.now(), DUR = 1700, rad0 = Math.max(0.9, step * 0.36);
+      const frame = (now) => {
+        const t = now - t0; g.clearRect(0, 0, W, H); g.fillStyle = "#fff";
+        let all = true;
+        for (const p of P) {
+          let k = Math.min(1, Math.max(0, (t - p.d) / DUR)); if (k < 1) all = false;
+          const e = 1 - Math.pow(1 - k, 4), bend = Math.sin(k * Math.PI) * 40 * (p.s - 1);
+          const x = p.sx + (p.tx - p.sx) * e + bend, y = p.sy + (p.ty - p.sy) * e;
+          g.globalAlpha = Math.min(1, 0.25 + k * 1.2) * (0.75 + 0.25 * Math.sin(now / 300 + p.tw));
+          g.beginPath(); g.arc(x, y, rad0 * (k < 1 ? p.s : 1), 0, 6.283); g.fill();
+        }
+        if (all && t > p0end) { done(); cv.style.opacity = "0"; setTimeout(() => cv.remove(), 1300); return; }
+        requestAnimationFrame(frame);
+      };
+      const p0end = DUR + 1000;
+      requestAnimationFrame(frame);
+    };
+  }
+
+  /* ---------- Voices: a breathing equaliser made of points of light ---------- */
+  $$("canvas.dotwave").forEach((cv) => {
+    const g = cv.getContext("2d"); let W = 0, H = 0, dpr = 1, vis = false, raf = 0;
+    const size = () => { dpr = Math.min(2, devicePixelRatio || 1); const r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    const nz = (x) => Math.sin(x) * 0.5 + Math.sin(x * 2.3 + 1.7) * 0.3 + Math.sin(x * 5.1 + 0.4) * 0.2;
+    const draw = (now) => {
+      const t = reduceM ? 0 : now / 1000, gap = W < 600 ? 9 : 12, cols = Math.floor(W / gap), rows = Math.floor(H / gap), x0 = (W - (cols - 1) * gap) / 2, y0 = (H - (rows - 1) * gap) / 2, mid = (rows - 1) / 2;
+      g.clearRect(0, 0, W, H); const ink = document.documentElement.dataset.theme === "light" ? "11,20,38" : "255,255,255";
+      for (let c = 0; c < cols; c++) {
+        const u = c / cols, env = Math.pow(Math.sin(u * Math.PI), 0.8);
+        const lv = Math.abs(nz(u * 9 + t * 1.6) * 0.65 + nz(u * 23 - t * 2.4) * 0.35) * env * mid * 1.25 + 0.5;
+        for (let r = 0; r < rows; r++) {
+          const dd = Math.abs(r - mid), on = dd <= lv, edge = on ? Math.min(1, lv - dd + 0.4) : 0;
+          g.fillStyle = on ? `rgba(${ink},${(0.35 + 0.65 * edge).toFixed(2)})` : `rgba(${ink},.07)`;
+          g.beginPath(); g.arc(x0 + c * gap, y0 + r * gap, on ? 1.9 : 1.2, 0, 6.283); g.fill();
+        }
+      }
+      if (vis && !reduceM) raf = requestAnimationFrame(draw);
+    };
+    size(); addEventListener("resize", size);
+    new IntersectionObserver(([e]) => { vis = e.isIntersecting; cancelAnimationFrame(raf); if (vis) raf = requestAnimationFrame(draw); }).observe(cv);
+    requestAnimationFrame(draw);
+  });
+
+  const all = () => { fillMenu(); fit(); drawProfiles(); drawCompare(); drawDict(); drawCal(); logoize(); };
   document.addEventListener("bj:lang", () => setTimeout(all));
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(all)); else setTimeout(all);
 })();

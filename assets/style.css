@@ -1592,7 +1592,7 @@ html.menu-open .join-dock { opacity: 0; pointer-events: none; }
 
 /* ===================== v37 — identity: celestial atlas × legal codex ===================== */
 /* classical italic accents inside the big modern headings */
-i.acc, .jh-title i { font-family: var(--classic); font-style: italic; font-weight: 400; letter-spacing: -.01em; padding-right: .04em; }
+
 .h-big i.acc { font-size: 1.06em; } .h-mid i.acc { font-size: 1.08em; }
 .pf-n, .mx-mark, .pf-tab, .ms-n, .ms-la, .pf-moots b { font-family: var(--classic); font-style: italic; font-weight: 400; letter-spacing: .02em; }
 .pf-n { font-size: 17px; color: rgba(255,255,255,.55); }
@@ -1678,3 +1678,41 @@ html.is-app .nav-getapp + .nav-search { margin-left: auto; }
 .nav.compact .nav-getapp .ga-l { display: none; } .nav.compact .nav-getapp .ga-s { display: inline; }
 .nav.compact .nav-links a { padding: 8px 10px; }
 html:not([data-theme="light"]) .footer { background: linear-gradient(180deg, rgba(2,5,15,0), rgba(2,5,15,.72) 120px, rgba(2,5,15,.86)); }
+
+/* ===================== v38 — one voice: logo, light, points of light ===================== */
+.bj-word.big { display: inline-block; height: .74em; width: auto; vertical-align: -0.02em; margin: 0 .12em .06em 0; opacity: 1; filter: drop-shadow(0 0 30px rgba(170,200,255,.35)); }
+.h-big .bj-word.big + br, .pf-hero h1 .bj-word.big + br { display: block; }
+.ms-n { display: grid; place-items: center; }
+.ms-n i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.35); transition: background .4s, box-shadow .4s; }
+.ms-main a[aria-current="page"] .ms-n i { background: #fff; box-shadow: 0 0 0 4px rgba(255,255,255,.08), 0 0 14px 3px rgba(200,215,255,.8); }
+.ms-main a { grid-template-columns: 22px 1fr 40px; }
+.ms-main a::after { left: 34px; }
+.ms-more a { font-family: inherit; font-style: normal; font-weight: 600; font-size: 15px; }
+.pf-n { font-family: var(--display); font-style: normal; font-weight: 700; font-size: 14px; letter-spacing: .04em; }
+.pf-moots b { font-family: var(--display); font-style: normal; font-weight: 700; }
+/* crossing beams of light: the oneside star as light itself */
+.lbeam { position: absolute; left: 50%; top: 50%; width: 1500px; height: 1100px; transform: translate(-50%, -50%); pointer-events: none; z-index: -1; mix-blend-mode: screen; }
+.os-hero .lbeam { width: 1400%; height: 1000%; max-width: 2200px; max-height: 1600px; opacity: calc(.35 + var(--k, 1) * .65); transition: opacity .4s; }
+.lbeam i { position: absolute; left: 50%; top: 50%; width: var(--w); height: var(--h); transform: translate(-50%, -50%) rotate(var(--r)); border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(150,195,255,.55), rgba(45,100,220,.22) 55%, transparent); filter: blur(22px); }
+.lbeam i.s { background: radial-gradient(closest-side, rgba(255,255,255,.95), rgba(190,215,255,.5) 40%, transparent); filter: blur(3px); }
+.lbeam b { position: absolute; left: 50%; top: 50%; width: 22%; height: 22%; max-width: 260px; max-height: 260px; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255,250,244,.95), rgba(255,226,206,.35) 35%, rgba(120,160,255,.15) 60%, transparent); filter: blur(6px); }
+.j-hero .lbeam { opacity: .75; animation: beamBreath 9s ease-in-out infinite; }
+@keyframes beamBreath { 50% { opacity: .55; transform: translate(-50%, -50%) scale(1.04); } }
+[data-theme="light"] .lbeam { mix-blend-mode: normal; opacity: .6; }
+[data-theme="light"] .lbeam i { background: radial-gradient(closest-side, rgba(120,160,230,.35), transparent); }
+
+/* calendar of points of light */
+.pf-days span { position: relative; color: rgba(255,255,255,.5); }
+.pf-days span:not(:empty)::after { content: ""; position: absolute; left: 50%; bottom: 14%; width: 3px; height: 3px; border-radius: 50%; transform: translateX(-50%); background: rgba(255,255,255,.28); }
+.pf-days span.today { background: transparent; color: #fff; font-weight: 700; }
+.pf-days span.today::after { width: 6px; height: 6px; background: #fff; box-shadow: 0 0 0 4px rgba(255,255,255,.08), 0 0 14px 4px rgba(190,210,255,.8); }
+[data-theme="light"] .pf-days span.today { color: #0b1426; } [data-theme="light"] .pf-days span.today::after { background: #0b1426; }
+.pf-voice { height: 260px; padding: 0; border-radius: 0; }
+
+/* the hero logo, assembled from the stars */
+html.assembling .logo-stage { animation: none; }
+html.assembling .logo-stage::before, html.assembling .logo-stage::after, html.assembling .logo-stage .sheen { opacity: 0; }
+.logo-stage::before, .logo-stage::after { transition: opacity 1.1s ease; }
+.assemble-cv { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; transition: opacity 1.2s ease; }

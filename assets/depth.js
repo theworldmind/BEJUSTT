@@ -94,11 +94,17 @@
     float fr = h(fid + 9.1);
     c += vec3(0.7, 0.8, 1.0) * step(0.985, fr) * smoothstep(0.42, 0.0, length(fract(fp) - 0.5)) * (0.25 + 0.5 * river) * (0.6 + 0.4 * sin(uTime * 0.8 + fr * 50.0));
 
-    vec3 lb = vec3(0.955, 0.965, 0.985);
-    vec3 lc = mix(lb, vec3(0.84, 0.87, 0.94), smoothstep(0.3, 1.0, f) * 0.75);
-    lc = mix(lc, vec3(0.70, 0.76, 0.88), pow(smoothstep(0.55, 1.0, f * r.x * 1.25), 2.0) * 0.45);
-    lc += vec3(0.20, 0.30, 0.60) * shaft * 0.05;
-    lc = mix(lb, lc, 0.85 - 0.25 * dot(uv, uv));
+    // light theme: morning light — soft blue-white rays rising from a bright horizon on the lower left
+    vec2 src = vec2(-0.75, -0.32) + m * 0.5;
+    vec2 dv = uv - src; float rang = atan(dv.y, dv.x), dist = length(dv);
+    float rays = fbm(vec2(rang * 7.0, t * 0.25 + uFly * 0.6)) * smoothstep(0.0, 0.4, dist);
+    rays = pow(smoothstep(0.42, 0.8, rays), 1.3) * smoothstep(1.9, 0.3, dist);
+    float horizon = exp(-pow((uv.y + 0.30 + uv.x * 0.04) / 0.09, 2.0)) * smoothstep(0.9, -0.6, uv.x);
+    float glow = exp(-dist * 1.6);
+    vec3 lc = mix(vec3(0.83, 0.88, 0.96), vec3(0.93, 0.95, 0.99), smoothstep(0.6, -0.4, uv.x + uv.y * 0.3));
+    lc = mix(lc, vec3(0.50, 0.63, 0.85), smoothstep(0.15, 1.15, uv.x + uv.y) * 0.75);     // the deeper blue of the far side
+    lc = mix(lc, vec3(0.97, 0.98, 1.0), rays * 0.75); lc += vec3(0.16, 0.14, 0.10) * glow * 0.7 + vec3(0.2, 0.18, 0.14) * horizon;
+    lc = min(lc, vec3(1.0));
 
     float rd = length(uv0 - uIgP);
     float born = uR < 0.0 ? 1.0 : smoothstep(uR, uR - 0.18, rd);
@@ -204,7 +210,7 @@
     const mk = (t, s) => { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); return sh; };
     const p = gl.createProgram();
     gl.attachShader(p, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { console.warn("[depth]", gl.getProgramInfoLog(p)); throw new Error(gl.getProgramInfoLog(p)); }
     const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
     for (let i = 0; i < n; i++) { const k = gl.getActiveUniform(p, i).name; u[k] = gl.getUniformLocation(p, k); }
     return { p, u };
