@@ -1800,8 +1800,8 @@ html.open-on .opening { display: block; position: fixed; inset: 0; z-index: 1000
 html.open-on body:has(> .opening) { overflow: hidden; }
 .opening.out { opacity: 0; }
 .opening canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-html.open-on .logo-stage { animation-delay: 3.0s; }
-html.open-on .e1 { animation-delay: 3.5s; } html.open-on .e2 { animation-delay: 3.65s; } html.open-on .e3 { animation-delay: 3.8s; } html.open-on .e4 { animation-delay: 3.95s; }
+html.open-on .logo-stage { animation-delay: 2.5s; }
+html.open-on .e1 { animation-delay: 3.0s; } html.open-on .e2 { animation-delay: 3.15s; } html.open-on .e3 { animation-delay: 3.3s; } html.open-on .e4 { animation-delay: 3.45s; }
 
 /* ===================== v42 — tone: cool, quiet inks that belong to the night sky ===================== */
 html:not([data-theme="light"]) { --ink: #f3f5fa; --ink-2: #b3bdd1; --ink-3: #7f8aa1; }
@@ -1813,3 +1813,23 @@ html:not([data-theme="light"]) .eyebrow { color: #a9b8d6; }
 .mx-la { background: linear-gradient(180deg, #ffffff 35%, #c9d4ec); -webkit-background-clip: text; background-clip: text; }
 .pf-card p, .pf-steps p, .pf-list li { color: var(--ink-2); }
 .f-col a, .footer { color: var(--ink-3); }
+
+/* ===================== v43 ===================== */
+/* the logo stands alone, never inside a sentence */
+.jh-mark { margin: 6px auto 0; line-height: 0; text-align: center; display: flex; justify-content: center; }
+.jh-mark img { width: min(540px, 76vw); height: auto; filter: drop-shadow(0 0 40px rgba(150,180,255,.25)); }
+.jh-line { margin: clamp(18px, 2.4vw, 28px) 0 0; font-family: var(--display); font-size: clamp(22px, 2.6vw, 34px); font-weight: 600; letter-spacing: -.025em; color: var(--ink); }
+[data-theme="light"] .jh-mark img { filter: invert(1) brightness(.15); }
+
+/* Instagram */
+.ig-head { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 34px; }
+.ig-head .h-mid { margin-top: 8px; }
+.ig-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+@media (max-width: 700px) { .ig-grid { grid-template-columns: repeat(2, 1fr); gap: 6px; } .ig-head { flex-direction: column; align-items: start; } }
+.ig-post { position: relative; display: block; aspect-ratio: 1; overflow: hidden; border-radius: 16px; background: #0a1124; box-shadow: 0 0 0 1px var(--rule-2); }
+.ig-post img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 1.2s cubic-bezier(.2,.7,.2,1), filter .6s; filter: saturate(.92); }
+.ig-post:hover img { transform: scale(1.05); filter: saturate(1); }
+.ig-cap { position: absolute; inset: auto 0 0 0; padding: 40px 16px 14px; font-size: 13.5px; font-weight: 500; line-height: 1.4; color: #fff; background: linear-gradient(transparent, rgba(2,5,15,.85));
+  opacity: 0; transform: translateY(8px); transition: opacity .45s, transform .6s cubic-bezier(.2,.7,.2,1); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.ig-post:hover .ig-cap, .ig-post:focus-visible .ig-cap { opacity: 1; transform: none; }
+.ig-play { position: absolute; top: 12px; right: 12px; width: 0; height: 0; border-left: 11px solid #fff; border-top: 7px solid transparent; border-bottom: 7px solid transparent; filter: drop-shadow(0 1px 4px rgba(0,0,0,.6)); }

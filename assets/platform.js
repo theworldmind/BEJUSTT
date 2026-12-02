@@ -153,7 +153,7 @@
   });
 
   /* ---------- The word "Bejustt" in brand labels becomes the logo itself ---------- */
-  const logoize = () => $$(".eyebrow, .pf-brand, .pf-hero h1, .h-big, .h-mid, .jh-title").forEach((el) => {
+  const logoize = () => $$(".eyebrow, .pf-brand").forEach((el) => {
     if (el.querySelector(".bj-word")) return;
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = []; let n;
     while ((n = walker.nextNode())) if (/Bejustt(?![\p{L}’'])/u.test(n.textContent)) nodes.push(n);
@@ -261,17 +261,24 @@
         float spot = exp(-x * x * mix(30.0, 5.0, dawn));          // the bright point on the curve, widening
         float rim = exp(-abs(d) * mix(260.0, 150.0, dawn)) * (0.25 + 0.75 * spot) * rise;
         float atmo = (d > 0.0 ? exp(-d * mix(16.0, 5.0, dawn)) : 0.0) * (0.15 + 0.85 * spot) * rise;
-        vec3 col = vec3(0.20, 0.48, 1.0) * atmo * (0.6 + 0.9 * dawn);
-        col += vec3(1.0, 0.97, 0.92) * exp(-length(uv - vec2(0.0, -0.30)) * mix(40.0, 6.0, dawn)) * dawn * 1.4;
-        if (d < 0.0) col *= 0.06;                                 // the night side of the planet stays dark
+        vec2 sun = vec2(0.0, -0.30);
+        // stars, faint and few, before the light
+        vec2 sg = gl_FragCoord.xy / 3.0; float st = step(0.9965, hs(floor(sg))) * (1.0 - dawn) * smoothstep(0.0, 0.2, T);
+        vec3 col = vec3(0.85, 0.9, 1.0) * st * 0.7;
+        // the atmosphere in layers: a deep blue haze, a cyan-white skin, the hot line itself
+        col += vec3(0.05, 0.20, 0.62) * atmo * (0.7 + 1.1 * dawn);
+        col += vec3(0.30, 0.62, 1.0) * (d > 0.0 ? exp(-d * mix(60.0, 22.0, dawn)) : 0.0) * (0.2 + 0.8 * spot) * rise * (0.6 + dawn);
+        col += vec3(1.0, 0.97, 0.92) * exp(-length(uv - sun) * mix(40.0, 7.0, dawn)) * dawn * 1.3;
+        // a long horizontal flare as the sun clears the edge, like a lens catching it
+        col += vec3(0.55, 0.75, 1.0) * exp(-abs(uv.y - sun.y) * 120.0) * exp(-abs(uv.x) * mix(6.0, 1.2, dawn)) * dawn * 0.9;
+        if (d < 0.0) col *= 0.05;                                 // the night side stays dark
         col += mix(vec3(0.35, 0.65, 1.0), vec3(1.0, 0.98, 0.95), spot * dawn) * rim * (0.9 + 1.6 * dawn);
-        // the light floods out from the sun until the whole screen is bright
-        float ds = length((uv - vec2(0.0, -0.30)) * vec2(0.8, 1.0));
-        float fr = mix(0.0, 2.6, flood);
-        float glare = smoothstep(fr, fr * 0.35, ds) * smoothstep(0.0, 0.15, flood);
-        vec3 lightc = L > 0.5 ? vec3(0.94, 0.96, 1.0) : vec3(0.88, 0.93, 1.0);
+        // the light floods out from the sun until the screen is bright: white at the heart, luminous blue at the edges
+        float ds = length((uv - sun) * vec2(0.75, 1.0));
+        float fr = mix(0.0, 2.8, flood * flood * (3.0 - 2.0 * flood));
+        float glare = smoothstep(fr, fr * 0.3, ds) * smoothstep(0.0, 0.12, flood);
+        vec3 lightc = L > 0.5 ? vec3(0.95, 0.97, 1.0) : mix(vec3(0.96, 0.98, 1.0), vec3(0.45, 0.65, 0.98), smoothstep(0.0, 1.6, ds));
         col = mix(col, lightc, glare);
-        col += vec3(0.45, 0.65, 1.0) * smoothstep(fr * 1.4, fr * 0.6, ds) * flood * 0.35;
         col += (hs(gl_FragCoord.xy + T * 50.0) - 0.5) * 0.03 * (1.0 - glare);
         gl_FragColor = vec4(col, 1.0);
       }`;
@@ -284,7 +291,7 @@
         const lp = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
         const uR = gl.getUniformLocation(pr, "R"), uT = gl.getUniformLocation(pr, "T"), uL = gl.getUniformLocation(pr, "L");
         gl.uniform2f(uR, W, H); gl.uniform1f(uL, document.documentElement.dataset.theme === "light" ? 1 : 0);
-        const DUR = 2900, t0 = performance.now(); let ended = false;
+        const DUR = 2500, t0 = performance.now(); let ended = false;
         const step = (now) => { const T = Math.min(1, (now - t0) / DUR);
           gl.uniform1f(uT, T); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
           if (T >= 0.995 && !ended) { ended = true; end(); }
@@ -318,6 +325,25 @@
     new IntersectionObserver(([e]) => { vis = e.isIntersecting; cancelAnimationFrame(raf); if (vis) raf = requestAnimationFrame(draw); }).observe(cv);
     requestAnimationFrame(draw);
   });
+
+  /* ---------- Instagram: the latest posts, live. Set the feed address once (Behold.so JSON feed or any
+     endpoint returning a list of posts); new posts then appear here by themselves. ---------- */
+  const IG_FEED = "";
+  const igSec = $("#instagram");
+  if (igSec && IG_FEED) {
+    fetch(IG_FEED, { cache: "no-cache" }).then((r) => r.json()).then((j) => {
+      const list = (Array.isArray(j) ? j : j.posts || j.data || []).slice(0, 6);
+      if (!list.length) return;
+      $(".ig-grid", igSec).innerHTML = list.map((p) => {
+        const img = p.sizes?.medium?.mediaUrl || p.thumbnailUrl || p.thumbnail_url || p.mediaUrl || p.media_url || "";
+        const cap = (p.prunedCaption || p.caption || "").slice(0, 140);
+        const vid = /VIDEO|REEL/i.test(p.mediaType || p.media_type || "");
+        return `<a class="ig-post" href="${esc(p.permalink || "https://instagram.com/bejustt.law")}" target="_blank" rel="noopener" aria-label="${esc(cap || "Instagram")}">
+          <img src="${esc(img)}" alt="" loading="lazy" decoding="async">${vid ? '<span class="ig-play" aria-hidden="true"></span>' : ""}<span class="ig-cap">${esc(cap)}</span></a>`;
+      }).join("");
+      igSec.hidden = false;
+    }).catch(() => {});
+  }
 
   const all = () => { fillMenu(); fit(); drawProfiles(); drawCompare(); drawDict(); drawCal(); logoize(); };
   document.addEventListener("bj:lang", () => setTimeout(all));

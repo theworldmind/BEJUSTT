@@ -40,7 +40,7 @@
     vec2 m = uMouse * 0.05;
     vec2 rv = vec2(0.86 * uv.x - 0.5 * uv.y, 0.5 * uv.x + 0.86 * uv.y);           // along / across the river
     float river = exp(-pow((rv.x + 0.08) / 0.62, 2.0));
-    vec3 c = mix(vec3(0.003, 0.008, 0.026), vec3(0.010, 0.030, 0.090), river);
+    vec3 c = mix(vec3(0.002, 0.004, 0.014), vec3(0.005, 0.013, 0.040), river);
     // the nebula itself is a real volume of gas, rendered in its own pass (VOL_FS) and laid in here
     c += texture2D(uVol, clamp((uv * uRes.y + 0.5 * uRes) / uRes, 0.0, 1.0)).rgb;
 
@@ -210,10 +210,22 @@
     return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y),
                mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }
   float fbm3(vec3 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 4; i++){ v += a * n3(p); p = p * 2.03 + vec3(1.7, 9.2, 3.1); a *= 0.5; } return v; }
+  // formations, not fog: the gas gathers in great bodies placed along the way, with darkness between them
   float dens(vec3 p){
-    float big = n3(p * vec3(0.16, 0.16, 0.11) + 3.0);                       // where the clouds gather
-    float d = fbm3(p * 0.55 + vec3(0.0, 0.0, uTime * 0.02));
-    return smoothstep(0.39, 0.70, d) * (0.35 + 0.65 * smoothstep(0.15, 0.55, big));
+    float k0 = floor(p.z / 7.0), best = 0.0;
+    float f = fbm3(p * 0.75 + vec3(0.0, 0.0, uTime * 0.015));
+    float det = 1.0 - abs(f * 2.0 - 1.0); det *= det;                       // ridges: the gas pulls into filaments
+    float lane = smoothstep(0.52, 0.72, n3(p * 1.25 + 11.0));                // dark lanes of dust
+    for (int j = -1; j <= 1; j++) {
+      float k = k0 + float(j);
+      vec3 c = vec3(h3(vec3(k, 1.0, 3.0)) * 7.0 - 3.5, h3(vec3(k, 2.0, 5.0)) * 4.0 - 2.0, (k + 0.5) * 7.0);
+      float el = h3(vec3(k, 9.0, 4.0));
+      vec3 sc = vec3(1.2 + el * 3.6, 0.7 + (1.0 - el) * 1.8, 1.4 + h3(vec3(k, 7.0, 9.0)) * 2.4);   // long veils or tall pillars
+      float d = length((p - c) / sc);
+      float shape = 1.0 - d * 1.35 + (det - 0.5) * 1.7 + (f - 0.5) * 0.5;
+      best = max(best, smoothstep(0.0, 0.55, shape) * (0.25 + 0.75 * det));
+    }
+    return best * (1.0 - 0.75 * lane);
   }
   void main(){
     vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
@@ -233,10 +245,10 @@
         float reg = n3(p * 0.06 + 7.0);                                         // regions of the sky have their own colour
         vec3 lo = mix(vec3(0.012, 0.040, 0.150), vec3(0.040, 0.020, 0.140), smoothstep(0.45, 0.75, reg));
         vec3 hi = mix(vec3(0.07, 0.19, 0.52), vec3(0.13, 0.13, 0.44), smoothstep(0.45, 0.75, reg));
-        vec3 gas = mix(lo, hi, smoothstep(0.1, 0.9, dd));
-        gas += vec3(0.62, 0.72, 0.92) * pow(dd, 3.0) * 0.45 + vec3(0.18, 0.32, 0.78) * lc * 0.45 * dd;
-        float a = dd * 0.26;
-        acc += tr * gas * a * 1.0; tr *= 1.0 - a;
+        vec3 gas = mix(lo * 0.6, hi, smoothstep(0.15, 0.95, dd));
+        gas += vec3(0.70, 0.80, 0.98) * pow(dd, 4.0) * 0.9 + vec3(0.20, 0.36, 0.85) * lc * 0.6 * dd;
+        float a = dd * 0.24;
+        acc += tr * gas * a * 0.75; tr *= 1.0 - a;
       }
       t += 0.12 + t * 0.06;
     }
