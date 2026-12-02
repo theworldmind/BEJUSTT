@@ -67,7 +67,7 @@
         vec2 o = vec2(h(id + 3.1), h(id + 7.7)) - 0.5;
         float d = length(gv - o * 0.7);
         float tw = 0.7 + 0.3 * sin(uTime * (0.6 + rnd * 1.8) + rnd * 40.0);
-        float sz = 0.05 + 0.05 * rnd;
+        float sz = 0.028 + 0.03 * rnd;
         float wd = length(uv - uIgP) + fl * 0.55;
         float wave = uIg > 0.0 ? exp(-pow((wd - uIg) / 0.07, 2.0)) : 0.0;
         float after = uIg > 0.0 ? smoothstep(uIg, uIg - 0.5, wd) * 0.35 * smoothstep(3.2, 2.2, uIg) : 0.0;
@@ -174,7 +174,7 @@
     float wd = length(sp - uIgP) + d * 0.32;
     vG = uIg > 0.0 ? exp(-pow((wd - uIg) / 0.09, 2.0)) : 0.0;
     float s = (1.1 + a.w * 2.2) * uDpr * (1.6 / d) * (1.0 + vG * 1.8);
-    gl_PointSize = clamp(s, 0.6, 9.0 * uDpr);
+    gl_PointSize = clamp(s * 0.62, 0.6, 5.0 * uDpr);   // stars are far: small and fine
     float rd = length(sp - uIgP);
     float born = uR < 0.0 ? 1.0 : smoothstep(uR + 0.02, uR - 0.1, rd + d * 0.04);
     float front = uR < 0.0 ? 0.0 : exp(-pow((rd + d * 0.04 - uR) / 0.07, 2.0));
@@ -247,8 +247,10 @@
         vec3 hi = mix(vec3(0.07, 0.19, 0.52), vec3(0.13, 0.13, 0.44), smoothstep(0.45, 0.75, reg));
         vec3 gas = mix(lo * 0.6, hi, smoothstep(0.15, 0.95, dd));
         gas += vec3(0.70, 0.80, 0.98) * pow(dd, 4.0) * 0.9 + vec3(0.20, 0.36, 0.85) * lc * 0.6 * dd;
+        float far = exp(-t * 0.11);
+        gas = mix(gas * 0.3 + vec3(0.006, 0.018, 0.06), gas, far);
         float a = dd * 0.24;
-        acc += tr * gas * a * 0.75; tr *= 1.0 - a;
+        acc += tr * gas * a * 0.85; tr *= 1.0 - a;
       }
       t += 0.12 + t * 0.06;
     }

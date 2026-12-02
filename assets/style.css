@@ -1800,8 +1800,8 @@ html.open-on .opening { display: block; position: fixed; inset: 0; z-index: 1000
 html.open-on body:has(> .opening) { overflow: hidden; }
 .opening.out { opacity: 0; }
 .opening canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-html.open-on .logo-stage { animation-delay: 2.5s; }
-html.open-on .e1 { animation-delay: 3.0s; } html.open-on .e2 { animation-delay: 3.15s; } html.open-on .e3 { animation-delay: 3.3s; } html.open-on .e4 { animation-delay: 3.45s; }
+html.open-on .logo-stage { animation-delay: 2.7s; }
+html.open-on .e1 { animation-delay: 3.15s; } html.open-on .e2 { animation-delay: 3.3s; } html.open-on .e3 { animation-delay: 3.45s; } html.open-on .e4 { animation-delay: 3.6s; }
 
 /* ===================== v42 — tone: cool, quiet inks that belong to the night sky ===================== */
 html:not([data-theme="light"]) { --ink: #f3f5fa; --ink-2: #b3bdd1; --ink-3: #7f8aa1; }
@@ -1833,3 +1833,11 @@ html:not([data-theme="light"]) .eyebrow { color: #a9b8d6; }
   opacity: 0; transform: translateY(8px); transition: opacity .45s, transform .6s cubic-bezier(.2,.7,.2,1); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .ig-post:hover .ig-cap, .ig-post:focus-visible .ig-cap { opacity: 1; transform: none; }
 .ig-play { position: absolute; top: 12px; right: 12px; width: 0; height: 0; border-left: 11px solid #fff; border-top: 7px solid transparent; border-bottom: 7px solid transparent; filter: drop-shadow(0 1px 4px rgba(0,0,0,.6)); }
+
+/* the passage from light to the site: the page settles out of the glare */
+html.open-on .opening { transition: opacity 1.25s cubic-bezier(.3,0,.2,1); }
+html.open-on:not(.open-out) main, html.open-on:not(.open-out) .nav { opacity: 0; }
+html.open-out main, html.open-out .nav { animation: openSettle 1.5s cubic-bezier(.16,1,.3,1) both; }
+@keyframes openSettle { from { opacity: 0; transform: scale(1.035); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
+html.open-on:not(.open-out) main, html.open-on:not(.open-out) .nav { animation: openSafety 0s linear 5s forwards; }
+@keyframes openSafety { to { opacity: 1; } }

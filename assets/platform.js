@@ -236,7 +236,7 @@
   const intro = $(".opening");
   if (document.documentElement.classList.contains("open-on") && intro) {
     try { sessionStorage.setItem("bj-open", "1"); } catch {}
-    const end = () => { intro.classList.add("out"); setTimeout(() => intro.remove(), 950); };
+    const end = () => { intro.classList.add("out"); document.documentElement.classList.add("open-out"); setTimeout(() => intro.remove(), 1300); };
     const cv = document.createElement("canvas"); intro.appendChild(cv);
     const gl = cv.getContext("webgl", { alpha: false, antialias: false, premultipliedAlpha: false });
     if (!gl) { setTimeout(end, 300); }
@@ -245,41 +245,66 @@
       cv.width = W; cv.height = H; gl.viewport(0, 0, W, H);
       const VS = "attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }";
       const FS = `precision highp float;
-      uniform vec2 R; uniform float T, L;   // T: 0→1 through the opening, L: light theme
+      uniform vec2 R; uniform float T, L;
       float hs(vec2 p){ p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }
+      float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(hs(i), hs(i + vec2(1, 0)), f.x), mix(hs(i + vec2(0, 1)), hs(i + vec2(1, 1)), f.x), f.y); }
+      // far stars: tiny, soft, most of them barely there
+      float stars(vec2 px, float cell, float seed){
+        vec2 g = floor(px / cell), f = px - (g + 0.5) * cell;
+        float r = hs(g + seed); if (r < 0.55) return 0.0;
+        vec2 o = (vec2(hs(g + seed + 3.1), hs(g + seed + 7.7)) - 0.5) * cell * 0.8;
+        float b = pow(hs(g + seed + 1.3), 6.0);
+        float sz = 0.45 + 0.9 * b;
+        return exp(-dot(f - o, f - o) / (sz * sz)) * (0.12 + 0.88 * b);
+      }
       void main(){
+        float dpr = R.y / 900.0;
         vec2 uv = (gl_FragCoord.xy - 0.5 * R) / R.y;
         float asp = R.x / R.y;
-        // a planet below: its horizon is a wide arc low on the screen
-        float Rp = mix(1.6, 2.6, smoothstep(0.6, 1.6, asp));
-        vec2 C = vec2(0.0, -0.30 - Rp);
-        float d = length(uv - C) - Rp;                            // > 0 above the horizon, < 0 on the planet
-        float rise = smoothstep(0.12, 0.50, T);                   // the first thin line of light
-        float dawn = smoothstep(0.40, 0.74, T);                   // the sun comes up behind the curve
-        float flood = smoothstep(0.70, 0.96, T);                  // and its light fills everything
+        float ease = T * T * (3.0 - 2.0 * T);
+        // the camera drifts slowly up and toward the planet
+        float Rp = mix(1.6, 2.6, smoothstep(0.6, 1.6, asp)) * (1.0 + 0.05 * ease);
+        float hy = -0.30 - 0.035 * ease;
+        vec2 C = vec2(0.0, hy - Rp);
+        float d = length(uv - C) - Rp;
+        float rise = smoothstep(0.08, 0.45, T), dawn = smoothstep(0.38, 0.72, T), flood = smoothstep(0.70, 0.97, T);
+        vec2 sun = vec2(0.0, hy + 0.004);
         float x = uv.x;
-        float spot = exp(-x * x * mix(30.0, 5.0, dawn));          // the bright point on the curve, widening
-        float rim = exp(-abs(d) * mix(260.0, 150.0, dawn)) * (0.25 + 0.75 * spot) * rise;
-        float atmo = (d > 0.0 ? exp(-d * mix(16.0, 5.0, dawn)) : 0.0) * (0.15 + 0.85 * spot) * rise;
-        vec2 sun = vec2(0.0, -0.30);
-        // stars, faint and few, before the light
-        vec2 sg = gl_FragCoord.xy / 3.0; float st = step(0.9965, hs(floor(sg))) * (1.0 - dawn) * smoothstep(0.0, 0.2, T);
-        vec3 col = vec3(0.85, 0.9, 1.0) * st * 0.7;
-        // the atmosphere in layers: a deep blue haze, a cyan-white skin, the hot line itself
-        col += vec3(0.05, 0.20, 0.62) * atmo * (0.7 + 1.1 * dawn);
-        col += vec3(0.30, 0.62, 1.0) * (d > 0.0 ? exp(-d * mix(60.0, 22.0, dawn)) : 0.0) * (0.2 + 0.8 * spot) * rise * (0.6 + dawn);
-        col += vec3(1.0, 0.97, 0.92) * exp(-length(uv - sun) * mix(40.0, 7.0, dawn)) * dawn * 1.3;
-        // a long horizontal flare as the sun clears the edge, like a lens catching it
-        col += vec3(0.55, 0.75, 1.0) * exp(-abs(uv.y - sun.y) * 120.0) * exp(-abs(uv.x) * mix(6.0, 1.2, dawn)) * dawn * 0.9;
-        if (d < 0.0) col *= 0.05;                                 // the night side stays dark
-        col += mix(vec3(0.35, 0.65, 1.0), vec3(1.0, 0.98, 0.95), spot * dawn) * rim * (0.9 + 1.6 * dawn);
-        // the light floods out from the sun until the screen is bright: white at the heart, luminous blue at the edges
-        float ds = length((uv - sun) * vec2(0.75, 1.0));
-        float fr = mix(0.0, 2.8, flood * flood * (3.0 - 2.0 * flood));
-        float glare = smoothstep(fr, fr * 0.3, ds) * smoothstep(0.0, 0.12, flood);
-        vec3 lightc = L > 0.5 ? vec3(0.95, 0.97, 1.0) : mix(vec3(0.96, 0.98, 1.0), vec3(0.45, 0.65, 0.98), smoothstep(0.0, 1.6, ds));
+        float spot = exp(-x * x * mix(26.0, 4.0, dawn));
+        vec3 col = vec3(0.0);
+        // deep field: two layers of distant stars, fading as the light comes
+        vec2 px = gl_FragCoord.xy / max(dpr, 0.6);
+        float sf = stars(px + vec2(0.0, T * 6.0), 22.0, 1.0) * 0.55 + stars(px + vec2(0.0, T * 10.0), 48.0, 9.0);
+        sf *= (0.75 + 0.25 * sin(T * 30.0 + hs(floor(px / 22.0)) * 40.0));
+        col += vec3(0.80, 0.87, 1.0) * sf * smoothstep(0.0, 0.18, T) * (1.0 - 0.85 * dawn) * smoothstep(-0.01, 0.06, d);
+        // atmospheric scattering, layer by layer: indigo far out, blue, cyan, then the white skin of air
+        float up = max(d, 0.0);
+        vec3 atm = vec3(0.02, 0.05, 0.22) * exp(-up * 2.4) + vec3(0.05, 0.22, 0.70) * exp(-up * 7.0) + vec3(0.25, 0.60, 1.0) * exp(-up * 26.0) + vec3(0.85, 0.94, 1.0) * exp(-up * 90.0);
+        col += atm * (0.15 + 0.85 * spot) * rise * (0.55 + 1.3 * dawn) * step(0.0, d);
+        // the rim of the planet: a hair of light
+        float rim = exp(-abs(d) * mix(320.0, 170.0, dawn)) * (0.25 + 0.75 * spot) * rise;
+        col += mix(vec3(0.35, 0.65, 1.0), vec3(1.0, 0.98, 0.95), spot * dawn) * rim * (1.0 + 1.8 * dawn);
+        // the night side: almost black, a breath of blue at the limb
+        if (d < 0.0) col = col * 0.0 + vec3(0.004, 0.008, 0.022) + vec3(0.02, 0.06, 0.16) * exp(d * 22.0) * (0.3 + 0.7 * spot) * rise + vec3(0.6, 0.8, 1.0) * rim * 0.6;
+        // the sun breaking the edge: a white core, soft glow, faint diffraction spikes and a long horizontal flare
+        vec2 sd = uv - sun; float r = length(sd);
+        col += vec3(1.0, 0.98, 0.94) * exp(-r * mix(90.0, 26.0, dawn)) * dawn * 1.6;
+        col += vec3(0.55, 0.72, 1.0) * exp(-r * 6.0) * dawn * 0.35;
+        float spikes = exp(-abs(sd.x) * 400.0) * exp(-abs(sd.y) * 14.0) * 0.4 + exp(-abs(sd.y) * 260.0) * exp(-abs(sd.x) * 1.6);
+        col += vec3(0.70, 0.84, 1.0) * spikes * dawn * 0.8;
+        // lens ghosts along the line through the centre of the frame
+        for (int i = 1; i < 4; i++) { vec2 gp = sun * (1.0 - float(i) * 0.9); float gr = 0.03 + 0.03 * float(i);
+          col += vec3(0.25, 0.45, 0.95) * smoothstep(gr, gr * 0.6, length(uv - gp)) * 0.05 * dawn * (1.0 - flood); }
+        col = 1.0 - exp(-col * 1.25);                                         // filmic: highlights roll off, nothing clips harshly
+        // the flood: the light rolls out of the sun until it fills everything, white at the heart, luminous blue at the edge
+        float ds = length((uv - sun) * vec2(0.72, 1.0));
+        float fr = mix(0.0, 3.0, flood * flood * (3.0 - 2.0 * flood));
+        float glare = smoothstep(fr, fr * 0.08, ds) * smoothstep(0.0, 0.1, flood);
+        vec3 lightc = L > 0.5 ? vec3(0.95, 0.97, 1.0) : mix(vec3(0.97, 0.985, 1.0), vec3(0.38, 0.60, 1.0), smoothstep(0.1, 1.8, ds) * (1.0 - flood * 0.6));
         col = mix(col, lightc, glare);
-        col += (hs(gl_FragCoord.xy + T * 50.0) - 0.5) * 0.03 * (1.0 - glare);
+        col += vec3(0.4, 0.6, 1.0) * smoothstep(fr * 1.5, fr * 0.7, ds) * flood * 0.25 * (1.0 - glare);
+        col += (hs(gl_FragCoord.xy + T * 61.0) - 0.5) * 0.022 * (1.0 - glare);
         gl_FragColor = vec4(col, 1.0);
       }`;
       const mk = (t, src) => { const sh = gl.createShader(t); gl.shaderSource(sh, src); gl.compileShader(sh); return sh; };
@@ -291,7 +316,7 @@
         const lp = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
         const uR = gl.getUniformLocation(pr, "R"), uT = gl.getUniformLocation(pr, "T"), uL = gl.getUniformLocation(pr, "L");
         gl.uniform2f(uR, W, H); gl.uniform1f(uL, document.documentElement.dataset.theme === "light" ? 1 : 0);
-        const DUR = 2500, t0 = performance.now(); let ended = false;
+        const DUR = 2800, t0 = performance.now(); let ended = false;
         const step = (now) => { const T = Math.min(1, (now - t0) / DUR);
           gl.uniform1f(uT, T); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
           if (T >= 0.995 && !ended) { ended = true; end(); }
