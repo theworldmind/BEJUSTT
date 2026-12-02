@@ -309,7 +309,7 @@
   });
 
   /* ---------- Page transitions (fallback when View Transitions are unsupported) ---------- */
-  if (!("onpagereveal" in window) && !reduce) {
+  if (!reduce) {
     document.addEventListener("click", (e) => {
       const a = e.target.closest("a[href]");
       if (!a || a.target || e.metaKey || e.ctrlKey || e.shiftKey || e.defaultPrevented) return;

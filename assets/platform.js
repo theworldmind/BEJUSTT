@@ -372,11 +372,11 @@
     g.innerHTML = '<div class="ig-crop"><iframe src="https://www.instagram.com/bejustt.law/embed/" title="Bejustt on Instagram" loading="lazy" scrolling="no" allowtransparency="true"></iframe></div>';
     // Instagram's profile card has a white header above the posts: on wide screens we trim it and show two clean rows of posts
     const crop = $(".ig-crop", g), fr = $("iframe", g);
-    const fitIG = () => { const w = crop.clientWidth, HEAD = 159;
+    const fitIG = () => { const w = crop.clientWidth, HEAD = 162; if (!w) return;
       if (w >= 560) { const rows = Math.round(w / 3) * 2 + 2; crop.style.height = rows + "px"; fr.style.height = (HEAD + w * 1.4 + 120) + "px"; fr.style.marginTop = -HEAD + "px"; }
       else { crop.style.height = ""; fr.style.height = Math.round(w * 1.45 + 170) + "px"; fr.style.marginTop = ""; } };
-    fitIG(); addEventListener("resize", fitIG);
-    igSec.hidden = false;
+    igSec.hidden = false; fitIG();
+    if ("ResizeObserver" in window) new ResizeObserver(fitIG).observe(crop); else addEventListener("resize", fitIG);
   }
 
   const all = () => { fillMenu(); fit(); drawProfiles(); drawCompare(); drawDict(); drawCal(); logoize(); };
