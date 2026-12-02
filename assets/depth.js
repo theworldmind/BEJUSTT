@@ -18,7 +18,7 @@
 
   const VEIL_VS = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
   const VEIL_FS = `precision ${precision} float;
-  uniform vec2 uRes; uniform float uTime, uScroll, uFly, uLight, uIg, uDim, uS, uR, uSw, uTh, uRh, uL; uniform vec2 uMouse, uIgP;
+  uniform vec2 uRes; uniform float uTime, uScroll, uFly, uEnd, uLight, uIg, uDim, uS, uR, uSw, uTh, uRh, uL; uniform vec2 uMouse, uIgP;
   float h(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
   float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
     return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
@@ -62,6 +62,8 @@
     vec2 cp = uv - vec2(-0.06, -0.12) + m;
     float core = exp(-dot(cp * vec2(1.25, 0.85), cp * vec2(1.25, 0.85)) * 3.2);
     c += vec3(0.06, 0.17, 0.42) * core * 0.8 + vec3(0.55, 0.70, 0.88) * pow(core, 5.0) * 0.38;
+    // the destination: near the end of every page the core opens, and the light grows to meet you
+    c += (vec3(0.05, 0.14, 0.36) * core * 0.5 + vec3(0.55, 0.68, 0.88) * pow(core, 4.0) * 0.16) * uEnd;
     float f = fbm(uv * 1.35 + t); vec2 r = vec2(f); float shaft = 0.0;   // (used by the light theme)
     c *= 1.0 - 0.55 * dot(uv * 0.8, uv * 0.8);
     c *= mix(0.8, 1.0, clamp(uRes.x / uRes.y, 0.0, 1.0));   // on tall phone screens the river sits behind the text: keep it calmer
@@ -339,7 +341,7 @@
       gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
       gl.uniform2f(veil.u.uRes, W, H); gl.uniform1f(veil.u.uTime, reduce ? 20 : zClock);
       gl.uniform1f(veil.u.uScroll, (scrollY / docH()) * 1.0 + sm * 0.05);
-      gl.uniform2f(veil.u.uMouse, mx, my); gl.uniform1f(veil.u.uLight, light); gl.uniform1f(veil.u.uFly, reduce ? 0.3 : sm * 0.13 + zClock * 0.0022);
+      gl.uniform2f(veil.u.uMouse, mx, my); gl.uniform1f(veil.u.uLight, light); gl.uniform1f(veil.u.uFly, reduce ? 0.3 : sm * 0.13 + zClock * 0.0022); { const left = (document.documentElement.scrollHeight - innerHeight - scrollY) / innerHeight; const e = Math.min(1, Math.max(0, 1 - left / 1.6)); gl.uniform1f(veil.u.uEnd, e * e * (3 - 2 * e)); }
       gl.uniform1f(veil.u.uGN, gN); if (gN) { gl.uniform4fv(veil.u["uG[0]"], gArr); gl.uniform1fv(veil.u["uGR[0]"], gR); }
       gl.uniform1f(veil.u.uIg, wave); gl.uniform1f(veil.u.uDim, Math.max(dim, bdim)); gl.uniform1f(veil.u.uS, S); gl.uniform1f(veil.u.uR, Rv); gl.uniform1f(veil.u.uSw, Sw); gl.uniform1f(veil.u.uTh, Th); gl.uniform1f(veil.u.uRh, Rh); gl.uniform1f(veil.u.uL, BL); gl.uniform2f(veil.u.uIgP, igP[0], igP[1]);
       const ss = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };

@@ -24,6 +24,10 @@
   }
   // ripples of light: from a tap, or now and then from a capital we talk with
   const ripples = [];
+  // the journey: as you arrive, the stars of the sky drift into place and become the map
+  const offX = new Float32Array(N), offY = new Float32Array(N);
+  for (let i = 0; i < N; i++) { const a = Math.random() * 6.2832, r = 0.35 + Math.random() * 0.9; offX[i] = Math.cos(a) * r; offY[i] = Math.sin(a) * r; }
+  let gather = reduce ? 1 : 0;
   const contacts = caps.filter((c) => c.c);
 
   let W = 0, H = 0, dpr = 1, S = 1, F = 1, cx = 0, cy = 0, mobile = false;
@@ -63,6 +67,8 @@
       if (p[2] < zmin) zmin = p[2]; if (p[2] > zmax) zmax = p[2];
     }
     const zr = zmax - zmin || 1;
+    const sp = 1 - gather, sp2 = sp * sp;
+    if (sp > 0.001) for (let i = 0; i < N; i++) { if (sx[i] < -9000) continue; sx[i] += offX[i] * W * 0.8 * sp2; sy[i] += offY[i] * H * 0.9 * sp2; }
     const T = reduce ? 0.6 : t / 1000;
     for (let r = ripples.length - 1; r >= 0; r--) if (T - ripples[r].t > 7) ripples.splice(r, 1);
     const B = 10, buckets = Array.from({ length: B }, () => []);
@@ -97,6 +103,7 @@
 
     // capitals: soft pools of light, like cities at night
     for (const c of caps) { const p = xf(c.x, c.y, 0); const q = toScreen(p); c.X = q[0]; c.Y = q[1]; c.k = q[2]; c.Z = p[2]; }
+    if (sp > 0.001) ctx.globalAlpha = Math.max(0, 1 - sp * 1.6);
     ctx.globalCompositeOperation = light ? "source-over" : "lighter";
     for (const c of caps) {
       if (c.k <= 0.2 || c.X < -60 || c.X > W + 60 || c.Y < -60 || c.Y > H + 60) continue;
@@ -110,7 +117,7 @@
       core.addColorStop(0, `rgba(${ink},1)`); core.addColorStop(1, `rgba(${ink},0)`);
       ctx.fillStyle = core; ctx.beginPath(); ctx.arc(c.X, c.Y, (c.c ? 6 : 4) * Math.min(1.4, c.k) * (hover === c ? 1.6 : 1), 0, 6.2832); ctx.fill();
     }
-    ctx.globalCompositeOperation = "source-over";
+    ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
   }
 
   // hover / tap
@@ -153,6 +160,8 @@
     const r = stage.getBoundingClientRect(), vh = innerHeight;
     const p = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
     const e = 1 - Math.pow(1 - p, 2);
+    const gt = reduce ? 1 : Math.min(1, Math.max(0, (vh * 0.95 - r.top) / (vh * 0.75)));
+    gather += (gt * gt * (3 - 2 * gt) - gather) * 0.08;
     mx += (tmx - mx) * 0.05; my += (tmy - my) * 0.05;
     const idle = reduce ? 0 : Math.sin(now / 4200) * 1.2;
     tilt = (mobile ? 42 : 52) - 16 * e + my * 3 + idle;

@@ -29,7 +29,7 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(caches.match(r).then((m) => { const f = fetch(r, { cache: "no-cache" }).then(put).catch(() => m); return m || f; }));
 });
 """
-V = "35"  # bump to refresh browser caches after a change
+V = "36"  # bump to refresh browser caches after a change
 ROOT = Path(__file__).resolve().parent.parent
 LANGS = ["en", "tr", "fr", "it", "es", "de", "uk", "ro"]
 
@@ -119,7 +119,7 @@ def head(R, tkey, title, desc, path, noindex=False):
   <link rel="apple-touch-startup-image" media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="{R}assets/launch/1620x2160.jpg">
   <link rel="preload" href="{R}assets/fonts/InterDisplay-ExtraBold.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="{R}assets/fonts/Inter-Medium.woff" as="font" type="font/woff" crossorigin>
-  <script>try{{var t=localStorage.getItem("bj-theme")||"dark";if(t==="auto")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t;}}catch(e){{}}</script>
+  <script>try{{var t=localStorage.getItem("bj-theme")||"dark";if(t==="auto")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t;}}catch(e){{}}if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)document.documentElement.classList.add("is-app");</script>
   <link rel="stylesheet" href="{R}assets/style.css?v={V}">
 </head>"""
 
@@ -139,6 +139,7 @@ def nav(R, key):
     <li><a href="{R}community/" data-i18n="nav.comm"{cur('comm')}>Community</a></li>
     <li>{cta}</li>
   </ul>
+  <a class="nav-getapp" href="{R}app/"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg><span class="ga-l" data-i18n="nav.getapp">Get the app</span><span class="ga-s" data-i18n="nav.getapp_s">Get app</span></a>
   <button class="nav-search" aria-label="Search"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
 
   <button class="lang-btn"  aria-expanded="false" aria-label="Language">{GLOBE}<span class="lang-code">EN</span></button>

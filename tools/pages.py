@@ -5,6 +5,7 @@ import json, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from content_b import K  # noqa: E402
+from art import ART, TAB  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 LANGS = ["en", "tr", "fr", "it", "es", "de", "uk", "ro"]
@@ -56,8 +57,13 @@ def status(key):
 
 
 def hero(p, ctas=""):
+    art = ART[p]() if p in ART else ""
+    n, la = TAB.get(p, ("", ""))
+    tab = f'<span class="pf-tab">Tab. {n} · {la}</span>' if n else ""
     return f"""  <section class="pf-hero">
+    <div class="pf-art" aria-hidden="true">{art}</div>
     <div class="wrap center">
+      {tab}
       {T(p + '.e', 'p', 'eyebrow enter e1')}
       {T(p + '.h', 'h1', 'h-big grad enter e2 gap')}
       {T(p + '.sub', 'p', 'sub enter e3 center-sub')}
@@ -94,7 +100,7 @@ def cards(items, cols=3):
 
 
 def steps(keys):
-    li = "".join(f'<li class="reveal d{i % 3}"><b class="pf-n">{i + 1:02d}</b>{T(t, "h3")}{T(d, "p")}</li>' for i, (t, d) in enumerate(keys))
+    li = "".join(f'<li class="reveal d{i % 3}"><b class="pf-n">§ {i + 1:02d}</b>{T(t, "h3")}{T(d, "p")}</li>' for i, (t, d) in enumerate(keys))
     return f'<ol class="pf-steps">{li}</ol>'
 
 
@@ -149,7 +155,7 @@ PAGES["academy"] = "\n".join([
     sec("ac.we", "ac.wh", cards([("pen", "ac.w1t", "ac.w1d"), ("compass", "ac.w2t", "ac.w2d"), ("globe", "ac.w3t", "ac.w3d")])),
     sec("ac.me", "ac.mh", f"""<div class="pf-split">
         <div class="reveal">{T("ac.mp", "p", "sub")}</div>
-        <div class="glass-xl pf-panel reveal d1"><ul class="pf-moots">{"".join(f"<li><b>{i + 1:02d}</b>{m}</li>" for i, m in enumerate(MOOTS))}</ul></div>
+        <div class="glass-xl pf-panel reveal d1"><ul class="pf-moots">{"".join(f"<li><b>§ {i + 1:02d}</b>{m}</li>" for i, m in enumerate(MOOTS))}</ul></div>
       </div>""", "moot"),
     sec("ac.ce", None, f'<div class="prose glass reveal pf-note">{ic("award")}{T("ac.cp", "p")}</div>'),
 ])
@@ -199,7 +205,7 @@ PAGES["community"] = "\n".join([
 
 
 def numbered(n):
-    return '<div class="pf-grid c3">' + "".join(f"""<article class="rcard glass pf-card reveal d{i % 3}"><b class="pf-n">{i + 1:02d}</b>{T(f"pr.{i + 1}t", "h3")}{T(f"pr.{i + 1}d", "p")}</article>""" for i in range(n)) + "</div>"
+    return '<div class="pf-grid c3">' + "".join(f"""<article class="rcard glass pf-card reveal d{i % 3}"><b class="pf-n">§ {i + 1:02d}</b>{T(f"pr.{i + 1}t", "h3")}{T(f"pr.{i + 1}d", "p")}</article>""" for i in range(n)) + "</div>"
 
 
 PAGES["principles"] = "\n".join([

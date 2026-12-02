@@ -167,11 +167,19 @@
   let menu = null;
   const here = location.pathname.replace(/index\.html$/, "");
   const fillMenu = () => { if (!menu) return; $$("[data-k]", menu).forEach((el) => (el.textContent = t(el.dataset.k))); };
+  const MICON = {"publications/": "M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM4 19.5A2 2 0 0 0 6 21h14M8 7h8", "academy/": "M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5M22 9v6", "atlas/": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.8 2.6 4 5.6 4 9s-1.2 6.4-4 9c-2.8-2.6-4-5.6-4-9s1.2-6.4 4-9z", "opportunities/": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.5 8.5l-2 5-5 2 2-5z", "events/": "M4 6h16v15H4zM4 10h16M8 3v5M16 3v5", "voices/": "M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3", "community/": "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3"};
   const buildMenu = () => {
     menu = document.createElement("div"); menu.className = "msheet"; menu.setAttribute("role", "dialog"); menu.setAttribute("aria-modal", "true");
-    menu.innerHTML = `<nav class="ms-main">${MENU.map(([u, k, d], i) => `<a href="${ROOT + u}" style="--i:${i}"${here.endsWith("/" + u) ? ' aria-current="page"' : ""}><b data-k="${k}"></b><small data-k="${d}"></small><span aria-hidden="true">›</span></a>`).join("")}</nav>
-      <div class="ms-more" style="--i:${MENU.length}">${MORE.map(([u, k]) => `<a href="${ROOT + u}" data-k="${k}"></a>`).join("")}</div>
-      <a class="ms-cta" style="--i:${MENU.length + 1}" href="https://ig.me/m/bejustt.law" target="_blank" rel="noopener" data-k="nav.join"></a>`;
+    const roman = ["I", "II", "III", "IV", "V", "VI", "VII"];
+    menu.innerHTML = `<div class="ms-orbit" aria-hidden="true"><svg viewBox="0 0 600 600"><circle cx="300" cy="300" r="290"/><circle cx="300" cy="300" r="250"/><circle cx="300" cy="300" r="170"/><ellipse cx="300" cy="300" rx="290" ry="96" transform="rotate(-24 300 300)"/><ellipse cx="300" cy="300" rx="210" ry="70" transform="rotate(38 300 300)"/></svg></div>
+      <div class="ms-head" style="--i:0"><span data-k="ms.index"></span><i></i><span class="ms-la">Tabulae</span></div>
+      <nav class="ms-main">${MENU.map(([u, k, d], i) => `<a href="${ROOT + u}" style="--i:${i + 1}"${here.endsWith("/" + u) ? ' aria-current="page"' : ""}>
+          <span class="ms-n">§ ${roman[i]}</span>
+          <span class="ms-t"><b data-k="${k}"></b><small data-k="${d}"></small></span>
+          <span class="ms-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${MICON[u]}"/></svg></span></a>`).join("")}</nav>
+      <a class="ms-app" href="${ROOT}app/" style="--i:${MENU.length + 1}"><img src="${ROOT}assets/app-icon-360.png" alt=""><span><b data-k="nav.getapp"></b><small data-k="nav.getapp_d"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></a>
+      <div class="ms-more" style="--i:${MENU.length + 2}">${MORE.filter(([u]) => u !== "app/").map(([u, k]) => `<a href="${ROOT + u}" data-k="${k}"></a>`).join("")}</div>
+      <a class="ms-cta" style="--i:${MENU.length + 3}" href="https://ig.me/m/bejustt.law" target="_blank" rel="noopener" data-k="nav.join"></a>`;
     document.body.appendChild(menu); fillMenu();
     menu.addEventListener("click", (e) => { if (e.target.closest("a")) close(); });
   };
@@ -192,7 +200,33 @@
     links.addEventListener("pointerleave", () => go(null));
   }
 
-  const all = () => { fillMenu(); drawProfiles(); drawCompare(); drawDict(); drawCal(); logoize(); };
+  /* ---------- One word of every great heading is set in classical italic: young, and rooted ---------- */
+  const accent = () => $$(".pf-hero h1, .pf .h-mid, #platform .h-big, .borders .h-big, .wheel-sec .h-big, .join .h-big, .page-head .h-big").forEach((h) => {
+    if (h.querySelector("i, em, .acc")) return;
+    const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT); let last = null, n;
+    while ((n = walker.nextNode())) if (n.textContent.trim()) last = n;
+    if (!last) return;
+    const m = last.textContent.match(/^([\s\S]*?)(\S+)(\s*)$/); if (!m) return;
+    const i = document.createElement("i"); i.className = "acc"; i.textContent = m[2];
+    last.replaceWith(document.createTextNode(m[1]), i, document.createTextNode(m[3]));
+  });
+
+  /* ---------- Principles of law: they come toward you out of the depth ---------- */
+  const maxims = $$(".maxim");
+  if (maxims.length) {
+    let raf = 0;
+    const upd = () => { raf = 0; const vh = innerHeight;
+      maxims.forEach((m) => { const r = m.getBoundingClientRect(); const c = (r.top + r.height / 2) / vh;   // 1.2 → below, 0.5 → centre
+        const p = Math.max(0, Math.min(1, 1 - Math.abs(c - 0.5) / 0.62)); m.style.setProperty("--p", (p * p * (3 - 2 * p)).toFixed(3)); }); };
+    addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true }); addEventListener("resize", upd); upd();
+  }
+
+  // if the bar gets crowded in a longer language, the app button keeps only its short word
+  const fit = () => { const n = $(".nav"), lg = $(".nav-logo"), ln = $(".nav-links"); if (!n || !lg || !ln || innerWidth <= 760) return;
+    n.classList.remove("compact"); if (lg.getBoundingClientRect().right > ln.getBoundingClientRect().left - 10) n.classList.add("compact"); };
+  addEventListener("resize", fit);
+
+  const all = () => { fillMenu(); accent(); fit(); drawProfiles(); drawCompare(); drawDict(); drawCal(); logoize(); };
   document.addEventListener("bj:lang", () => setTimeout(all));
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(all)); else setTimeout(all);
 })();

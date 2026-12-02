@@ -169,3 +169,14 @@ for key, en, tr, fr, it, es, de, uk, ro in [
     ("title.press", "Press and partnerships", "Basın ve iş birlikleri", "Presse et partenariats", "Stampa e partnership", "Prensa y alianzas", "Presse und Partnerschaften", "Преса й партнерства", "Presă și parteneriate"),
 ]:
     K[key] = [x + " — Bejustt" for x in (en, tr, fr, it, es, de, uk, ro)]
+
+# ---- app download, menu, maxims
+k("nav.getapp", "Get the app", "Uygulamayı indir", "Télécharger l’app", "Scarica l’app", "Descarga la app", "App laden", "Завантажити застосунок", "Descarcă aplicația")
+k("nav.getapp_s", "Get app", "İndir", "Installer", "Scarica", "Descargar", "App laden", "Завантажити", "Descarcă")
+k("nav.getapp_d", "iPhone, Android, Mac and PC", "iPhone, Android, Mac ve PC", "iPhone, Android, Mac et PC", "iPhone, Android, Mac e PC", "iPhone, Android, Mac y PC", "iPhone, Android, Mac und PC", "iPhone, Android, Mac і ПК", "iPhone, Android, Mac și PC")
+k("ms.index", "Index", "Dizin", "Index", "Indice", "Índice", "Verzeichnis", "Зміст", "Index")
+k("mx.e", "Principles of law", "Hukukun ilkeleri", "Principes du droit", "Principi del diritto", "Principios del Derecho", "Grundsätze des Rechts", "Принципи права", "Principiile dreptului")
+k("mx.1", "Hear the other side.", "Karşı tarafı da dinle.", "Écoute l’autre partie.", "Ascolta l’altra parte.", "Oye a la otra parte.", "Man höre auch die andere Seite.", "Вислухай і другу сторону.", "Ascultă și cealaltă parte.")
+k("mx.2", "Agreements must be kept.", "Ahde vefa esastır.", "Les conventions doivent être respectées.", "I patti devono essere rispettati.", "Lo pactado obliga.", "Verträge sind einzuhalten.", "Договори мають виконуватися.", "Înțelegerile trebuie respectate.")
+k("mx.3", "When in doubt, for the accused.", "Şüpheden sanık yararlanır.", "Le doute profite à l’accusé.", "Nel dubbio, a favore dell’imputato.", "En caso de duda, a favor del reo.", "Im Zweifel für den Angeklagten.", "Усі сумніви — на користь обвинуваченого.", "Îndoiala profită acuzatului.")
+k("mx.4", "No punishment without law.", "Kanunsuz suç ve ceza olmaz.", "Pas de peine sans loi.", "Nessuna pena senza legge.", "No hay pena sin ley.", "Keine Strafe ohne Gesetz.", "Немає покарання без закону.", "Nicio pedeapsă fără lege.")
