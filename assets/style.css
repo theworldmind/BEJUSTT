@@ -1795,10 +1795,21 @@ html body .pf :is(.pf-prof, .pf-term, .prose, .pf-note) { background: none !impo
 
 /* ===================== v41 — the opening: light born in the dark (drawn in WebGL by platform.js) ===================== */
 .opening { display: none; }
-html.open-on .opening { display: block; position: fixed; inset: 0; z-index: 1000; pointer-events: none; background: #010309; transition: opacity .9s cubic-bezier(.4,0,.2,1); }
+html.open-on .opening { display: block; position: fixed; inset: 0; z-index: 1000; pointer-events: none; background: #000; transition: opacity 1.1s cubic-bezier(.4,0,.2,1); }
 [data-theme="light"].open-on .opening { background: #dfe6f2; }
 html.open-on body:has(> .opening) { overflow: hidden; }
 .opening.out { opacity: 0; }
 .opening canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-html.open-on .logo-stage { animation-delay: 2.35s; }
-html.open-on .e1 { animation-delay: 2.9s; } html.open-on .e2 { animation-delay: 3.05s; } html.open-on .e3 { animation-delay: 3.2s; } html.open-on .e4 { animation-delay: 3.35s; }
+html.open-on .logo-stage { animation-delay: 3.0s; }
+html.open-on .e1 { animation-delay: 3.5s; } html.open-on .e2 { animation-delay: 3.65s; } html.open-on .e3 { animation-delay: 3.8s; } html.open-on .e4 { animation-delay: 3.95s; }
+
+/* ===================== v42 — tone: cool, quiet inks that belong to the night sky ===================== */
+html:not([data-theme="light"]) { --ink: #f3f5fa; --ink-2: #b3bdd1; --ink-3: #7f8aa1; }
+html:not([data-theme="light"]) .eyebrow { color: #a9b8d6; }
+.eyebrow { font-size: 15px; font-weight: 600; letter-spacing: .005em; }
+.sub { color: var(--ink-2); font-weight: 450; letter-spacing: -0.012em; }
+.mx-tr { margin-top: 26px; font-size: clamp(17px, 1.6vw, 21px); font-weight: 500; letter-spacing: -0.01em; text-transform: none; color: var(--ink-2); }
+.mx-tr::before, .mx-tr::after { display: none; }
+.mx-la { background: linear-gradient(180deg, #ffffff 35%, #c9d4ec); -webkit-background-clip: text; background-clip: text; }
+.pf-card p, .pf-steps p, .pf-list li { color: var(--ink-2); }
+.f-col a, .footer { color: var(--ink-3); }

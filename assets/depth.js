@@ -63,7 +63,7 @@
       vec2 sp = (uv + m * (0.6 + z)) * sc + vec2(fl * 17.3 + fz * 31.1, fz * 13.7);
       vec2 id = floor(sp), gv = fract(sp) - 0.5;
       float rnd = h(id + fl * 31.7 + fz);
-      if (rnd > 0.80) {
+      if (rnd > 0.94) {
         vec2 o = vec2(h(id + 3.1), h(id + 7.7)) - 0.5;
         float d = length(gv - o * 0.7);
         float tw = 0.7 + 0.3 * sin(uTime * (0.6 + rnd * 1.8) + rnd * 40.0);
@@ -78,7 +78,7 @@
     // a fine dust of distant stars that never moves: the far wall of the sky
     vec2 fp = uv * 260.0; vec2 fid = floor(fp);
     float fr = h(fid + 9.1);
-    c += vec3(0.7, 0.8, 1.0) * step(0.985, fr) * smoothstep(0.42, 0.0, length(fract(fp) - 0.5)) * (0.25 + 0.5 * river) * (0.6 + 0.4 * sin(uTime * 0.8 + fr * 50.0));
+    c += vec3(0.7, 0.8, 1.0) * step(0.996, fr) * smoothstep(0.42, 0.0, length(fract(fp) - 0.5)) * (0.25 + 0.5 * river) * (0.6 + 0.4 * sin(uTime * 0.8 + fr * 50.0));
 
     // light theme: morning light — soft blue-white rays rising from a bright horizon on the lower left
     vec2 src = vec2(-0.75, -0.32) + m * 0.5;
@@ -217,8 +217,11 @@
   }
   void main(){
     vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
-    vec3 ro = vec3(uMouse.x * 0.35 + sin(uCam * 0.21) * 0.8, uMouse.y * 0.25 + cos(uCam * 0.17) * 0.5, uCam);
+    // the path winds: you glide past one cloud and turn into the next
+    vec3 ro = vec3(uMouse.x * 0.35 + sin(uCam * 0.21) * 1.6 + sin(uCam * 0.07) * 2.5, uMouse.y * 0.25 + cos(uCam * 0.17) * 0.9, uCam);
+    float yaw = cos(uCam * 0.21) * 0.21 * 0.33 + cos(uCam * 0.07) * 0.07 * 0.9, pit = -sin(uCam * 0.17) * 0.17 * 0.3;
     vec3 rd = normalize(vec3(uv, 1.35));
+    rd.xz = mat2(cos(yaw), -sin(yaw), sin(yaw), cos(yaw)) * rd.xz; rd.yz = mat2(cos(pit), -sin(pit), sin(pit), cos(pit)) * rd.yz;
     vec3 core = vec3(2.2, 0.9, uCam + mix(16.0, 5.0, uEnd));               // the light ahead
     vec3 acc = vec3(0.0); float tr = 1.0, t = 0.15;
     for (int i = 0; i < 40; i++) {
@@ -227,12 +230,27 @@
       float dd = dens(p) * smoothstep(0.15, 0.9, t);                         // nothing pops in front of your eyes
       if (dd > 0.002) {
         float lc = 1.0 / (1.0 + dot(p - core, p - core) * 0.04);
-        vec3 gas = mix(vec3(0.012, 0.040, 0.150), vec3(0.07, 0.19, 0.52), smoothstep(0.1, 0.9, dd));
+        float reg = n3(p * 0.06 + 7.0);                                         // regions of the sky have their own colour
+        vec3 lo = mix(vec3(0.012, 0.040, 0.150), vec3(0.040, 0.020, 0.140), smoothstep(0.45, 0.75, reg));
+        vec3 hi = mix(vec3(0.07, 0.19, 0.52), vec3(0.13, 0.13, 0.44), smoothstep(0.45, 0.75, reg));
+        vec3 gas = mix(lo, hi, smoothstep(0.1, 0.9, dd));
         gas += vec3(0.62, 0.72, 0.92) * pow(dd, 3.0) * 0.45 + vec3(0.18, 0.32, 0.78) * lc * 0.45 * dd;
         float a = dd * 0.26;
         acc += tr * gas * a * 1.0; tr *= 1.0 - a;
       }
       t += 0.12 + t * 0.06;
+    }
+    // far beyond the gas: galaxies, small and silent, a new pair in every region of the journey
+    float gs = floor(uCam / 18.0);
+    for (int k = 0; k < 2; k++) {
+      vec3 gd = normalize(vec3(h3(vec3(gs, float(k), 1.0)) * 1.6 - 0.8, h3(vec3(gs, float(k), 2.0)) * 1.0 - 0.5, 1.6));
+      float cg = dot(rd, gd); if (cg > 0.97) {
+        vec3 ax = normalize(cross(gd, vec3(0.3, 1.0, 0.1))), ay = cross(gd, ax);
+        vec2 q = vec2(dot(rd, ax), dot(rd, ay) * 2.2) * 16.0; float rr = length(q), an = atan(q.y, q.x);
+        float arms = 0.5 + 0.5 * cos(2.0 * (an - log(rr + 0.05) * 2.6));
+        float g = exp(-rr * 3.2) * (0.35 + 0.65 * arms) + exp(-rr * 14.0) * 0.8;
+        acc += tr * mix(vec3(0.30, 0.38, 0.75), vec3(0.80, 0.85, 1.0), exp(-rr * 6.0)) * g * 0.55;
+      }
     }
     // light of the core, seen through the gas
     vec3 cd = normalize(core - ro); float cs = max(0.0, dot(rd, cd));
@@ -249,7 +267,7 @@
   gl.bindBuffer(gl.ARRAY_BUFFER, quad);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
 
-  const N = mobile ? 520 : 1400;
+  const N = mobile ? 200 : 520;   // few stars: the gas is the subject, the stars only measure the depth
   const pts = new Float32Array(N * 4);
   for (let i = 0; i < N; i++) {
     pts[i * 4] = (Math.random() * 2 - 1) * 2.4;
@@ -378,7 +396,7 @@
         gl.bindFramebuffer(gl.FRAMEBUFFER, volFb); gl.viewport(0, 0, VW, VH);
         gl.useProgram(vol.p); gl.bindBuffer(gl.ARRAY_BUFFER, quad);
         const vp = gl.getAttribLocation(vol.p, "p"); gl.enableVertexAttribArray(vp); gl.vertexAttribPointer(vp, 2, gl.FLOAT, false, 0, 0);
-        gl.uniform2f(vol.u.uRes, VW, VH); gl.uniform2f(vol.u.uMouse, mx, my); gl.uniform1f(vol.u.uCam, reduce ? 2.0 : sm * 1.4 + zClock * 0.012);
+        gl.uniform2f(vol.u.uRes, VW, VH); gl.uniform2f(vol.u.uMouse, mx, my); gl.uniform1f(vol.u.uCam, reduce ? 2.0 : sm * 2.1 + zClock * 0.012);
         gl.uniform1f(vol.u.uTime, reduce ? 20 : zClock); gl.uniform1f(vol.u.uEnd, endE); gl.uniform1f(vol.u.uSteps, volSteps);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(vp);
         gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H);

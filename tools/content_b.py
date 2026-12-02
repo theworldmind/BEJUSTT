@@ -183,3 +183,4 @@ k("mx.4", "No punishment without law.", "Kanunsuz suç ve ceza olmaz.", "Pas de 
 k("nav.int", "Interviews", "Röportajlar", "Entretiens", "Interviste", "Entrevistas", "Interviews", "Інтерв’ю", "Interviuri")
 k("nav.more", "More", "Daha fazla", "Plus", "Altro", "Más", "Mehr", "Більше", "Mai mult")
 k("title.int", "Interviews — Bejustt", "Röportajlar — Bejustt", "Entretiens — Bejustt", "Interviste — Bejustt", "Entrevistas — Bejustt", "Interviews — Bejustt", "Інтерв’ю — Bejustt", "Interviuri — Bejustt")
+k("jp.h", "Bejustt<br>let’s build it together.", "Bejustt<br>birlikte inşa edelim.", "Bejustt<br>construisons-le ensemble.", "Bejustt<br>costruiamolo insieme.", "Bejustt<br>construyámoslo juntos.", "Bejustt<br>gemeinsam aufbauen.", "Bejustt<br>будуймо разом.", "Bejustt<br>să-l construim împreună.")

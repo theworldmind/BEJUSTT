@@ -247,38 +247,32 @@
       const FS = `precision highp float;
       uniform vec2 R; uniform float T, L;   // T: 0→1 through the opening, L: light theme
       float hs(vec2 p){ p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }
-      float n1(float x){ float i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(hs(vec2(i, 1.3)), hs(vec2(i + 1.0, 1.3)), f); }
-      float fan(vec2 d, float ang, float w, float fib){   // a soft fan of light leaving the crossing point
-        float a = atan(d.y, d.x), da = abs(mod(a - ang + 3.14159, 6.28318) - 3.14159);
-        float f = exp(-da * da / (w * w));
-        return f * (0.75 + 0.25 * n1(a * fib + 3.0)) ;
-      }
       void main(){
         vec2 uv = (gl_FragCoord.xy - 0.5 * R) / R.y;
-        vec2 X = vec2((-0.10 + 0.04 * T) * min(1.0, R.x / R.y), -0.02);                 // where the light crosses
-        vec2 d = uv - X; float r = length(d);
-        float grow = smoothstep(0.0, 0.55, T);                  // the fans reach out of the dark
-        float reach = mix(0.05, 1.6, grow);
-        float fall = smoothstep(reach, reach * 0.25, r) * (0.35 + 0.65 * exp(-r * 0.9));
-        float wide = fan(d, 2.05, 0.55, 7.0) * 1.0 + fan(d, 1.12, 0.42, 9.0) * 0.9 + fan(d, -2.75, 0.40, 6.0) * 0.95 + fan(d, 0.30, 0.48, 8.0) * 0.65;
-        float sharp = fan(d, 1.05, 0.045, 40.0) * 1.2 + fan(d, -2.68, 0.05, 36.0) + fan(d, 0.42, 0.06, 30.0) * 0.6;
-        float fl = smoothstep(0.30, 0.62, T);                   // the crossing ignites
-        vec3 blue = vec3(0.10, 0.34, 0.86), pale = vec3(0.62, 0.78, 1.0), warm = vec3(1.0, 0.86, 0.74);
-        vec3 col = blue * wide * fall * 0.85 * grow + pale * sharp * fall * (0.4 + 0.8 * fl) * grow;
-        float core = exp(-r * mix(48.0, 22.0, fl)) * fl;
-        col += warm * core * 1.1 + vec3(1.0) * exp(-r * 90.0) * fl * 0.8;
-        float open = smoothstep(0.70, 1.0, T);                  // and the light opens into the sky
-        col += mix(vec3(0.05, 0.12, 0.30), vec3(0.35, 0.45, 0.65), exp(-r * 2.0)) * open * 0.9;
-        col *= 1.0 - 0.45 * dot(uv * 0.7, uv * 0.7);
-        if (L > 0.5) {   // morning: bright horizon, pale rays, a soft white sun on the left
-          vec2 S = vec2(-0.55, -0.18); vec2 e = uv - S; float rs = length(e);
-          float hz = exp(-pow((uv.y + 0.20) / 0.06, 2.0)) * smoothstep(0.9, -0.7, uv.x);
-          float rays = fan(e, 0.55, 0.5, 9.0) + fan(e, 1.25, 0.35, 11.0) * 0.8 + fan(e, 2.0, 0.4, 7.0) * 0.6;
-          vec3 base = mix(vec3(0.70, 0.78, 0.90), vec3(0.32, 0.42, 0.62), smoothstep(-0.4, 1.0, uv.x + uv.y));
-          col = base * mix(0.25, 0.95, grow) + vec3(0.95, 0.97, 1.0) * (rays * 0.2 * smoothstep(mix(0.1, 2.0, grow), 0.0, rs) + hz * 0.5 * grow) + vec3(1.0, 0.97, 0.92) * exp(-rs * 9.0) * fl * 0.7;
-          col = mix(col, vec3(0.90, 0.93, 0.98), open * 0.5);
-        }
-        col += (hs(gl_FragCoord.xy + T * 50.0) - 0.5) * 0.045;   // grain, like the photograph
+        float asp = R.x / R.y;
+        // a planet below: its horizon is a wide arc low on the screen
+        float Rp = mix(1.6, 2.6, smoothstep(0.6, 1.6, asp));
+        vec2 C = vec2(0.0, -0.30 - Rp);
+        float d = length(uv - C) - Rp;                            // > 0 above the horizon, < 0 on the planet
+        float rise = smoothstep(0.12, 0.50, T);                   // the first thin line of light
+        float dawn = smoothstep(0.40, 0.74, T);                   // the sun comes up behind the curve
+        float flood = smoothstep(0.70, 0.96, T);                  // and its light fills everything
+        float x = uv.x;
+        float spot = exp(-x * x * mix(30.0, 5.0, dawn));          // the bright point on the curve, widening
+        float rim = exp(-abs(d) * mix(260.0, 150.0, dawn)) * (0.25 + 0.75 * spot) * rise;
+        float atmo = (d > 0.0 ? exp(-d * mix(16.0, 5.0, dawn)) : 0.0) * (0.15 + 0.85 * spot) * rise;
+        vec3 col = vec3(0.20, 0.48, 1.0) * atmo * (0.6 + 0.9 * dawn);
+        col += vec3(1.0, 0.97, 0.92) * exp(-length(uv - vec2(0.0, -0.30)) * mix(40.0, 6.0, dawn)) * dawn * 1.4;
+        if (d < 0.0) col *= 0.06;                                 // the night side of the planet stays dark
+        col += mix(vec3(0.35, 0.65, 1.0), vec3(1.0, 0.98, 0.95), spot * dawn) * rim * (0.9 + 1.6 * dawn);
+        // the light floods out from the sun until the whole screen is bright
+        float ds = length((uv - vec2(0.0, -0.30)) * vec2(0.8, 1.0));
+        float fr = mix(0.0, 2.6, flood);
+        float glare = smoothstep(fr, fr * 0.35, ds) * smoothstep(0.0, 0.15, flood);
+        vec3 lightc = L > 0.5 ? vec3(0.94, 0.96, 1.0) : vec3(0.88, 0.93, 1.0);
+        col = mix(col, lightc, glare);
+        col += vec3(0.45, 0.65, 1.0) * smoothstep(fr * 1.4, fr * 0.6, ds) * flood * 0.35;
+        col += (hs(gl_FragCoord.xy + T * 50.0) - 0.5) * 0.03 * (1.0 - glare);
         gl_FragColor = vec4(col, 1.0);
       }`;
       const mk = (t, src) => { const sh = gl.createShader(t); gl.shaderSource(sh, src); gl.compileShader(sh); return sh; };
@@ -290,10 +284,10 @@
         const lp = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
         const uR = gl.getUniformLocation(pr, "R"), uT = gl.getUniformLocation(pr, "T"), uL = gl.getUniformLocation(pr, "L");
         gl.uniform2f(uR, W, H); gl.uniform1f(uL, document.documentElement.dataset.theme === "light" ? 1 : 0);
-        const DUR = 2300, t0 = performance.now(); let ended = false;
+        const DUR = 2900, t0 = performance.now(); let ended = false;
         const step = (now) => { const T = Math.min(1, (now - t0) / DUR);
           gl.uniform1f(uT, T); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-          if (T >= 0.97 && !ended) { ended = true; end(); }
+          if (T >= 0.995 && !ended) { ended = true; end(); }
           if (T < 1) requestAnimationFrame(step); };
         requestAnimationFrame(step);
       }

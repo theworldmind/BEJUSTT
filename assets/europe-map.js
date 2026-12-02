@@ -28,7 +28,7 @@
   const offX = new Float32Array(N), offY = new Float32Array(N);
   const dly = new Float32Array(N);
   for (let i = 0; i < N; i++) { const a = Math.random() * 6.2832, r = 0.5 + Math.random() * 1.3; offX[i] = Math.cos(a) * r; offY[i] = Math.sin(a) * r; dly[i] = Math.random() * 0.45; }
-  const mover = new Uint8Array(N); for (let i = 0; i < N; i++) mover[i] = Math.random() < 0.12 ? 1 : 0;   // only a few travel as stars; the rest simply light up
+  const mover = new Uint8Array(N); for (let i = 0; i < N; i++) mover[i] = 0;   // only a few travel as stars; the rest simply light up
   const trav = new Float32Array(N);
   let gather = reduce ? 1 : 0;
   const contacts = caps.filter((c) => c.c);
@@ -180,6 +180,7 @@
     tilt = (mobile ? 42 : 52) - 16 * e + my * 3 + idle;
     yaw = mx * 5 + (reduce ? 0 : Math.sin(now / 7000) * 1.5);
     zoom = 0.94 + 0.08 * e;
+    { const g = gather * gather * (3 - 2 * gather); zoom *= 0.32 + 0.68 * g; tilt += (1 - g) * 22; }   // the continent comes toward you out of the depth
     uz += (uzT - uz) * 0.14; px += (pxT - px) * 0.14; py += (pyT - py) * 0.14;
     tilt = tilt / (1 + (uz - 1) * 0.5);
     autoRipple(now / 1000); draw(now); place();
