@@ -291,11 +291,9 @@
         vec2 sd = uv - sun; float r = length(sd);
         col += vec3(1.0, 0.98, 0.94) * exp(-r * mix(90.0, 26.0, dawn)) * dawn * 1.6;
         col += vec3(0.55, 0.72, 1.0) * exp(-r * 6.0) * dawn * 0.35;
-        float spikes = exp(-abs(sd.x) * 400.0) * exp(-abs(sd.y) * 14.0) * 0.4 + exp(-abs(sd.y) * 260.0) * exp(-abs(sd.x) * 1.6);
-        col += vec3(0.70, 0.84, 1.0) * spikes * dawn * 0.8;
-        // lens ghosts along the line through the centre of the frame
-        for (int i = 1; i < 4; i++) { vec2 gp = sun * (1.0 - float(i) * 0.9); float gr = 0.03 + 0.03 * float(i);
-          col += vec3(0.25, 0.45, 0.95) * smoothstep(gr, gr * 0.6, length(uv - gp)) * 0.05 * dawn * (1.0 - flood); }
+        // the glow rises above the curve like a dome of light, widest at the centre
+        float dome = exp(-pow(sd.x / mix(0.18, 0.55, dawn), 2.0)) * exp(-max(sd.y, 0.0) * mix(9.0, 3.2, dawn)) * step(0.0, d);
+        col += vec3(0.22, 0.52, 1.0) * dome * dawn * 0.75 + vec3(0.85, 0.93, 1.0) * dome * dome * dawn * 0.35;
         col = 1.0 - exp(-col * 1.25);                                         // filmic: highlights roll off, nothing clips harshly
         // the flood: the light rolls out of the sun until it fills everything, white at the heart, luminous blue at the edge
         float ds = length((uv - sun) * vec2(0.72, 1.0));

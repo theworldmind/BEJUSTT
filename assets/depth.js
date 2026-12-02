@@ -210,22 +210,35 @@
     return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y),
                mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }
   float fbm3(vec3 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 4; i++){ v += a * n3(p); p = p * 2.03 + vec3(1.7, 9.2, 3.1); a *= 0.5; } return v; }
-  // formations, not fog: the gas gathers in great bodies placed along the way, with darkness between them
-  float dens(vec3 p){
-    float k0 = floor(p.z / 7.0), best = 0.0;
+  // Star-forming nebulae, built the way they are in nature: each body of gas holds a young star cluster at its heart.
+  // Its light has carved a cavity; the wall of that cavity glows (the ionization front), pillars of denser gas
+  // reach into it and point back at the stars, and cold dust stands dark against the glow.
+  vec3 cl(float k){ return vec3(h3(vec3(k, 1.0, 3.0)) * 7.0 - 3.5, h3(vec3(k, 2.0, 5.0)) * 4.0 - 2.0, (k + 0.5) * 7.0); }
+  // x: glowing gas, y: dark dust, z: how strongly the cluster lights this point
+  vec3 neb(vec3 p){
+    float k0 = floor(p.z / 7.0);
     float f = fbm3(p * 0.75 + vec3(0.0, 0.0, uTime * 0.015));
-    float det = 1.0 - abs(f * 2.0 - 1.0); det *= det;                       // ridges: the gas pulls into filaments
-    float lane = smoothstep(0.52, 0.72, n3(p * 1.25 + 11.0));                // dark lanes of dust
+    float det = 1.0 - abs(f * 2.0 - 1.0); det *= det;
+    vec3 o = vec3(0.0);
     for (int j = -1; j <= 1; j++) {
       float k = k0 + float(j);
-      vec3 c = vec3(h3(vec3(k, 1.0, 3.0)) * 7.0 - 3.5, h3(vec3(k, 2.0, 5.0)) * 4.0 - 2.0, (k + 0.5) * 7.0);
+      vec3 c = cl(k);
       float el = h3(vec3(k, 9.0, 4.0));
-      vec3 sc = vec3(1.2 + el * 3.6, 0.7 + (1.0 - el) * 1.8, 1.4 + h3(vec3(k, 7.0, 9.0)) * 2.4);   // long veils or tall pillars
-      float d = length((p - c) / sc);
-      float shape = 1.0 - d * 1.35 + (det - 0.5) * 1.7 + (f - 0.5) * 0.5;
-      best = max(best, smoothstep(0.0, 0.55, shape) * (0.25 + 0.75 * det));
+      vec3 sc = vec3(1.4 + el * 3.4, 0.9 + (1.0 - el) * 1.8, 1.6 + h3(vec3(k, 7.0, 9.0)) * 2.2);
+      vec3 q = (p - c) / sc; float d = length(q);
+      float body = smoothstep(0.0, 0.55, 1.0 - d * 1.25 + (det - 0.5) * 1.6 + (f - 0.5) * 0.5);
+      // the cavity, its rim ragged with pillars pointing at the centre
+      vec3 dir = q / max(d, 1e-3);
+      float rc = 0.48 * (0.7 + 0.6 * n3(dir * 2.6 + k * 3.1)) + (f - 0.5) * 0.12;
+      float inside = smoothstep(rc - 0.10, rc + 0.04, d);
+      float front = exp(-pow((d - rc - 0.05) / 0.07, 2.0));
+      float g = body * inside;
+      float lit = 1.0 / (1.0 + d * d * 9.0);
+      o.x = max(o.x, g * (0.25 + 0.75 * det) + front * body * 0.32);
+      o.y = max(o.y, body * smoothstep(0.55, 0.78, n3(p * 1.4 + 11.0 + k)) * (1.0 - front));
+      o.z = max(o.z, lit * body * 0.8 + front * body * 0.5);
     }
-    return best * (1.0 - 0.75 * lane);
+    return o;
   }
   void main(){
     vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
@@ -239,20 +252,35 @@
     for (int i = 0; i < 40; i++) {
       if (float(i) >= uSteps || tr < 0.04) break;
       vec3 p = ro + rd * t;
-      float dd = dens(p) * smoothstep(0.15, 0.9, t);                         // nothing pops in front of your eyes
-      if (dd > 0.002) {
+      vec3 nb = neb(p); float near = smoothstep(0.15, 0.9, t);              // nothing pops in front of your eyes
+      float dd = nb.x * near, du = nb.y * near;
+      if (dd + du > 0.002) {
         float lc = 1.0 / (1.0 + dot(p - core, p - core) * 0.04);
         float reg = n3(p * 0.06 + 7.0);                                         // regions of the sky have their own colour
-        vec3 lo = mix(vec3(0.012, 0.040, 0.150), vec3(0.040, 0.020, 0.140), smoothstep(0.45, 0.75, reg));
-        vec3 hi = mix(vec3(0.07, 0.19, 0.52), vec3(0.13, 0.13, 0.44), smoothstep(0.45, 0.75, reg));
+        vec3 lo = mix(vec3(0.010, 0.035, 0.160), vec3(0.030, 0.020, 0.150), smoothstep(0.45, 0.75, reg));
+        vec3 hi = mix(vec3(0.05, 0.17, 0.58), vec3(0.11, 0.12, 0.50), smoothstep(0.45, 0.75, reg));
         vec3 gas = mix(lo * 0.6, hi, smoothstep(0.15, 0.95, dd));
-        gas += vec3(0.70, 0.80, 0.98) * pow(dd, 4.0) * 0.9 + vec3(0.20, 0.36, 0.85) * lc * 0.6 * dd;
+        gas += vec3(0.70, 0.80, 0.98) * pow(dd, 4.0) * 0.7 + vec3(0.20, 0.36, 0.85) * lc * 0.5 * dd;
+        gas *= 0.55 + 0.75 * nb.z;                                             // lit from inside by the young stars
+        gas += vec3(0.35, 0.55, 1.0) * nb.z * nb.z * dd * 0.35;                // the bright wall of the cavity
         float far = exp(-t * 0.11);
         gas = mix(gas * 0.3 + vec3(0.006, 0.018, 0.06), gas, far);
         float a = dd * 0.24;
-        acc += tr * gas * a * 0.85; tr *= 1.0 - a;
+        acc += tr * gas * a * 0.85; tr *= (1.0 - a) * (1.0 - du * 0.35);    // dust only takes light away
       }
       t += 0.12 + t * 0.06;
+    }
+    // the young clusters themselves: hot blue-white stars inside the cavities
+    float kc = floor(ro.z / 7.0);
+    for (int j = 0; j < 4; j++) {
+      float k = kc + float(j); vec3 c = cl(k);
+      for (int i = 0; i < 5; i++) {
+        vec3 sp = c + (vec3(h3(vec3(k, float(i), 11.0)), h3(vec3(k, float(i), 12.0)), h3(vec3(k, float(i), 13.0))) - 0.5) * 0.7;
+        vec3 v = sp - ro; float z = dot(v, rd); if (z < 0.4) continue;
+        float pd = length(v - rd * z) / z;                                     // angular distance from the ray
+        float b = 0.35 + 0.65 * h3(vec3(k, float(i), 14.0));
+        acc += vec3(0.80, 0.88, 1.0) * (exp(-pd * 900.0) * 1.4 + exp(-pd * 140.0) * 0.12) * b * (0.55 + 0.45 * tr) * smoothstep(40.0, 6.0, z);
+      }
     }
     // far beyond the gas: galaxies, small and silent, a new pair in every region of the journey
     float gs = floor(uCam / 18.0);
@@ -269,6 +297,7 @@
     // light of the core, seen through the gas
     vec3 cd = normalize(core - ro); float cs = max(0.0, dot(rd, cd));
     acc += tr * (vec3(0.10, 0.22, 0.52) * pow(cs, 60.0) + vec3(0.55, 0.65, 0.85) * pow(cs, 900.0)) * (0.5 + 0.8 * uEnd);
+    acc = 1.0 - exp(-acc * 1.15);                                           // highlights roll off softly, never blow out
     gl_FragColor = vec4(acc, 1.0);
   }`;
   const BLIT_VS = `attribute vec2 p; varying vec2 v; void main(){ v = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`;
