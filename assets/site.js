@@ -686,8 +686,29 @@
     upd(); onS(upd);
   }
 
-  /* ---------- Articles: reading time and dates in your language; share ---------- */
   const tr = (k) => { const D = window.BJ_I18N || {}, L = D[document.documentElement.lang] || D.en || {}; return L[k] || (D.en || {})[k] || ""; };
+  /* ---------- Newsletter (Buttondown). Put the Buttondown username here and the form appears;
+     while it is empty, nothing about the newsletter is shown anywhere. ---------- */
+  const NEWSLETTER = "";
+  if (NEWSLETTER) {
+    $$("[data-nl]").forEach((el) => (el.hidden = false));
+    $$("form.nl").forEach((form) => {
+      form.hidden = false;
+      const mail = $("input[type=email]", form), msg = $(".nl-msg", form), btn = $("button", form);
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!mail.checkValidity()) { mail.focus(); mail.reportValidity?.(); return; }
+        btn.disabled = true; msg.textContent = "";
+        const fd = new FormData(); fd.append("email", mail.value.trim()); fd.append("embed", "1");
+        fetch(`https://buttondown.com/api/emails/embed-subscribe/${encodeURIComponent(NEWSLETTER)}`, { method: "POST", body: fd, mode: "no-cors" })
+          .then(() => { form.classList.add("done"); msg.textContent = tr("nl.ok"); mail.value = ""; })
+          .catch(() => { msg.textContent = tr("nl.err"); })
+          .finally(() => { btn.disabled = false; });
+      });
+    });
+  }
+
+  /* ---------- Articles: reading time and dates in your language; share ---------- */
   const localize = () => {
     $$("[data-min]").forEach((el) => { const t = tr("a.min"); if (t) el.textContent = t.replace("{n}", el.dataset.min); });
     $$("time[data-date]").forEach((el) => { const d = new Date(el.dataset.date + "T12:00:00"); if (!isNaN(d)) el.textContent = new Intl.DateTimeFormat(document.documentElement.lang, { day: "numeric", month: "long", year: "numeric" }).format(d); });

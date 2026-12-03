@@ -18,6 +18,17 @@
         <p><b data-i18n="ice.t">Still under the ice.</b> <span data-i18n="ice.p">We’re writing Issue 01 right now. When it’s ready, the ice melts.</span></p>
         <span class="ice-hint"><i></i><span data-i18n="ice.hint">Touch the ice</span></span>
       </div>
+      <form class="nl reveal" hidden novalidate>
+        <p class="eyebrow" data-i18n="nl.e">Newsletter</p>
+        <h2 class="nl-h" data-i18n="nl.h">Be the first to read Issue 01</h2>
+        <p class="nl-p" data-i18n="nl.p">One email when a new issue is out. Nothing else, and you can leave with one click.</p>
+        <div class="nl-row">
+          <label class="sr-only" for="nl-mail" data-i18n="nl.ph">Your email</label>
+          <input id="nl-mail" type="email" name="email" required autocomplete="email" inputmode="email" data-i18n-ph="nl.ph" placeholder="Your email">
+          <button class="nl-b" type="submit" data-i18n="nl.b">Notify me</button>
+        </div>
+        <p class="nl-msg" role="status" aria-live="polite"></p>
+      </form>
     </div>
   </section>
 <!--ARTICLES-->
