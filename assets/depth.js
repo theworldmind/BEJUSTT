@@ -18,7 +18,7 @@
 
   const VEIL_VS = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
   const VEIL_FS = `precision ${precision} float;
-  uniform vec2 uRes; uniform sampler2D uVol; uniform float uCur, uWarp, uPulse, uTime, uScroll, uFly, uEnd, uLight, uIg, uDim, uS, uR, uSw, uTh, uRh, uL; uniform vec2 uMouse, uIgP; uniform vec3 uTap;
+  uniform vec2 uRes; uniform sampler2D uVol, uVolB; uniform float uVm, uCur, uWarp, uPulse, uTime, uScroll, uFly, uEnd, uLight, uIg, uDim, uS, uR, uSw, uTh, uRh, uL; uniform vec2 uMouse, uIgP; uniform vec3 uTap;
   float h(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
   float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
     return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
@@ -42,7 +42,7 @@
     float river = exp(-pow((rv.x + 0.08) / 0.62, 2.0));
     vec3 c = mix(vec3(0.002, 0.004, 0.014), vec3(0.005, 0.013, 0.040), river);
     // the nebula itself is a real volume of gas, rendered in its own pass (VOL_FS) and laid in here
-    c += texture2D(uVol, clamp((uv * uRes.y + 0.5 * uRes) / uRes, 0.0, 1.0)).rgb;
+    { vec2 vt = clamp((uv * uRes.y + 0.5 * uRes) / uRes, 0.0, 1.0); c += mix(texture2D(uVol, vt).rgb, texture2D(uVolB, vt).rgb, uVm); }
     // your light: where the pointer rests, the gas around it glows a little, as if you carried a lamp
     { vec2 mp = vec2(uMouse.x * 0.5 * uRes.x / uRes.y, uMouse.y * 0.5); float cl0 = exp(-dot(uv - mp, uv - mp) / 0.03);
       c += (c * 1.3 + vec3(0.012, 0.016, 0.05)) * cl0 * uCur * 0.5; }
@@ -367,7 +367,7 @@
     let cw = 0, ch = 0, lastOp = -1, lastSc = -1, dayNow = false;
     const draw = () => {
       const r = Math.min(window.devicePixelRatio || 1, 3), mx = g2.getParameter(g2.MAX_VIEWPORT_DIMS);
-      const w = innerWidth, h = Math.max(innerHeight, ch && Math.abs(innerHeight - ch) < 140 ? ch : 0);
+      const w = innerWidth, th = window.BJ_tallH ? window.BJ_tallH() : innerHeight, h = Math.max(th, ch && Math.abs(th - ch) < 160 ? ch : 0);
       cw = w; ch = h;
       const W2 = Math.min(Math.round(w * r), mx[0]), H2 = Math.min(Math.round(h * r), mx[1]);
       lc.width = W2; lc.height = H2; lc.style.height = h + "px";
@@ -380,7 +380,7 @@
     };
     draw(); requestAnimationFrame(() => lc.classList.add("on"));
     let rt = 0;
-    addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (innerWidth !== cw || Math.abs(innerHeight - ch) >= 140) draw(); }, 220); });
+    addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { const th = window.BJ_tallH ? window.BJ_tallH() : innerHeight; if (innerWidth !== cw || Math.abs(th - ch) >= 160) draw(); }, 220); });
     let lastBr = -1, lastMode = "";
     return (jr, pulse, warp, light, end) => {
       const breathe = reduce ? 1 : 1 + 0.06 * Math.sin(performance.now() / 1000 * 0.35);
@@ -399,7 +399,7 @@
     };
   })();
   const BLIT_VS = `attribute vec2 p; varying vec2 v; void main(){ v = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`;
-  const BLIT_FS = `precision mediump float; varying vec2 v; uniform sampler2D t; void main(){ gl_FragColor = texture2D(t, v); }`;
+  const BLIT_FS = `precision mediump float; varying vec2 v; uniform sampler2D t, t2; uniform float m; void main(){ gl_FragColor = mix(texture2D(t, v), texture2D(t2, v), m); }`;
   let veil, dust, blit;
   let vol; try { veil = prog(VEIL_VS, VEIL_FS); dust = prog(DUST_VS, DUST_FS); blit = prog(BLIT_VS, BLIT_FS); vol = prog(VEIL_VS, VOL_FS); }
   catch (e) { canvas.remove(); document.documentElement.classList.remove("has-depth"); return; }
@@ -420,31 +420,46 @@
   gl.bindBuffer(gl.ARRAY_BUFFER, dustBuf);
   gl.bufferData(gl.ARRAY_BUFFER, pts, gl.STATIC_DRAW);
 
-  let lastVW = 0, lastVH = 0, VW = 1, VH = 1, volTex = null, volFb = null, volSteps = mobile ? 22 : 32, perfN = 0, perfT = 0, perfLast = performance.now();
-  let W = 0, H = 0, dpr = 1, veilTex = null, veilFb = null, fbOk = false, veilAt = -1, vKey = null;
+  const VOL_IDLE = 250; let volCur = 0, volLive = null, volAt = -1, lastVW = 0, lastVH = 0, VW = 1, VH = 1, volTex = null, volFb = null, volSteps = mobile ? 22 : 32, perfN = 0, perfT = 0, perfLast = performance.now();
+  let W = 0, H = 0, dpr = 1, veilTex = null, veilFb = null, fbOk = false, veilAt = -1, vKey = null, veilCur = 0, veilLive = true;
+  let lastDpr = 0;
+  // the sky is sized to the tallest the screen gets (address bar hidden), so the bar sliding never resizes or stretches it
+  const lvhProbe = document.createElement("div"); lvhProbe.style.cssText = "position:fixed;left:0;top:0;width:0;height:100lvh;visibility:hidden;pointer-events:none";
+  document.documentElement.appendChild(lvhProbe);
+  const tallH = () => Math.max(innerHeight || 0, lvhProbe.offsetHeight || 0) || document.documentElement.clientHeight || screen.height;
+  window.BJ_tallH = tallH;
   const resize = () => {
+    { const vw0 = innerWidth || document.documentElement.clientWidth || screen.width, vh0 = tallH(), d0 = window.devicePixelRatio || 1;
+      // the address bar sliding in and out, or the page growing, is not a new screen: keep everything as it is
+      if (lastVW && vw0 === lastVW && Math.abs(vh0 - lastVH) < 160 && d0 === lastDpr) return;
+      lastDpr = d0; }
     dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.5);
     const scale = mobile ? 0.8 : 0.85;
-    const vw = innerWidth || document.documentElement.clientWidth || screen.width, vh = innerHeight || document.documentElement.clientHeight || screen.height;
+    const vw = innerWidth || document.documentElement.clientWidth || screen.width, vh = tallH();
     lastVW = vw; lastVH = vh;
     W = Math.max(1, Math.round(vw * dpr * scale)); H = Math.max(1, Math.round(vh * dpr * scale));
     canvas.width = W; canvas.height = H; gl.viewport(0, 0, W, H);
     // the nebula is kept in a texture: it drifts so slowly that it only needs a fresh render
     // ~30 times a second when nothing moves; the stars in front are still drawn every frame
-    if (!veilTex) { veilTex = gl.createTexture(); veilFb = gl.createFramebuffer(); }
-    gl.bindTexture(gl.TEXTURE_2D, veilTex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, veilFb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, veilTex, 0);
+    if (!veilTex) { veilTex = [gl.createTexture(), gl.createTexture()]; veilFb = [gl.createFramebuffer(), gl.createFramebuffer()]; }
+    for (let k = 0; k < 2; k++) {
+      gl.bindTexture(gl.TEXTURE_2D, veilTex[k]);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, veilFb[k]); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, veilTex[k], 0);
+    }
     fbOk = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE; gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     VW = Math.max(1, Math.round(W * (mobile ? 0.36 : 0.5))); VH = Math.max(1, Math.round(H * (mobile ? 0.36 : 0.5)));
-    if (!volTex) { volTex = gl.createTexture(); volFb = gl.createFramebuffer(); }
-    gl.bindTexture(gl.TEXTURE_2D, volTex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, VW, VH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, volFb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, volTex, 0);
+    if (!volTex) { volTex = [gl.createTexture(), gl.createTexture()]; volFb = [gl.createFramebuffer(), gl.createFramebuffer()]; }
+    for (let k = 0; k < 2; k++) {
+      gl.bindTexture(gl.TEXTURE_2D, volTex[k]);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, VW, VH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, volFb[k]); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, volTex[k], 0);
+    }
+    volAt = -1;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 
     veilAt = -1;
@@ -482,15 +497,15 @@
     gKey = key;
   };
   let bangAt = -1;
-  window.BJ_bang = (x, y) => { const vw = innerWidth || 1, vh = innerHeight || 1; igP = [(x - vw / 2) / vh, -(y - vh / 2) / vh]; bangAt = performance.now(); goAt = -1; igAt = -1; };
+  window.BJ_bang = (x, y) => { const vw = innerWidth || 1, vh = lastVH || innerHeight || 1; igP = [(x - vw / 2) / vh, -(y - vh / 2) / vh]; bangAt = performance.now(); goAt = -1; igAt = -1; };
   let goAt = -1;
   window.BJ_bangGo = () => { goAt = performance.now(); };
   window.BJ_bangEnd = () => { bangAt = -1; goAt = -1; };
   window.BJ_ignite = (x, y) => {
-    const vw = innerWidth || 1, vh = innerHeight || 1;
+    const vw = innerWidth || 1, vh = lastVH || innerHeight || 1;
     igP = [(x - vw / 2) / vh, -(y - vh / 2) / vh]; igAt = performance.now();
   };
-  let lastEnd = 0, warpZ = 0, cur = 0, warp = 0, warpT = 0, jr = -1, endS = 0, mx = 0, my = 0, tmx = 0, tmy = 0, sm = 0, light = 0, vel = 0, travel = 0, lastY = scrollY;
+  let endVar = -1, lastEnd = 0, warpZ = 0, cur = 0, warp = 0, warpT = 0, jr = -1, endS = 0, mx = 0, my = 0, tmx = 0, tmy = 0, sm = 0, light = 0, vel = 0, travel = 0, lastY = scrollY;
   const fineP = matchMedia("(pointer: fine)").matches && !mobile;
   window.BJ_warp = () => { warpT = 1; };
   // the sky responds to what you do, slowly: touching something (a link, a button) or using the keys
@@ -510,7 +525,7 @@
   const docH = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
 
   function frame(now) {
-    if (innerWidth !== lastVW || innerHeight !== lastVH) resize();
+    if (innerWidth !== lastVW) resize();
     // in-app browsers (Instagram, etc.) can report a 0×0 viewport at first: keep checking until real
     if (W <= 2 || H <= 2 || Math.abs(canvas.width / Math.max(1, innerWidth) - dpr * (mobile ? 0.8 : 0.85)) > 0.2) resize();
     const t = (now - t0) / 1000;
@@ -557,14 +572,19 @@
     if (carry > 0) { carry *= Math.exp(-dt * 0.45); if (carry < 0.004) carry = 0; }
     gl.disable(gl.BLEND);
     const scr = jr + sm * 0.05;
-    glassPass(now, innerWidth || 1, innerHeight || 1);
+    glassPass(now, innerWidth || 1, lastVH || innerHeight || 1);
     const busy = carry > 0 || Math.abs(endS - lastEnd) > 0.0004 || bt >= 0 || ig >= 0 || warp > 0 || pulse > 0.003 || tapS > 0.003 || (light !== wantLight) || reduce || !fbOk;
     const moved = !vKey || vKey[3] !== gKey || Math.abs(scr - vKey[0]) > 0.0004 || Math.abs(mx - vKey[1]) > 0.002 || Math.abs(my - vKey[2]) > 0.002;
-    const fresh = busy || moved || veilAt < 0 || now - veilAt > 32;
+    // while you only read, the whole nebula is rendered four times a second and the screen glides between the last two renders
+    const fresh = busy || moved || veilAt < 0 || now - veilAt > VOL_IDLE;
     if (fresh) {
       const endE = endS, glowS = Math.max(Math.min(1, Math.max(0, jr) * 0.3 + endS * 0.7), reduce ? 0 : carry); glowNow = glowS;
-      if (light < 0.999) {   // the volume of gas
-        gl.bindFramebuffer(gl.FRAMEBUFFER, volFb); gl.viewport(0, 0, VW, VH);
+      // the gas drifts so slowly that while you only read, it is rendered four times a second and the sky glides
+      // between the last two renders; while anything moves it is rendered every frame as before
+      const live = busy || moved;
+      if (light < 0.999 && (live || volAt < 0 || now - volAt > VOL_IDLE)) {   // the volume of gas
+        volCur ^= 1; volAt = now; volLive = live || volLive === null;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, volFb[volCur]); gl.viewport(0, 0, VW, VH);
         gl.useProgram(vol.p); gl.bindBuffer(gl.ARRAY_BUFFER, quad);
         const vp = gl.getAttribLocation(vol.p, "p"); gl.enableVertexAttribArray(vp); gl.vertexAttribPointer(vp, 2, gl.FLOAT, false, 0, 0);
         gl.uniform2f(vol.u.uRes, VW, VH); gl.uniform2f(vol.u.uMouse, mx, my); gl.uniform1f(vol.u.uCam, 17.0 + jr * 13.5 + (reduce ? 0 : Math.min(1.2, zClock * 0.004)));
@@ -575,10 +595,14 @@
       // if this device struggles, the gas is drawn with fewer steps (never below a soft minimum)
       perfN++; perfT += Math.min(100, now - perfLast); perfLast = now;
       if (perfN >= 90) { if (perfT / perfN > 26 && volSteps > 14) volSteps -= 4; perfN = 0; perfT = 0; }
-      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, volTex); gl.activeTexture(gl.TEXTURE0);
-      if (fbOk && !busy) gl.bindFramebuffer(gl.FRAMEBUFFER, veilFb);
-      gl.useProgram(veil.p); gl.uniform1i(veil.u.uVol, 1);
-      bjLight(jr, pulse, warp, light, glowS); lastEnd = endS;
+      // while moving: the newest render only. while reading: a slow glide from the previous render to the newest
+      const vm = 1;
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, volTex[volCur ^ 1]);
+      gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, volTex[volCur]); gl.activeTexture(gl.TEXTURE0);
+      if (fbOk && !busy) { veilCur ^= 1; veilLive = moved || veilAt < 0; gl.bindFramebuffer(gl.FRAMEBUFFER, veilFb[veilCur]); }
+      gl.useProgram(veil.p); gl.uniform1i(veil.u.uVol, 1); gl.uniform1i(veil.u.uVolB, 3); gl.uniform1f(veil.u.uVm, vm);
+      lastEnd = endS;
+      { const q = Math.round(Math.min(1, Math.max(0, (glowS - 0.35) / 0.55)) * 20) / 20; if (q !== endVar) { endVar = q; document.documentElement.style.setProperty("--bj-end", q); } }
       gl.bindBuffer(gl.ARRAY_BUFFER, quad);
       const lp = gl.getAttribLocation(veil.p, "p");
       gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
@@ -593,10 +617,13 @@
       if (fbOk && !busy) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); veilAt = now; vKey = [scr, mx, my, gKey]; }
       else veilAt = -1;
     }
+    bjLight(jr, pulse, warp, light, glowNow);
     if (fbOk && !busy) {
       gl.useProgram(blit.p); gl.bindBuffer(gl.ARRAY_BUFFER, quad);
       const bp = gl.getAttribLocation(blit.p, "p"); gl.enableVertexAttribArray(bp); gl.vertexAttribPointer(bp, 2, gl.FLOAT, false, 0, 0);
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, veilTex); gl.uniform1i(blit.u.t, 0);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, veilTex[veilCur ^ 1]); gl.uniform1i(blit.u.t, 0);
+      gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, veilTex[veilCur]); gl.uniform1i(blit.u.t2, 4); gl.activeTexture(gl.TEXTURE0);
+      gl.uniform1f(blit.u.m, veilLive ? 1 : Math.min(1, (now - veilAt) / VOL_IDLE));
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(bp);
     }
 

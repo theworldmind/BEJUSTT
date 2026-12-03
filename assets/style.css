@@ -2031,3 +2031,7 @@ html.arrive main { animation: arrive 1.1s cubic-bezier(.2,.7,.2,1) both; transfo
 @media (prefers-reduced-motion: reduce) { .finale.in .fin-glow, .finale.in .fin-logo { animation: none; } .fin-glow { opacity: .6; } }
 /* by day the map rests on a soft blue haze, not a dark pool */
 [data-theme="light"] .map-stage::before { background: radial-gradient(52% 48% at 50% 52%, rgba(120,140,255,.16), rgba(140,160,255,.07) 52%, transparent 76%); }
+/* the sky is as tall as the screen ever gets: the address bar sliding never stretches it */
+@supports (height: 100lvh) { .depth { height: 100lvh !important; bottom: auto !important; } }
+/* as the sky brightens toward the end, the quieter text brightens with it so it always reads clearly */
+html:not([data-theme="light"]) { --ink-2: color-mix(in srgb, #b3bdd1, #f3f6ff calc(var(--bj-end, 0) * 100%)); --ink-3: color-mix(in srgb, #7f8aa1, #dfe6ff calc(var(--bj-end, 0) * 100%)); }

@@ -98,10 +98,16 @@
   });
   const hio = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; const el = e.target; hio.unobserve(el);
     const go = () => {
+      // a headline that is still making its own entrance finishes it first; then it glows (the two never fight over it)
+      if (el.classList.contains("enter")) { el.classList.remove("enter"); el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; }
       el.classList.add("fws-in", "hl");
       setTimeout(() => { el.classList.remove("hl"); el.classList.add("hl-done"); el.querySelectorAll(".fw").forEach((w) => (w.style.willChange = "auto")); }, 2700);
     };
-    el.classList.contains("reveal") ? setTimeout(go, 160) : go(); }), { threshold: 0.35 });
+    const later = (fn) => el.classList.contains("reveal") ? setTimeout(fn, 160) : fn();
+    if (el.classList.contains("enter") && getComputedStyle(el).animationName !== "none") {
+      let done = false; const fin = () => { if (done) return; done = true; later(go); };
+      el.addEventListener("animationend", fin, { once: true }); setTimeout(fin, 4500);
+    } else later(go); }), { threshold: 0.35 });
   heads.forEach((el) => hio.observe(el));
 
   /* the finale lights up when you reach it */
