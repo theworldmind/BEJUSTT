@@ -18,7 +18,7 @@
 
   const VEIL_VS = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
   const VEIL_FS = `precision ${precision} float;
-  uniform vec2 uRes; uniform sampler2D uVol; uniform float uCur, uWarp, uTime, uScroll, uFly, uEnd, uLight, uIg, uDim, uS, uR, uSw, uTh, uRh, uL; uniform vec2 uMouse, uIgP;
+  uniform vec2 uRes; uniform sampler2D uVol; uniform float uCur, uWarp, uPulse, uTime, uScroll, uFly, uEnd, uLight, uIg, uDim, uS, uR, uSw, uTh, uRh, uL; uniform vec2 uMouse, uIgP; uniform vec3 uTap;
   float h(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
   float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
     return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
@@ -46,7 +46,9 @@
     // your light: where the pointer rests, the gas around it glows a little, as if you carried a lamp
     { vec2 mp = vec2(uMouse.x * 0.5 * uRes.x / uRes.y, uMouse.y * 0.5); float cl0 = exp(-dot(uv - mp, uv - mp) / 0.03);
       c += (c * 1.3 + vec3(0.012, 0.016, 0.05)) * cl0 * uCur; }
-    c *= 1.0 + uWarp * 0.6;
+    // the sky answers you: where you touch, the gas lights up and slowly lets go; every action leaves a breath of light
+    { vec2 tq = uv - uTap.xy; c += (c * 1.7 + vec3(0.018, 0.014, 0.06)) * exp(-dot(tq, tq) / 0.055) * uTap.z; }
+    c *= 1.0 + uPulse * 0.34 + uWarp * 0.5;
 
     // the pale core the river flows from
     vec2 cp = uv - vec2(-0.06, -0.12) + m;
@@ -412,6 +414,12 @@
   let warpZ = 0, cur = 0, warp = 0, warpT = 0, jr = -1, mx = 0, my = 0, tmx = 0, tmy = 0, sm = 0, light = 0, vel = 0, travel = 0, lastY = scrollY;
   const fineP = matchMedia("(pointer: fine)").matches && !mobile;
   window.BJ_warp = () => { warpT = 1; };
+  // the sky responds to what you do: a touch, a key, a fast scroll, arriving on a page
+  let pulse = 0, tapS = 0, tapX = 0, tapY = 0, arrived = false;
+  const tap = (x, y, s) => { tapX = (x - innerWidth / 2) / innerHeight; tapY = (innerHeight / 2 - y) / innerHeight; tapS = Math.max(tapS * 0.5, s); pulse = Math.min(1, pulse + s * 0.55); };
+  window.BJ_pulse = (s = 0.4) => { pulse = Math.min(1, pulse + s); };
+  addEventListener("pointerdown", (e) => tap(e.clientX, e.clientY, e.pointerType === "mouse" ? 0.8 : 1), { passive: true });
+  addEventListener("keydown", (e) => { if (!e.repeat && /^(Arrow|Page|Home|End|Enter| )/.test(e.key)) pulse = Math.min(1, pulse + 0.22); });
   addEventListener("pointermove", (e) => { if (fineP && e.pointerType === "mouse") cur = 1; tmx = (e.clientX / innerWidth) * 2 - 1; tmy = -((e.clientY / innerHeight) * 2 - 1); }, { passive: true });
   const t0 = performance.now();
   const docH = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
@@ -440,7 +448,10 @@
       else if (gt < 2.4) { const k = gt / 2.4, e = 1 - Math.pow(1 - k, 3); S = 1 + 7 * Math.pow(1 - e, 2.2); Rv = 0.02 + e * 2.4; bdim = 0; hold = e; wave = -1; }
       else { bangAt = -1; goAt = -1; }
     }
-    warp += (warpT - warp) * (1 - Math.exp(-dt * (warpT ? 7 : 2.5)));
+    if (!arrived) { arrived = true; if (document.documentElement.classList.contains("arrive")) warp = 0.85; }   // arriving on a page: the light is still bright from the journey, then settles
+    warp += (warpT - warp) * (1 - Math.exp(-dt * (warpT ? 7 : 1.6)));
+    pulse *= Math.exp(-dt * 1.7); tapS *= Math.exp(-dt * 1.3);
+    pulse = Math.max(pulse, Math.min(0.3, vel * 6));
     if (!warpT && warp < 0.002) warp = 0;
     mx += (tmx - mx) * 0.04; my += (tmy - my) * 0.04;
     const dy = scrollY - lastY; lastY = scrollY;
@@ -458,7 +469,7 @@
     gl.disable(gl.BLEND);
     const scr = jr + sm * 0.05;
     glassPass(now, innerWidth || 1, innerHeight || 1);
-    const busy = bt >= 0 || ig >= 0 || warp > 0 || (light !== wantLight) || reduce || !fbOk;
+    const busy = bt >= 0 || ig >= 0 || warp > 0 || pulse > 0.003 || tapS > 0.003 || (light !== wantLight) || reduce || !fbOk;
     const moved = !vKey || vKey[3] !== gKey || Math.abs(scr - vKey[0]) > 0.0004 || Math.abs(mx - vKey[1]) > 0.002 || Math.abs(my - vKey[2]) > 0.002;
     const fresh = busy || moved || veilAt < 0 || now - veilAt > 32;
     if (fresh) {
@@ -483,7 +494,7 @@
       gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
       gl.uniform2f(veil.u.uRes, W, H); gl.uniform1f(veil.u.uTime, reduce ? 20 : zClock);
       gl.uniform1f(veil.u.uScroll, (scrollY / docH()) * 1.0 + sm * 0.05);
-      gl.uniform2f(veil.u.uMouse, mx, my); gl.uniform1f(veil.u.uCur, reduce ? 0 : cur * (1 - light)); gl.uniform1f(veil.u.uWarp, warp); gl.uniform1f(veil.u.uLight, light); gl.uniform1f(veil.u.uFly, reduce ? 0.3 : jr * 0.9 + zClock * 0.0015); { const left = (document.documentElement.scrollHeight - innerHeight - scrollY) / innerHeight; const e = Math.min(1, Math.max(0, 1 - left / 1.6)); gl.uniform1f(veil.u.uEnd, e * e * (3 - 2 * e)); }
+      gl.uniform2f(veil.u.uMouse, mx, my); gl.uniform1f(veil.u.uCur, reduce ? 0 : cur * (1 - light)); gl.uniform1f(veil.u.uWarp, reduce ? 0 : warp); gl.uniform1f(veil.u.uPulse, reduce ? 0 : pulse); gl.uniform3f(veil.u.uTap, tapX, tapY, reduce ? 0 : tapS * (1 - light)); gl.uniform1f(veil.u.uLight, light); gl.uniform1f(veil.u.uFly, reduce ? 0.3 : jr * 0.9 + zClock * 0.0015); { const left = (document.documentElement.scrollHeight - innerHeight - scrollY) / innerHeight; const e = Math.min(1, Math.max(0, 1 - left / 1.6)); gl.uniform1f(veil.u.uEnd, e * e * (3 - 2 * e)); }
       gl.uniform1f(veil.u.uGN, gN); if (gN) { gl.uniform4fv(veil.u["uG[0]"], gArr); gl.uniform1fv(veil.u["uGR[0]"], gR); }
       gl.uniform1f(veil.u.uIg, wave); gl.uniform1f(veil.u.uDim, Math.max(dim, bdim)); gl.uniform1f(veil.u.uS, S); gl.uniform1f(veil.u.uR, Rv); gl.uniform1f(veil.u.uSw, Sw); gl.uniform1f(veil.u.uTh, Th); gl.uniform1f(veil.u.uRh, Rh); gl.uniform1f(veil.u.uL, BL); gl.uniform2f(veil.u.uIgP, igP[0], igP[1]);
       const ss = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };

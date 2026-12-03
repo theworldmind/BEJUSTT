@@ -272,9 +272,9 @@
         float r = length(c);
         I += mix(1., A*A, M)*(1. + P*.45)*(exp(-r*26.)*2.2 + exp(-r*8.)*.6 + exp(-r*3.)*.18)*(1. + flare*3.) + exp(-r*1.4)*flare*.9;
         float hz = fbm(p*2.2 + 5.);
-        vec3 bg = mix(vec3(.002, .006, .020), vec3(.008, .022, .070), smoothstep(.9, -.2, p.y - p.x*.6))*(.75 + .5*hz);
-        bg += vec3(.02, .05, .17)*exp(-length(c*vec2(.8, 1.2))*2.6)*.7;
-        vec3 col = 1. - exp(-I*vec3(.26, .55, 1.6));
+        vec3 bg = mix(vec3(.003, .006, .020), vec3(.010, .020, .068), smoothstep(.9, -.2, p.y - p.x*.6))*(.75 + .5*hz);
+        bg += vec3(.025, .04, .15)*exp(-length(c*vec2(.8, 1.2))*2.6)*.7;
+        vec3 col = 1. - exp(-I*vec3(.24, .30, 1.25));   // the site's own navy, leaning slightly to violet, turning silver where it is strongest
         col = mix(col, vec3(1.), smoothstep(.9, 3.2, I)*.75);
         col += vec3(1., .80, .62)*exp(-r*16.)*.38*(1. + flare);
         bg = mix(bg, vec3(.008, .02, .059), M*(1. - smoothstep(.3, .9, T)));
@@ -287,12 +287,12 @@
         col = mix(vec3(.008, .02, .059), col, smoothstep(1., -1., d));
         // before the icon is there: only a small light, breathing in the dark
         float rr = length(px/S - vec2(-.04, -.07));
-        col += (vec3(.55, .62, 1.)*exp(-rr*7.)*.5*(1. - M*.6) + vec3(1., .98, .95)*exp(-rr*30.)*.9*(1. - M*.45))*smoothstep(0., .35, A)*(1. - smoothstep(.55, 1., A))*(1. + P*.35);
+        col += (vec3(.52, .58, 1.)*exp(-rr*7.)*.5*(1. - M*.6) + vec3(1., .98, .95)*exp(-rr*30.)*.9*(1. - M*.45))*smoothstep(0., .35, A)*(1. - smoothstep(.55, 1., A))*(1. + P*.35);
         // the flood: the heart opens until its light fills everything, silver at the centre, deep blue at the edge
         float fr = 2.6*flood*flood*(3. - 2.*flood), ds = length(px/R.y - c*0. - (vec2(-.04, -.07)*k)/R.y);
         float glare = smoothstep(fr, fr*.1, ds)*smoothstep(0., .08, flood);
-        vec3 lc = mix(vec3(.94, .95, 1.), vec3(.10, .16, .52), smoothstep(.02, .75, ds));
-        col = mix(col, lc, glare);
+        vec3 lc = mix(vec3(.80, .82, .98), vec3(.06, .08, .26), smoothstep(.0, .6, ds));   // the flood stays in our colours: silver at the heart, deep navy beyond
+        col = mix(col, lc, glare*.92);
         col += (h1(gl_FragCoord.xy + T*61.) - .5)*.02*(1. - glare);
         gl_FragColor = vec4(col, 1.);
       }`;
