@@ -258,7 +258,7 @@
     // one straight, unhurried flight into the cloud: no turns, no swaying
     vec3 ro = vec3(uMouse.x * 0.18, uMouse.y * 0.12, uCam);
     vec3 rd = normalize(vec3(uv, 1.35));
-    float pg = uProg * uProg * (3.0 - 2.0 * uProg);
+    float pg = 0.5 + 0.5 * uProg * uProg * (3.0 - 2.0 * uProg);   // the whole site already lives in the light; it only grows deeper
     vec3 core = vec3(0.0, 0.62, 35.0);                                       // the heart of the nebula: the journey ends inside its light
     vec3 acc = vec3(0.0); float tr = 1.0, t = 0.15;
     for (int i = 0; i < 40; i++) {
@@ -467,7 +467,7 @@
         gl.bindFramebuffer(gl.FRAMEBUFFER, volFb); gl.viewport(0, 0, VW, VH);
         gl.useProgram(vol.p); gl.bindBuffer(gl.ARRAY_BUFFER, quad);
         const vp = gl.getAttribLocation(vol.p, "p"); gl.enableVertexAttribArray(vp); gl.vertexAttribPointer(vp, 2, gl.FLOAT, false, 0, 0);
-        gl.uniform2f(vol.u.uRes, VW, VH); gl.uniform2f(vol.u.uMouse, mx, my); gl.uniform1f(vol.u.uCam, jr * 30.5 + (reduce ? 0 : Math.min(1.2, zClock * 0.004)));
+        gl.uniform2f(vol.u.uRes, VW, VH); gl.uniform2f(vol.u.uMouse, mx, my); gl.uniform1f(vol.u.uCam, 17.0 + jr * 13.5 + (reduce ? 0 : Math.min(1.2, zClock * 0.004)));
         gl.uniform1f(vol.u.uTime, reduce ? 20 : zClock); gl.uniform1f(vol.u.uEnd, endE); gl.uniform1f(vol.u.uSteps, volSteps); gl.uniform1f(vol.u.uProg, jr);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(vp);
         gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H);

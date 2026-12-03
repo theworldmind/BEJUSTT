@@ -24,18 +24,14 @@
   }
   // ripples of light: from a tap, or now and then from a capital we talk with
   const ripples = [];
-  // the journey: as you arrive, the stars of the sky drift into place and become the map
-  const offX = new Float32Array(N), offY = new Float32Array(N);
-  const dly = new Float32Array(N);
-  for (let i = 0; i < N; i++) { const a = Math.random() * 6.2832, r = 0.5 + Math.random() * 1.3; offX[i] = Math.cos(a) * r; offY[i] = Math.sin(a) * r; dly[i] = 0; }
-  const capT = caps.map(() => 0.08 + Math.random() * 0.32), capS = caps.map(() => { const a = Math.random() * 6.2832; return [Math.cos(a) * (0.55 + Math.random() * 0.5), Math.sin(a) * (0.45 + Math.random() * 0.5) - 0.25]; });
-  { let cx0 = 0, cy0 = 0; for (let i = 0; i < N; i++) { cx0 += D.dots[i * 2]; cy0 += D.dots[i * 2 + 1]; } cx0 /= N; cy0 /= N; let mxd = 0;
-    const dd = new Float32Array(N); for (let i = 0; i < N; i++) { dd[i] = Math.hypot(D.dots[i * 2] - cx0, D.dots[i * 2 + 1] - cy0); mxd = Math.max(mxd, dd[i]); }
-    for (let i = 0; i < N; i++) { let best = 1e9, bc = 0; const x = D.dots[i * 2], y = D.dots[i * 2 + 1];
-      for (let c = 0; c < caps.length; c++) { const d2 = Math.hypot(caps[c].x - x, caps[c].y - y); if (d2 < best) { best = d2; bc = c; } }
-      dly[i] = Math.min(0.62, capT[bc] + 0.18 + best / mxd * 0.55) + Math.random() * 0.03; } }   // light spreads out from each city once its star has arrived
-  const mover = new Uint8Array(N); for (let i = 0; i < N; i++) mover[i] = 0;   // only a few travel as stars; the rest simply light up
-  const trav = new Float32Array(N);
+  const crest = new Float32Array(N);
+  // the journey: Europe lies in the dark; then dawn crosses it from the east, and every country wakes in the light
+  const dly = new Float32Array(N); let xmin = 1e9, xmax = -1e9;
+  for (let i = 0; i < N; i++) { xmin = Math.min(xmin, D.dots[i * 2]); xmax = Math.max(xmax, D.dots[i * 2]); }
+  const front = (x, y) => Math.min(0.78, Math.max(0, (xmax - x) / (xmax - xmin) * 0.7 + 0.035 * Math.sin(y * 0.33) + 0.025 * Math.sin(y * 0.9 + x * 0.2) + 0.02));
+  for (let i = 0; i < N; i++) dly[i] = front(D.dots[i * 2], D.dots[i * 2 + 1]);
+  const capT = caps.map((c) => front(c.x, c.y));
+  const sst = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
   let gather = reduce ? 1 : 0;
   const contacts = caps.filter((c) => c.c);
 
@@ -78,11 +74,6 @@
       if (p[2] < zmin) zmin = p[2]; if (p[2] > zmax) zmax = p[2];
     }
     const zr = zmax - zmin || 1;
-    const sp = 1 - gather;
-    for (let i = 0; i < N; i++) {
-      const g = Math.min(1, Math.max(0, (gather - dly[i]) / Math.max(0.2, 1 - dly[i]))), q = 1 - g * g * (3 - 2 * g); trav[i] = q;
-      if (q > 0.001 && mover[i] && sx[i] > -9000) { const sw = Math.sin(t / 900 + i) * 6 * q; sx[i] += offX[i] * W * 0.75 * q * q + sw; sy[i] += offY[i] * H * 0.95 * q * q; }
-    }
     const T = reduce ? 0.6 : t / 1000;
     for (let r = ripples.length - 1; r >= 0; r--) if (T - ripples[r].t > 7) ripples.splice(r, 1);
     const B = 10, buckets = Array.from({ length: B }, () => []);
@@ -99,16 +90,18 @@
         const age = T - rp.t, rad = age * 6.5, dx = mxp - rp.x, dy = myp - rp.y, dd = Math.sqrt(dx * dx + dy * dy) - rad;
         boost += Math.exp(-(dd * dd) / 3.5) * Math.max(0, 1 - age / 6.5) * rp.k;
       }
-      const v = Math.min(0.999, (near * 0.5 + glow[i] * 0.55 + Math.min(1, boost) * 0.5) * fade * (mover[i] ? 1 : 1 - trav[i]) + (mover[i] ? trav[i] * 0.5 : 0));
+      const lit = sst(dly[i], dly[i] + 0.14, gather), cr = Math.exp(-Math.pow((gather - dly[i] - 0.05) / 0.06, 2)) * (gather < 0.995 ? 1 : 0);
+      crest[i] = cr;
+      const v = Math.min(0.999, (near * 0.5 + glow[i] * 0.55 + Math.min(1, boost) * 0.5) * fade * lit + cr * 0.28 * fade + 0.05 * fade * (1 - lit));
       buckets[(v * B) | 0].push(i);
     }
     const base = S * 0.085;
     for (let b = 0; b < B; b++) {
-      const v = (b + 0.5) / B, a = light ? 0.12 + v * 0.6 : 0.07 + v * 0.8;
+      const v = (b + 0.5) / B, a = light ? 0.12 + v * 0.6 : 0.03 + v * 0.95;
       ctx.fillStyle = `rgba(${ink},${a.toFixed(3)})`;
       ctx.beginPath();
       for (const i of buckets[b]) {
-        const r = Math.max(0.55, base * (F / (F + sz[i])) * (0.9 + v * 0.25)) * (1 + (mover[i] ? trav[i] * 1.4 : 0));
+        const r = Math.max(0.55, base * (F / (F + sz[i])) * (0.9 + v * 0.25)) * (1 + crest[i] * 0.3);
         ctx.moveTo(sx[i] + r, sy[i]); ctx.arc(sx[i], sy[i], r, 0, 6.2832);
       }
       ctx.fill();
@@ -118,25 +111,12 @@
     // capitals: soft pools of light, like cities at night
     for (const c of caps) { const p = xf(c.x, c.y, 0); const q = toScreen(p); c.X = q[0]; c.Y = q[1]; c.k = q[2]; c.Z = p[2]; }
     ctx.globalCompositeOperation = light ? "source-over" : "lighter";
-    // the stars of the sky, gliding in to become the capitals
-    if (gather < 0.999) caps.forEach((c, ci) => {
-      const g = Math.min(1, Math.max(0, (gather - capT[ci]) / 0.3)); if (g >= 1) return;
-      const e = 1 - Math.pow(1 - g, 3), sx0 = cx + capS[ci][0] * W, sy0 = cy + capS[ci][1] * H;
-      const x = sx0 + (c.X - sx0) * e, y = sy0 + (c.Y - sy0) * e + Math.sin(e * Math.PI) * -30;
-      const tx = sx0 + (c.X - sx0) * Math.max(0, e - 0.08), ty = sy0 + (c.Y - sy0) * Math.max(0, e - 0.08) + Math.sin(Math.max(0, e - 0.08) * Math.PI) * -30;
-      ctx.globalAlpha = Math.min(1, g * 4) * 0.9;
-      const tr = ctx.createLinearGradient(tx, ty, x, y); tr.addColorStop(0, `rgba(${ink},0)`); tr.addColorStop(1, `rgba(${ink},.55)`);
-      ctx.strokeStyle = tr; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(x, y); ctx.stroke();
-      const st = ctx.createRadialGradient(x, y, 0, x, y, 7); st.addColorStop(0, `rgba(${ink},1)`); st.addColorStop(0.3, `rgba(${ink},.35)`); st.addColorStop(1, `rgba(${ink},0)`);
-      ctx.fillStyle = st; ctx.beginPath(); ctx.arc(x, y, 7, 0, 6.2832); ctx.fill();
-    });
-    ctx.globalAlpha = 1;
-    caps.forEach((c, ci) => { c.arr = Math.min(1, Math.max(0, (gather - capT[ci] - 0.28) / 0.08)); });
+    caps.forEach((c, ci) => { c.arr = sst(capT[ci] + 0.02, capT[ci] + 0.13, gather); c.fl = gather < 0.995 ? Math.exp(-Math.pow((gather - capT[ci] - 0.08) / 0.06, 2)) : 0; });
     for (const c of caps) {
       if (!c.arr) continue; ctx.globalAlpha = c.arr;
       if (c.k <= 0.2 || c.X < -60 || c.X > W + 60 || c.Y < -60 || c.Y > H + 60) continue;
       const breathe = reduce ? 1 : 0.88 + 0.12 * Math.sin(T * 0.9 + c.x * 0.7 + c.y);
-      const R = (c.c ? 2.3 : 1.15) * S * c.k * breathe * (1 + (1 - c.arr) * 1.5);   // a small bloom as the star lands
+      const R = (c.c ? 2.3 : 1.15) * S * c.k * breathe * (1 + c.fl * 1.6);   // each city flares softly as the light reaches it
       ctx.save(); ctx.translate(c.X, c.Y); ctx.scale(1, Math.max(0.3, ct));
       const g = ctx.createRadialGradient(0, 0, 0, 0, 0, R);
       g.addColorStop(0, `rgba(${ink},${c.c ? 0.42 : 0.22})`); g.addColorStop(0.35, `rgba(${ink},${c.c ? 0.14 : 0.07})`); g.addColorStop(1, `rgba(${ink},0)`);

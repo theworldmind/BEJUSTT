@@ -468,13 +468,16 @@
     const run = () => {
       const r = wd.getBoundingClientRect(), vh = innerHeight;
       const p = reduce ? last : clamp(-r.top / Math.max(1, r.height - vh)) * (last + 0.1);
+      // one step at a time: the one you read rests in the light; it leaves before the next one rises out of the depth
+      const ss = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
       steps.forEach((el, i) => {
-        const d = p - i, dz = i === last ? Math.min(d, 0.08) : d;
-        const op = d < 0 ? clamp(1 + d * 1.15) : (i === last ? 1 : clamp(1 - Math.max(0, d - 0.22) * 2.6));
-        el.style.opacity = op.toFixed(3);
-        el.style.transform = `translate3d(0, ${(-dz * 46).toFixed(1)}px, ${(dz * 680).toFixed(1)}px)`;
-        el.style.pointerEvents = Math.abs(d) < 0.4 ? "auto" : "none";
-        el.style.setProperty("--f", clamp(1 - Math.abs(dz) * 2.2).toFixed(3));
+        const d = p - i, kin = i === 0 ? ss(-0.6, -0.1, d) : ss(-0.48, -0.08, d), kout = i === last ? 0 : ss(0.3, 0.48, d);
+        el.style.opacity = (kin * (1 - kout)).toFixed(3);
+        el.style.transform = `translate3d(0, ${((1 - kin) * 50 - kout * 36).toFixed(1)}px, 0) scale(${(0.9 + 0.1 * kin - 0.06 * kout).toFixed(4)})`;
+        el.style.visibility = kin * (1 - kout) < 0.01 ? "hidden" : "";
+        el.style.pointerEvents = kin > 0.9 && kout < 0.1 ? "auto" : "none";
+        el.style.setProperty("--f", (kin * (1 - kout)).toFixed(3));
+        el.classList.toggle("lit", kin > 0.85 && kout < 0.2);
       });
       const f = Math.min(last, Math.max(0, Math.round(p)));
       rail.forEach((x, i) => x.classList.toggle("on", i <= f));

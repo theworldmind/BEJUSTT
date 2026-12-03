@@ -64,6 +64,12 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
   addEventListener("scroll", kick, { passive: true }); addEventListener("resize", kick);
 
+  /* headlines glow as they come into view */
+  const hio = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; const el = e.target; hio.unobserve(el);
+    const go = () => { el.classList.add("hl"); setTimeout(() => { el.classList.remove("hl"); el.classList.add("hl-done"); }, 2700); };
+    el.classList.contains("reveal") ? setTimeout(go, 220) : go(); }), { threshold: 0.4 });
+  document.querySelectorAll("main .h-big, main .h-mid:not(.hero-title)").forEach((el) => hio.observe(el));
+
   /* the finale lights up when you reach it */
   const fin = document.querySelector(".finale");
   if (fin) new IntersectionObserver(([e]) => { if (e.isIntersecting) fin.classList.add("in"); }, { threshold: 0.3 }).observe(fin);
