@@ -747,6 +747,24 @@
   }
   let deferred = null; const waiters = [];
   addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; document.documentElement.classList.add("can-install"); waiters.splice(0).forEach((f) => f(e)); });
+  // Installing from inside Instagram (or another app's built-in browser) is impossible there, so one tap takes you
+  // straight to the real browser, onto the install button: on Android into Chrome, on iPhone into Safari
+  const UA = navigator.userAgent;
+  const inApp = /Instagram|FBAN|FBAV|FB_IAB|FBIOS|Line\/|TikTok|musical_ly|Snapchat|LinkedInApp|Pinterest|Twitter/i.test(UA);
+  const isIOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), isAndroid = /Android/.test(UA);
+  const appURL = (() => { const m = document.querySelector('link[rel="manifest"]'); return new URL("app/?install=1", m ? m.href : location.href).href; })();
+  const toBrowser = () => {
+    if (isAndroid) { const u = new URL(appURL); location.href = `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(appURL)};end`; return true; }
+    if (isIOS) { location.href = "x-safari-" + appURL; return true; }
+    return false;
+  };
+  window.BJ_install = { inApp, toBrowser, prompt: () => deferred };
+  // the "Get the app" button in the bar: where the browser can install, it installs right here, without leaving the page
+  document.addEventListener("click", async (e) => {
+    const a = e.target.closest(".nav-getapp, .ms-app"); if (!a) return;
+    if (inApp) { e.preventDefault(); toBrowser(); return; }
+    if (deferred) { e.preventDefault(); const ev = deferred; ev.prompt(); await ev.userChoice.catch(() => null); deferred = null; }
+  });
   const ib = $(".install-btn");
   if (ib) {
     const status = $(".app-status"), ua = navigator.userAgent, label = $(".gb-t", ib);
@@ -767,6 +785,7 @@
     const waitPrompt = (ms) => new Promise((res) => { if (deferred) return res(deferred); waiters.push(res); setTimeout(() => res(null), ms); });
     ib.addEventListener("click", async () => {
       if (ib.classList.contains("is-installed")) return;
+      if (inApp && toBrowser()) return;
       if (ios) { openIOS(); return; }
       state("installing");
       const ev = deferred || await waitPrompt(2600);
@@ -777,6 +796,10 @@
       } else { state(""); say("app.other"); document.getElementById("how")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" }); }
     });
     addEventListener("appinstalled", () => { state("installed"); say("app.done"); snd.ok(); });
+    if (new URLSearchParams(location.search).get("install") === "1" && !standalone && !inApp) {
+      ib.scrollIntoView({ block: "center" }); ib.classList.add("ready");
+      if (ios) setTimeout(openIOS, 600);
+    }
     document.addEventListener("bj:lang", () => { const k = label.dataset.i18n; if (k) label.textContent = t(k); });
     const ai = $(".ai3d"), stageI = $(".app-icon-stage");
     if (ai) {

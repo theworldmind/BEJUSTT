@@ -364,15 +364,15 @@
     const pr = g2.createProgram(); g2.attachShader(pr, mk(g2.VERTEX_SHADER, VEIL_VS)); g2.attachShader(pr, mk(g2.FRAGMENT_SHADER, RIB_FS)); g2.linkProgram(pr);
     if (!g2.getProgramParameter(pr, g2.LINK_STATUS)) { lc.remove(); return () => {}; }
     const qb = g2.createBuffer(); g2.bindBuffer(g2.ARRAY_BUFFER, qb); g2.bufferData(g2.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), g2.STATIC_DRAW);
-    let cw = 0, ch = 0, lastOp = -1, lastSc = -1, dayNow = false;
+    let cw = 0, ch = 0, lastOp = -1, lastSc = -1, dayNow = false; const coarse = matchMedia("(pointer: coarse)").matches;
     const draw = () => {
       const r = Math.min(window.devicePixelRatio || 1, 3), mx = g2.getParameter(g2.MAX_VIEWPORT_DIMS);
-      const w = innerWidth, th = window.BJ_tallH ? window.BJ_tallH() : innerHeight, h = Math.max(th, ch && Math.abs(th - ch) < 160 ? ch : 0);
+      const w = innerWidth, th = window.BJ_tallH ? window.BJ_tallH() : innerHeight, h = coarse ? Math.max(th, ch && Math.abs(th - ch) < 160 ? ch : 0) : th;
       cw = w; ch = h;
       const W2 = Math.min(Math.round(w * r), mx[0]), H2 = Math.min(Math.round(h * r), mx[1]);
-      lc.width = W2; lc.height = H2; lc.style.height = h + "px";
+      lc.width = W2; lc.height = H2;   // its size on screen comes from CSS, so it always covers the whole window
       // the heart sits where the opening leaves it: just below the centre
-      lc.style.transformOrigin = `${(w / 2 - 0.04 * RIB_SC * h).toFixed(1)}px ${(h / 2 + 0.07 * RIB_SC * h).toFixed(1)}px`;
+      lc.style.transformOrigin = `${(50 - 4 * RIB_SC * h / w).toFixed(3)}% ${(50 + 7 * RIB_SC).toFixed(3)}%`;
       g2.viewport(0, 0, W2, H2); g2.useProgram(pr);
       const lp = g2.getAttribLocation(pr, "p"); g2.enableVertexAttribArray(lp); g2.vertexAttribPointer(lp, 2, g2.FLOAT, false, 0, 0);
       g2.uniform2f(g2.getUniformLocation(pr, "uRes"), W2, H2); g2.uniform1f(g2.getUniformLocation(pr, "uSC"), RIB_SC); g2.uniform1f(g2.getUniformLocation(pr, "uDay"), dayNow ? 1 : 0);
@@ -380,7 +380,7 @@
     };
     draw(); requestAnimationFrame(() => lc.classList.add("on"));
     let rt = 0;
-    addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { const th = window.BJ_tallH ? window.BJ_tallH() : innerHeight; if (innerWidth !== cw || Math.abs(th - ch) >= 160) draw(); }, 220); });
+    addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { const th = window.BJ_tallH ? window.BJ_tallH() : innerHeight; if (innerWidth !== cw || th !== ch && (!coarse || Math.abs(th - ch) >= 160)) draw(); }, 220); });
     let lastBr = -1, lastMode = "";
     return (jr, pulse, warp, light, end) => {
       const breathe = reduce ? 1 : 1 + 0.06 * Math.sin(performance.now() / 1000 * 0.35);
@@ -431,7 +431,7 @@
   const resize = () => {
     { const vw0 = innerWidth || document.documentElement.clientWidth || screen.width, vh0 = tallH(), d0 = window.devicePixelRatio || 1;
       // the address bar sliding in and out, or the page growing, is not a new screen: keep everything as it is
-      if (lastVW && vw0 === lastVW && Math.abs(vh0 - lastVH) < 160 && d0 === lastDpr) return;
+      if (lastVW && vw0 === lastVW && d0 === lastDpr && (vh0 === lastVH || (matchMedia("(pointer: coarse)").matches && Math.abs(vh0 - lastVH) < 160))) return;
       lastDpr = d0; }
     dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.5);
     const scale = mobile ? 0.8 : 0.85;

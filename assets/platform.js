@@ -1,57 +1,11 @@
-/* Bejustt — platform: Law Atlas (profiles, comparison, dictionary), filters, calendar, site search. */
+/* Bejustt — platform: legal dictionary, site search, menus, the opening, Instagram. */
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const lang = () => document.documentElement.lang || "en";
   const t = (k) => (window.BJ_I18N?.[lang()] || {})[k] ?? window.BJ_I18N?.en?.[k] ?? "";
   const ROOT = (() => { const h = $(".nav-logo")?.getAttribute("href") || "./"; return h === "./" ? "" : h; })();
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const region = (code) => { try { return new Intl.DisplayNames([lang()], { type: "region" }).of(code); } catch { return code; } };
   const snd = () => window.BJ_snd || {};
-
-  /* ---------- Law Atlas data (general, stable facts; native names left untranslated) ---------- */
-  const C = {
-    TR: { con: 1982, deg: "4", cap: "Ankara", lng: "Türkçe", courts: ["Anayasa Mahkemesi", "Yargıtay", "Danıştay"], bar: "Avukatlık stajı" },
-    FR: { con: 1958, deg: "3 + 2", cap: "Paris", lng: "Français", courts: ["Conseil constitutionnel", "Cour de cassation", "Conseil d’État"], bar: "CRFPA · École d’avocats" },
-    IT: { con: 1948, deg: "5", cap: "Roma", lng: "Italiano", courts: ["Corte costituzionale", "Corte suprema di cassazione", "Consiglio di Stato"], bar: "Pratica forense · Esame di Stato" },
-    ES: { con: 1978, deg: "4", cap: "Madrid", lng: "Español", courts: ["Tribunal Constitucional", "Tribunal Supremo"], bar: "Máster de Acceso · Examen de acceso" },
-    DE: { con: 1949, deg: "4–5", cap: "Berlin", lng: "Deutsch", courts: ["Bundesverfassungsgericht", "Bundesgerichtshof"], bar: "Erstes Staatsexamen · Referendariat · Zweites Staatsexamen" },
-    UA: { con: 1996, deg: "4", cap: "Київ", lng: "Українська", courts: ["Конституційний Суд України", "Верховний Суд"], bar: "Кваліфікаційний іспит · Стажування" },
-    RO: { con: 1991, deg: "4", cap: "București", lng: "Română", courts: ["Curtea Constituțională", "Înalta Curte de Casație și Justiție"], bar: "Examen INPPA · Stagiu" },
-    MD: { con: 1994, deg: "4", cap: "Chișinău", lng: "Română", courts: ["Curtea Constituțională", "Curtea Supremă de Justiție"], bar: "Examen de admitere în profesie · Stagiu" },
-  };
-  const ORDER = Object.keys(C);
-  const FLAGLESS = (c) => `<span class="pf-iso">${c}</span>`;
-  const rows = (c) => {
-    const d = C[c];
-    return [
-      ["at.f1", esc(t("at.civil"))], ["at.f2", d.con], ["at.f3", d.courts.map(esc).join("<br>")],
-      ["at.f4", esc(t("at.yrs").replace("{n}", d.deg))], ["at.f5", esc(d.bar)], ["at.f6", esc(d.lng)], ["at.f7", esc(d.cap)],
-    ];
-  };
-
-  const profiles = $("#atlas-profiles");
-  let openC = new URLSearchParams(location.search).get("c");
-  const drawProfiles = () => {
-    if (!profiles) return;
-    profiles.innerHTML = ORDER.map((c) => `
-      <details class="pf-prof glass" data-c="${c}"${c === openC ? " open" : ""}>
-        <summary>${FLAGLESS(c)}<b>${esc(region(c))}</b><small>${esc(C[c].cap)}</small><i aria-hidden="true"></i></summary>
-        <div class="ans"><dl>${rows(c).map(([k, v]) => `<div><dt>${esc(t(k))}</dt><dd>${v}</dd></div>`).join("")}</dl></div>
-      </details>`).join("");
-    if (openC && C[openC]) setTimeout(() => $(`.pf-prof[data-c="${openC}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" }), 400);
-    openC = null;
-  };
-
-  const cmp = $("#atlas-compare");
-  let pair = ["TR", "DE"];
-  const drawCompare = () => {
-    if (!cmp) return;
-    const sel = (i) => `<label class="pf-sel"><select data-i="${i}">${ORDER.map((c) => `<option value="${c}"${c === pair[i] ? " selected" : ""}>${esc(region(c))}</option>`).join("")}</select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></label>`;
-    const a = rows(pair[0]), b = rows(pair[1]);
-    cmp.innerHTML = `<div class="pf-cmp-head">${sel(0)}<span class="pf-vs">⇄</span>${sel(1)}</div>
-      <div class="pf-cmp">${a.map(([k, v], i) => `<div class="pf-row"><span class="pf-k">${esc(t(k))}</span><span>${v}</span><span>${b[i][1]}</span></div>`).join("")}</div>`;
-    $$("select", cmp).forEach((s) => s.addEventListener("change", () => { pair[+s.dataset.i] = s.value; snd().sel?.(); drawCompare(); }));
-  };
 
   /* ---------- Dictionary: en, tr, fr, it, es, de, uk, ro ---------- */
   const LS = ["en", "tr", "fr", "it", "es", "de", "uk", "ro"];
@@ -121,67 +75,8 @@
         <h2>${esc(r[li])}</h2>
         <ul>${LS.map((l, i) => i === li ? "" : `<li><span lang="${l}">${esc(r[i])}</span><b>${l === "uk" ? "UA" : l.toUpperCase()}</b></li>`).join("")}</ul>
       </article>`).join("") : `<p class="dc-none">${esc(t("srch.none"))}</p>`;
-    const n = $("#dict-n"); if (n) n.textContent = new Intl.NumberFormat(lang()).format(list.length);
   };
   if (dq) { const q0 = new URLSearchParams(location.search).get("q"); if (q0) dq.value = q0; dq.addEventListener("input", drawDict); }
-
-  /* ---------- Filter chips (visual state; the boards fill as content arrives) ---------- */
-  $$(".pf-chips[role=group]").forEach((g) => g.addEventListener("click", (e) => {
-    const b = e.target.closest(".pf-chip"); if (!b) return;
-    $$(".pf-chip", g).forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
-    snd().sel?.();
-  }));
-
-  /* ---------- Events calendar: this month, quietly ---------- */
-  const cal = $("#ev-cal");
-  const drawCal = () => {
-    if (!cal) return;
-    const now = new Date(), y = now.getFullYear(), m = now.getMonth(), L = lang();
-    const first = new Date(y, m, 1), days = new Date(y, m + 1, 0).getDate(), lead = (first.getDay() + 6) % 7;
-    const wd = [...Array(7)].map((_, i) => new Intl.DateTimeFormat(L, { weekday: "short" }).format(new Date(2024, 0, 1 + i)));
-    const title = new Intl.DateTimeFormat(L, { month: "long", year: "numeric" }).format(first);
-    let cells = ""; for (let i = 0; i < lead; i++) cells += "<span></span>";
-    for (let d = 1; d <= days; d++) cells += `<span class="${d === now.getDate() ? "today" : ""}">${d}</span>`;
-    cal.innerHTML = `<h3>${esc(title)}</h3><div class="pf-wd">${wd.map((w) => `<span>${esc(w)}</span>`).join("")}</div><div class="pf-days">${cells}</div>`;
-  };
-
-  /* ---------- Site search ---------- */
-  const IDX = [
-    ["publications/", "nav.pub", "pb.sub"], ["publications/#cfp", "pb.cfe", "pb.cfp"], ["publications/#latest", "pb.le", "pb.lt"],
-    ["magazine/", "nav.mag", "pb.c1d"], ["academy/", "nav.acad", "ac.sub"], ["academy/#moot", "ac.me", "ac.mp"],
-    ["atlas/", "nav.atlas", "at.sub"], ["atlas/#profiles", "at.pe", "at.ph"], ["atlas/#compare", "at.ce", "at.ch"], ["atlas/#dictionary", "at.de", "at.dh"],
-    ["opportunities/", "nav.opp", "op.sub"], ["events/", "nav.events", "ev.sub"], ["voices/", "nav.voices", "vo.sub"],
-    ["community/", "nav.comm", "cm.sub"], ["join/", "nav.join", "cm.jh"], ["principles/", "nav.princ", "pr.sub"],
-    ["press/", "nav.press", "ps.sub"], ["app/", "nav.app", "hm.e"], ["privacy/", "foot.privacy", "pv.h"],
-  ];
-  let sheet = null;
-  const openSearch = () => {
-    if (!sheet) {
-      sheet = document.createElement("div"); sheet.className = "srch"; sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-modal", "true");
-      sheet.innerHTML = `<div class="srch-box glass-xl"><div class="pf-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" autocomplete="off"><kbd>esc</kbd></div><ul class="srch-res"></ul></div>`;
-      document.body.appendChild(sheet);
-      const inp = $("input", sheet), res = $(".srch-res", sheet);
-      const run = () => {
-        const q = norm(inp.value.trim());
-        const hits = IDX.map(([u, a, b]) => ({ u: ROOT + u, a: t(a), b: t(b) })).filter((h) => !q || norm(h.a + " " + h.b).includes(q));
-        const terms = q.length > 1 ? D.filter((r) => r.some((w) => norm(w).includes(q))).slice(0, 4).map((r) => ({ u: ROOT + "atlas/?q=" + encodeURIComponent(inp.value.trim()) + "#dictionary", a: r[Math.max(0, LS.indexOf(lang()))], b: t("at.de") })) : [];
-        const all = [...hits, ...terms].slice(0, 9);
-        res.innerHTML = all.length ? all.map((h) => `<li><a href="${h.u}"><b>${esc(h.a)}</b><small>${esc(h.b.replace(/<[^>]+>/g, " "))}</small></a></li>`).join("") : `<li class="none">${esc(t("srch.none"))}</li>`;
-      };
-      inp.addEventListener("input", run);
-      sheet.addEventListener("click", (e) => { if (e.target === sheet) closeSearch(); });
-      sheet._run = run;
-    }
-    $("input", sheet).placeholder = t("srch.ph");
-    sheet._run(); document.documentElement.classList.add("srch-open");
-    requestAnimationFrame(() => { sheet.classList.add("on"); $("input", sheet).focus(); });
-  };
-  const closeSearch = () => { if (!sheet) return; sheet.classList.remove("on"); document.documentElement.classList.remove("srch-open"); };
-  document.addEventListener("click", (e) => { if (e.target.closest(".nav-search")) { e.preventDefault(); openSearch(); } });
-  addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeSearch();
-
-  });
 
   /* ---------- The word "Bejustt" in brand labels becomes the logo itself ---------- */
   const logoize = () => $$(".eyebrow, .pf-brand").forEach((el) => {
@@ -197,12 +92,12 @@
   });
 
   /* ---------- Menu (phones): a full sheet of deep glass; the two lines melt into one, never a cross ---------- */
-  const MENU = [["#about", "nav.about", "about.sub"], ["magazine/", "nav.mag", "pb.c1d"], ["voices/", "nav.int", "vo.sub"], ["join/", "nav.team", "cm.sub"]];
-  const MORE = [["app/", "nav.app"], ["principles/", "nav.princ"], ["privacy/", "foot.privacy"]];
+  const MENU = [["about/", "nav.about", "about.sub"], ["magazine/", "nav.mag", "pb.c1d"], ["voices/", "nav.int", "vo.sub"], ["join/", "nav.team", "cm.sub"]];
+  const MORE = [["app/", "nav.app"], ["dictionary/", "nav.dict"], ["principles/", "nav.princ"], ["privacy/", "foot.privacy"]];
   let menu = null;
   const here = location.pathname.replace(/index\.html$/, "");
   const fillMenu = () => { if (!menu) return; $$("[data-k]", menu).forEach((el) => (el.textContent = t(el.dataset.k))); };
-  const MICON = {"#about": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 8v.01M11 12h1v5h1", "magazine/": "M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM4 19.5A2 2 0 0 0 6 21h14M8 7h8", "voices/": "M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3", "join/": "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3","publications/": "M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM4 19.5A2 2 0 0 0 6 21h14M8 7h8", "academy/": "M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5M22 9v6", "atlas/": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.8 2.6 4 5.6 4 9s-1.2 6.4-4 9c-2.8-2.6-4-5.6-4-9s1.2-6.4 4-9z", "opportunities/": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.5 8.5l-2 5-5 2 2-5z", "events/": "M4 6h16v15H4zM4 10h16M8 3v5M16 3v5", "voices/": "M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3", "community/": "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3"};
+  const MICON = {"about/": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 8v.01M11 12h1v5h1", "magazine/": "M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM4 19.5A2 2 0 0 0 6 21h14M8 7h8", "voices/": "M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3", "join/": "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3","publications/": "M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM4 19.5A2 2 0 0 0 6 21h14M8 7h8", "academy/": "M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5M22 9v6", "atlas/": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.8 2.6 4 5.6 4 9s-1.2 6.4-4 9c-2.8-2.6-4-5.6-4-9s1.2-6.4 4-9z", "opportunities/": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.5 8.5l-2 5-5 2 2-5z", "events/": "M4 6h16v15H4zM4 10h16M8 3v5M16 3v5", "voices/": "M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3", "community/": "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3"};
   const buildMenu = () => {
     menu = document.createElement("div"); menu.className = "msheet"; menu.setAttribute("role", "dialog"); menu.setAttribute("aria-modal", "true");
     const roman = ["I", "II", "III", "IV", "V", "VI", "VII"];
@@ -245,16 +140,6 @@
     const i = document.createElement("i"); i.className = "acc"; i.textContent = m[2];
     last.replaceWith(document.createTextNode(m[1]), i, document.createTextNode(m[3]));
   });
-
-  /* ---------- Principles of law: they come toward you out of the depth ---------- */
-  const maxims = $$(".maxim");
-  if (maxims.length) {
-    let raf = 0;
-    const upd = () => { raf = 0; const vh = innerHeight;
-      maxims.forEach((m) => { const r = m.getBoundingClientRect(); const c = (r.top + r.height / 2) / vh;   // 1.2 → below, 0.5 → centre
-        const p = Math.max(0, Math.min(1, 1 - Math.abs(c - 0.5) / 0.62)); m.style.setProperty("--p", (p * p * (3 - 2 * p)).toFixed(3)); }); };
-    addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true }); addEventListener("resize", upd); upd();
-  }
 
   // if the bar gets crowded in a longer language, the app button keeps only its short word
   const fit = () => { const n = $(".nav"), lg = $(".nav-logo"), ln = $(".nav-links"); if (!n || !lg || !ln || innerWidth <= 760) return;
@@ -543,7 +428,7 @@
   if (igSec && IG_FEED) fetch(IG_FEED).then((r) => r.json()).then(igOrbit).catch(igEmbed);
   else if (igSec) igEmbed();
 
-  const all = () => { fillMenu(); fit(); drawProfiles(); drawCompare(); drawDict(); drawCal(); logoize(); };
+  const all = () => { fillMenu(); fit(); drawDict(); logoize(); };
   document.addEventListener("bj:lang", () => setTimeout(all));
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(all)); else setTimeout(all);
 })();

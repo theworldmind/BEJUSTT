@@ -22,6 +22,8 @@ self.addEventListener("message", (e) => { if (e.data === "skip") self.skipWaitin
 self.addEventListener("fetch", (e) => {
   const r = e.request, u = new URL(r.url); if (r.method !== "GET" || u.origin !== location.origin) return;
   const put = (res) => { if (res && res.ok) { const cp = res.clone(); caches.open(C).then((c) => c.put(r, cp)); } return res; };
+  // the app's identity (manifest, icons): always fresh, so an installed app updates its icon by itself
+  if (/manifest\.webmanifest$|\/assets\/(icon|app-icon|apple-touch|favicon)[^/]*$/.test(u.pathname)) { e.respondWith(fetch(r, { cache: "no-cache" }).then(put).catch(() => caches.match(r))); return; }
   // pages: always the newest from the network; the cache is only for when there is no network
   if (r.mode === "navigate") { e.respondWith(fetch(r, { cache: "no-cache" }).then(put).catch(() => caches.match(r).then((m) => m || caches.match("./")))); return; }
   // versioned files never change: cache first
@@ -30,7 +32,7 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(caches.match(r).then((m) => { const f = fetch(r, { cache: "no-cache" }).then(put).catch(() => m); return m || f; }));
 });
 """
-V = "69"  # bump to refresh browser caches after a change
+V = "70"  # bump to refresh browser caches after a change
 ROOT = Path(__file__).resolve().parent.parent
 LANGS = ["en", "tr", "fr", "it", "es", "de", "uk", "ro"]
 
@@ -48,6 +50,8 @@ PAGES = [
      "How the Bejustt website handles your privacy. No cookies, no trackers.", "privacy"),
     ("voices.html", "voices/index.html", "../", "title.int", "Interviews — Bejustt",
      "Interviews, podcast and video talks with young lawyers, academics and researchers.", "voices"),
+    ("about.html", "about/index.html", "../", "title.about", "About — Bejustt",
+     "Bejustt is a legal community of law students, founded by Berkay Torun, a law student at Ankara Hacı Bayram Veli University.", "about"),
     ("dictionary.html", "dictionary/index.html", "../", "title.dict", "Legal dictionary — Bejustt",
      "Key legal terms in English, Turkish, French, Italian, Spanish, German, Ukrainian and Romanian.", "dict"),
     ("principles.html", "principles/index.html", "../", "title.princ", "Editorial principles — Bejustt",
@@ -119,7 +123,7 @@ def nav(R, key):
 <header class="nav">
   <a class="nav-logo" href="{R or './'}" aria-label="Bejustt home"><img src="{R}assets/logo-sm.png" alt="Bejustt" width="113" height="27"></a>
   <ul class="nav-links">
-    <li><a href="{R}#about" data-i18n="nav.about">About</a></li>
+    <li><a href="{R}about/" data-i18n="nav.about"{cur('about')}>About</a></li>
     <li><a href="{R}magazine/" data-i18n="nav.mag"{cur('mag')}>Magazine</a></li>
     <li><a href="{R}voices/" data-i18n="nav.int"{cur('voices')}>Interviews</a></li>
     <li><a href="{R}join/" data-i18n="nav.team"{cur('join')}>Team</a></li>
@@ -152,7 +156,7 @@ def footer(R):
     </div>
     <div class="f-side">
       <nav aria-label="Footer" class="f-cols">
-        <div class="f-col"><b>Bejustt</b><a href="{R}#about" data-i18n="nav.about">About</a><a href="{R}magazine/" data-i18n="nav.mag">Magazine</a><a href="{R}voices/" data-i18n="nav.int">Interviews</a><a href="{R}join/" data-i18n="nav.team">Team</a></div>
+        <div class="f-col"><b>Bejustt</b><a href="{R}about/" data-i18n="nav.about">About</a><a href="{R}magazine/" data-i18n="nav.mag">Magazine</a><a href="{R}voices/" data-i18n="nav.int">Interviews</a><a href="{R}join/" data-i18n="nav.team">Team</a></div>
         <div class="f-col"><b data-i18n="nav.more">More</b><a href="{R}app/" data-i18n="nav.app">App</a><a href="{R}dictionary/" data-i18n="nav.dict">Dictionary</a><a href="{R}principles/" data-i18n="nav.princ">Editorial principles</a><a href="{R}privacy/" data-i18n="foot.privacy">Privacy</a><a href="https://instagram.com/bejustt.law" target="_blank" rel="noopener">Instagram</a></div>
       </nav>     <div class="f-controls">
         <div class="seg" role="radiogroup" aria-label="Appearance">
@@ -389,9 +393,24 @@ def build():
     (ROOT / "404.html").write_text(headlines(html))
     print("built 404.html")
 
-    urls = "".join(f"  <url><loc>{SITE}{p}</loc></url>\n" for p in ["", "magazine/", "voices/", "join/", "app/", "dictionary/", "principles/", "privacy/"] + [f"magazine/{a['slug']}/" for a in arts])
+    urls = "".join(f"  <url><loc>{SITE}{p}</loc></url>\n" for p in ["", "about/", "magazine/", "voices/", "join/", "app/", "dictionary/", "principles/", "privacy/"] + [f"magazine/{a['slug']}/" for a in arts])
     (ROOT / "sitemap.xml").write_text(
         f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
+    # the app's icons carry a fingerprint of their own pixels: whenever an icon changes, its address changes,
+    # and phones and computers that installed Bejustt pick up the new icon by themselves
+    import json as _j, hashlib as _hl
+    mf = ROOT / "manifest.webmanifest"; m = _j.loads(mf.read_text())
+    def _fp(o):
+        if isinstance(o, dict):
+            if "src" in o and "/icon" in "/" + o["src"] or "src" in o and "app-icon" in o["src"]:
+                f = ROOT / o["src"].split("?")[0]
+                if f.exists(): o["src"] = o["src"].split("?")[0] + "?v=" + _hl.md5(f.read_bytes()).hexdigest()[:10]
+            for v in o.values(): _fp(v)
+        elif isinstance(o, list):
+            for v in o: _fp(v)
+    _fp(m)
+    m["id"] = "./"
+    mf.write_text(_j.dumps(m, indent=2, ensure_ascii=False) + "\n")
     # service worker: makes Bejustt installable in one tap and keeps it fast offline
     (ROOT / "sw.js").write_text(SW.replace("__V__", V))
     (ROOT / "robots.txt").write_text(f"User-agent: *\nDisallow: /studio/\nSitemap: {SITE}sitemap.xml\n")
