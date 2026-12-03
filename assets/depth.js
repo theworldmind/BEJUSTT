@@ -292,18 +292,6 @@
       float bn = fbm3(bd + 4.0); float bn2 = fbm3(bd * 2.1 + 9.0);
       float glow = smoothstep(0.42, 0.78, bn) * (0.55 + 0.45 * bn2);
       acc += tr * (mix(vec3(0.02, 0.06, 0.20), vec3(0.10, 0.22, 0.55), glow) * glow * mix(0.4, 0.8, pg) + vec3(0.02, 0.03, 0.10) * mix(0.2, 0.5, pg)); }
-    // the young clusters themselves: hot blue-white stars inside the cavities
-    float kc = floor(ro.z / 7.0);
-    for (int j = 0; j < 4; j++) {
-      float k = kc + float(j); vec3 c = cl(k);
-      for (int i = 0; i < 5; i++) {
-        vec3 sp = c + (vec3(h3(vec3(k, float(i), 11.0)), h3(vec3(k, float(i), 12.0)), h3(vec3(k, float(i), 13.0))) - 0.5) * 0.7;
-        vec3 v = sp - ro; float z = dot(v, rd); if (z < 0.4) continue;
-        float pd = length(v - rd * z) / z;                                     // angular distance from the ray
-        float b = 0.35 + 0.65 * h3(vec3(k, float(i), 14.0));
-        acc += vec3(0.80, 0.88, 1.0) * (exp(-pd * 900.0) * 1.4 + exp(-pd * 140.0) * 0.12) * b * (0.55 + 0.45 * tr) * smoothstep(40.0, 6.0, z);
-      }
-    }
     // light of the core, seen through the gas
     vec3 cd = normalize(core - ro); float cs = max(0.0, dot(rd, cd)), cdist = length(core - ro);
     // (the heart of the light is drawn by the Bejustt light layer, so the gas has no star of its own)
