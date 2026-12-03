@@ -400,7 +400,7 @@
   /* ---------- Instagram, on an orbit: the account on its own card, every post on its own card.
      Set IG_FEED once to a Behold.so JSON feed (or any endpoint returning a list of posts): new posts then
      appear here by themselves. Until then the live profile embed sits on a single 3D card. ---------- */
-  const IG_FEED = "";
+  const IG_FEED = "https://feeds.behold.so/uan3eKGr1o9YrqzWhM2F";
   const igSec = $("#instagram");
   const reduceIG = matchMedia("(prefers-reduced-motion: reduce)").matches;
   // a card that leans toward the pointer, with light gliding over it
