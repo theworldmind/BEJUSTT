@@ -18,7 +18,7 @@
 
   const VEIL_VS = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
   const VEIL_FS = `precision ${precision} float;
-  uniform vec2 uRes; uniform sampler2D uVol; uniform float uCur, uWarp, uPulse, uTime, uScroll, uFly, uEnd, uLight, uIg, uDim, uS, uR, uSw, uTh, uRh, uL; uniform vec2 uMouse, uIgP; uniform vec3 uTap;
+  uniform vec2 uRes; uniform sampler2D uVol, uRib; uniform float uRibG, uRibS; uniform float uCur, uWarp, uPulse, uTime, uScroll, uFly, uEnd, uLight, uIg, uDim, uS, uR, uSw, uTh, uRh, uL; uniform vec2 uMouse, uIgP; uniform vec3 uTap;
   float h(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
   float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
     return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
@@ -43,6 +43,12 @@
     vec3 c = mix(vec3(0.002, 0.004, 0.014), vec3(0.005, 0.013, 0.040), river);
     // the nebula itself is a real volume of gas, rendered in its own pass (VOL_FS) and laid in here
     c += texture2D(uVol, clamp((uv * uRes.y + 0.5 * uRes) / uRes, 0.0, 1.0)).rgb;
+    // the Bejustt light, behind every page: it glows, breathes slowly, and answers what you do
+    { vec2 hc = vec2(-0.04, -0.07) * 0.24, ru = hc + (uv - hc) / uRibS;
+      vec2 rt = ru * vec2(uRes.y / uRes.x, 1.0) / 1.6 + 0.5;
+      float rI = texture2D(uRib, rt).r * 8.0 * uRibG;
+      vec3 rl = 1.0 - exp(-rI * vec3(0.24, 0.30, 1.25)); rl = mix(rl, vec3(1.0), smoothstep(0.9, 3.2, rI) * 0.7);
+      c = c * (1.0 - rl * 0.55) + rl * 0.9; }
     // your light: where the pointer rests, the gas around it glows a little, as if you carried a lamp
     { vec2 mp = vec2(uMouse.x * 0.5 * uRes.x / uRes.y, uMouse.y * 0.5); float cl0 = exp(-dot(uv - mp, uv - mp) / 0.03);
       c += (c * 1.3 + vec3(0.012, 0.016, 0.05)) * cl0 * uCur; }
@@ -306,8 +312,8 @@
     float near = 1.0 / (1.0 + cdist * cdist * 0.012);
     acc += tr * vec3(0.05, 0.065, 0.24) * pow(cs, mix(40.0, 7.0, pg)) * mix(0.2, 0.75, pg);       // the wide indigo halo
     acc += tr * vec3(0.22, 0.25, 0.55) * exp(-(1.0 - cs) * mix(900.0, 60.0, pg)) * mix(0.2, 0.9, pg) * (0.6 + near);
-    acc += tr * vec3(0.80, 0.84, 0.95) * exp(-(1.0 - cs) * mix(9000.0, 420.0, pg)) * mix(0.08, 1.0, pg * pg);   // the silver heart
-    acc += tr * vec3(1.0) * exp(-(1.0 - cs) * 12000.0) * mix(0.1, 0.9, smoothstep(0.4, 1.0, pg));
+    acc += tr * vec3(0.80, 0.84, 0.95) * exp(-(1.0 - cs) * mix(9000.0, 420.0, pg)) * mix(0.08, 1.0, pg * pg) * 0.25;   // the silver heart (the Bejustt light is the heart now)
+    acc += tr * vec3(1.0) * exp(-(1.0 - cs) * 12000.0) * mix(0.1, 0.9, smoothstep(0.4, 1.0, pg)) * 0.2;
     { vec3 ax = normalize(cross(cd, vec3(0.0, 1.0, 0.0))), ay = cross(ax, cd);           // light pouring out of the heart through the gas
       vec2 dir = normalize(vec2(dot(rd, ax), dot(rd, ay)) + 1e-5);
       float sh = fbm3(vec3(dir * 2.2, uTime * 0.015)); sh = smoothstep(0.35, 0.75, sh);
@@ -320,10 +326,43 @@
     acc = min(acc, vec3(1.0));
     gl_FragColor = vec4(acc, 1.0);
   }`;
+
+  // the Bejustt light, always there behind the page: the same ribbons as the opening, drawn once into a texture
+  const RIB_SC = 0.24;
+  const RIB_FS = `precision highp float;
+  uniform vec2 uRes; uniform float uSC;
+  float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+    return mix(mix(h1(i), h1(i+vec2(1,0)), f.x), mix(h1(i+vec2(0,1)), h1(i+vec2(1,1)), f.x), f.y); }
+  float fbm(vec2 p){ float v = 0., a = .5; for (int i = 0; i < 5; i++){ v += a*n2(p); p = p*2.07 + vec2(3.1, 7.7); a *= .5; } return v; }
+  float ribbon(vec2 p, float ang, float k2, float k3, float w0, float spread, float len, float soft, float seed){
+    vec2 d = vec2(cos(ang), sin(ang)), n = vec2(-d.y, d.x);
+    float s = dot(p, d); if (s < -.02) return 0.;
+    float e3 = exp(-s*2.), dn = 1. + s*.9, cq = k2*s*s/dn + k3*s*s*s*e3, sl = k2*(2.*s + .9*s*s)/(dn*dn) + k3*e3*(3.*s*s - 2.*s*s*s);
+    float q = (dot(p, n) - cq)/sqrt(1. + sl*sl);
+    float w = max(w0 + s*spread, w0*.6);
+    float fall = exp(-s/len)*smoothstep(-.02, .03, s);
+    float body = exp(-pow(max(q, 0.)/(w*soft), 2.))*exp(-pow(min(q, 0.)/w, 2.));
+    float rim = exp(-pow(q/(w*.22 + .004), 2.));
+    float st = fbm(vec2(q/w*1.6 + seed, s*1.4 + seed)), fib = fbm(vec2(q/w*9. + seed*2., s*2.2));
+    return (body*(.35 + .55*st)*(.55 + .7*fib) + rim*.55)*pow(w0/w, .3)*fall*(1. + exp(-s*6.)*.35);
+  }
+  void main(){
+    vec2 uv = (gl_FragCoord.xy/uRes - .5)*1.6*vec2(uRes.x/uRes.y, 1.), c = uv/uSC - vec2(-.04, -.07);
+    float I = 0.;
+    I += ribbon(c, 1.20, -.55, .25, .006, .27, 4.0, .40, 1.)*1.7;
+    I += ribbon(c, .62, -.38, .0, .007, .17, 3.0, .45, 4.)*1.0;
+    I += ribbon(c, 3.55, .95, -.3, .007, .22, 2.9, .5, 9.)*1.35;
+    I += ribbon(c, 1.85, .55, .0, .010, .50, 2.4, .8, 13.)*.55;
+    I += ribbon(c, -.95, -.6, .0, .010, .30, 1.08, .7, 17.)*.35;
+    I *= 2.1;
+    float r = length(c); I += exp(-r*26.)*2.2 + exp(-r*8.)*.6 + exp(-r*3.)*.18;
+    gl_FragColor = vec4(clamp(I/8., 0., 1.), 0., 0., 1.);
+  }`;
   const BLIT_VS = `attribute vec2 p; varying vec2 v; void main(){ v = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`;
   const BLIT_FS = `precision mediump float; varying vec2 v; uniform sampler2D t; void main(){ gl_FragColor = texture2D(t, v); }`;
   let veil, dust, blit;
-  let vol; try { veil = prog(VEIL_VS, VEIL_FS); dust = prog(DUST_VS, DUST_FS); blit = prog(BLIT_VS, BLIT_FS); vol = prog(VEIL_VS, VOL_FS); }
+  let vol, rib; try { rib = prog(VEIL_VS, RIB_FS); veil = prog(VEIL_VS, VEIL_FS); dust = prog(DUST_VS, DUST_FS); blit = prog(BLIT_VS, BLIT_FS); vol = prog(VEIL_VS, VOL_FS); }
   catch (e) { canvas.remove(); document.documentElement.classList.remove("has-depth"); return; }
 
   const quad = gl.createBuffer();
@@ -343,7 +382,7 @@
   gl.bufferData(gl.ARRAY_BUFFER, pts, gl.STATIC_DRAW);
 
   let lastVW = 0, lastVH = 0, VW = 1, VH = 1, volTex = null, volFb = null, volSteps = mobile ? 22 : 32, perfN = 0, perfT = 0, perfLast = performance.now();
-  let W = 0, H = 0, dpr = 1, veilTex = null, veilFb = null, fbOk = false, veilAt = -1, vKey = null;
+  let ribTex = null, ribFb = null, W = 0, H = 0, dpr = 1, veilTex = null, veilFb = null, fbOk = false, veilAt = -1, vKey = null;
   const resize = () => {
     dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.5);
     const scale = mobile ? 0.8 : 0.85;
@@ -368,6 +407,17 @@
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.bindFramebuffer(gl.FRAMEBUFFER, volFb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, volTex, 0);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    { const RW = Math.max(1, Math.round(W * 0.55)), RH = Math.max(1, Math.round(H * 0.55));
+      if (!ribTex) { ribTex = gl.createTexture(); ribFb = gl.createFramebuffer(); }
+      gl.bindTexture(gl.TEXTURE_2D, ribTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, RW, RH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, ribFb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, ribTex, 0);
+      gl.viewport(0, 0, RW, RH); gl.useProgram(rib.p); gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+      const rp = gl.getAttribLocation(rib.p, "p"); gl.enableVertexAttribArray(rp); gl.vertexAttribPointer(rp, 2, gl.FLOAT, false, 0, 0);
+      gl.uniform2f(rib.u.uRes, RW, RH); gl.uniform1f(rib.u.uSC, RIB_SC); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disableVertexAttribArray(rp);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); }
     veilAt = -1;
     if (reduce) frame(performance.now());
   };
@@ -488,7 +538,11 @@
       if (perfN >= 90) { if (perfT / perfN > 26 && volSteps > 14) volSteps -= 4; perfN = 0; perfT = 0; }
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, volTex); gl.activeTexture(gl.TEXTURE0);
       if (fbOk && !busy) gl.bindFramebuffer(gl.FRAMEBUFFER, veilFb);
-      gl.useProgram(veil.p); gl.uniform1i(veil.u.uVol, 1);
+      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, ribTex); gl.activeTexture(gl.TEXTURE0);
+      gl.useProgram(veil.p); gl.uniform1i(veil.u.uVol, 1); gl.uniform1i(veil.u.uRib, 2);
+      { const breathe = reduce ? 1 : 1 + 0.06 * Math.sin(zClock * 0.35);
+        gl.uniform1f(veil.u.uRibG, (1 - light) * (0.62 * breathe + pulse * 0.35 + warp * 0.5 + tapS * 0.15 + jr * 0.15));
+        gl.uniform1f(veil.u.uRibS, 1 + jr * 0.25 + warp * 0.06); }
       gl.bindBuffer(gl.ARRAY_BUFFER, quad);
       const lp = gl.getAttribLocation(veil.p, "p");
       gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);

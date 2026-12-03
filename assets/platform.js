@@ -235,7 +235,7 @@
   /* ---------- Opening: it begins exactly where the app icon was. The icon's light wakes, its ribbons of light pour
      out past its edges and fill the screen, the heart flares, and the site is born from that light. ---------- */
   const OPEN_FS = `precision highp float;
-      uniform vec2 R; uniform float T, S, A, P, M;   // M = 1: born from a point in the dark (the oneside star), no icon
+      uniform vec2 R; uniform float T, S, A, P, M, K;   // K: the size the light settles at, the same as the light behind every page   // M = 1: born from a point in the dark (the oneside star), no icon
       float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
         return mix(mix(h1(i), h1(i+vec2(1,0)), f.x), mix(h1(i+vec2(0,1)), h1(i+vec2(1,1)), f.x), f.y); }
@@ -259,7 +259,7 @@
         vec2 px = gl_FragCoord.xy - .5*R;
         float open = smoothstep(.10, .62, T); open = open*open*(3. - 2.*open); open = max(open, M);
         float grow = smoothstep(.30, .85, T), flare = smoothstep(.50, .82, T), flood = smoothstep(.74, .99, T);
-        float k = S*(1. + .9*smoothstep(.12, .9, T));                       // you move into the light
+        float k = mix(S, K, smoothstep(.12, .92, T));                       // you move into the light, until it is the light behind the page
         vec2 p = px/k, c = p - vec2(-.04, -.07);
         float g = 1. + 1.1*grow, Lm = mix(1., .08 + 1.25*smoothstep(.0, .6, T), M);
         float I = 0., ap = smoothstep(.45, 1., A);   // A: the icon appearing out of the dark (1 = fully there)
@@ -288,11 +288,9 @@
         // before the icon is there: only a small light, breathing in the dark
         float rr = length(px/S - vec2(-.04, -.07));
         col += (vec3(.52, .58, 1.)*exp(-rr*7.)*.5*(1. - M*.6) + vec3(1., .98, .95)*exp(-rr*30.)*.9*(1. - M*.45))*smoothstep(0., .35, A)*(1. - smoothstep(.55, 1., A))*(1. + P*.35);
-        // the flood: the heart opens until its light fills everything, silver at the centre, deep blue at the edge
-        float fr = 2.6*flood*flood*(3. - 2.*flood), ds = length(px/R.y - c*0. - (vec2(-.04, -.07)*k)/R.y);
-        float glare = smoothstep(fr, fr*.1, ds)*smoothstep(0., .08, flood);
-        vec3 lc = mix(vec3(.80, .82, .98), vec3(.06, .08, .26), smoothstep(.0, .6, ds));   // the flood stays in our colours: silver at the heart, deep navy beyond
-        col = mix(col, lc, glare*.92);
+        // no white flood: the heart swells and glows, the gas around it brightens, and the page appears in the same light
+        float ds = length((px - vec2(-.04, -.07)*k)/R.y), glow = smoothstep(.60, .86, T)*(1. - .45*smoothstep(.88, 1., T)), glare = 0.;
+        col += vec3(.16, .20, .58)*exp(-ds*2.4)*glow*.5 + vec3(.80, .83, 1.)*exp(-ds*10.)*glow*.45;
         col += (h1(gl_FragCoord.xy + T*61.) - .5)*.02*(1. - glare);
         gl_FragColor = vec4(col, 1.);
       }`;
@@ -309,7 +307,7 @@
     const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const lp = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
     const u = (n) => gl.getUniformLocation(pr, n);
-    gl.uniform2f(u("R"), W, H); gl.uniform1f(u("S"), 104 * dpr);   // 104 px: the size of the icon on the launch screen
+    gl.uniform2f(u("R"), W, H); gl.uniform1f(u("S"), 104 * dpr); gl.uniform1f(u("K"), 0.24 * H);   // 0.24: the scale of the light behind every page (depth.js RIB_SC)   // 104 px: the size of the icon on the launch screen
     const uT = u("T"), uA = u("A"), uP = u("P"), uM = u("M"); gl.uniform1f(uM, 0);
     return (T, A = 1, P = 0, M = 0) => { gl.uniform1f(uT, T); gl.uniform1f(uA, A); gl.uniform1f(uP, P); gl.uniform1f(uM, M); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
   };
