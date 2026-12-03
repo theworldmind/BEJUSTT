@@ -48,6 +48,8 @@ PAGES = [
      "How the Bejustt website handles your privacy. No cookies, no trackers.", "privacy"),
     ("voices.html", "voices/index.html", "../", "title.int", "Interviews — Bejustt",
      "Interviews, podcast and video talks with young lawyers, academics and researchers.", "voices"),
+    ("dictionary.html", "dictionary/index.html", "../", "title.dict", "Legal dictionary — Bejustt",
+     "Key legal terms in English, Turkish, French, Italian, Spanish, German, Ukrainian and Romanian.", "dict"),
     ("principles.html", "principles/index.html", "../", "title.princ", "Editorial principles — Bejustt",
      "Bejustt is academic, impartial and not affiliated with any political party, movement or ideology.", "princ"),
 ]
@@ -151,7 +153,7 @@ def footer(R):
     <div class="f-side">
       <nav aria-label="Footer" class="f-cols">
         <div class="f-col"><b>Bejustt</b><a href="{R}#about" data-i18n="nav.about">About</a><a href="{R}magazine/" data-i18n="nav.mag">Magazine</a><a href="{R}voices/" data-i18n="nav.int">Interviews</a><a href="{R}join/" data-i18n="nav.team">Team</a></div>
-        <div class="f-col"><b data-i18n="nav.more">More</b><a href="{R}app/" data-i18n="nav.app">App</a><a href="{R}principles/" data-i18n="nav.princ">Editorial principles</a><a href="{R}privacy/" data-i18n="foot.privacy">Privacy</a><a href="https://instagram.com/bejustt.law" target="_blank" rel="noopener">Instagram</a></div>
+        <div class="f-col"><b data-i18n="nav.more">More</b><a href="{R}app/" data-i18n="nav.app">App</a><a href="{R}dictionary/" data-i18n="nav.dict">Dictionary</a><a href="{R}principles/" data-i18n="nav.princ">Editorial principles</a><a href="{R}privacy/" data-i18n="foot.privacy">Privacy</a><a href="https://instagram.com/bejustt.law" target="_blank" rel="noopener">Instagram</a></div>
       </nav>     <div class="f-controls">
         <div class="seg" role="radiogroup" aria-label="Appearance">
           <span class="seg-thumb" aria-hidden="true"></span>
@@ -387,7 +389,7 @@ def build():
     (ROOT / "404.html").write_text(headlines(html))
     print("built 404.html")
 
-    urls = "".join(f"  <url><loc>{SITE}{p}</loc></url>\n" for p in ["", "magazine/", "voices/", "join/", "app/", "principles/", "privacy/"] + [f"magazine/{a['slug']}/" for a in arts])
+    urls = "".join(f"  <url><loc>{SITE}{p}</loc></url>\n" for p in ["", "magazine/", "voices/", "join/", "app/", "dictionary/", "principles/", "privacy/"] + [f"magazine/{a['slug']}/" for a in arts])
     (ROOT / "sitemap.xml").write_text(
         f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
     # service worker: makes Bejustt installable in one tap and keeps it fast offline

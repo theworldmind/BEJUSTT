@@ -2082,3 +2082,21 @@ html:not([data-theme="light"]) { --ink-2: color-mix(in srgb, #b3bdd1, #f3f6ff ca
 .nl.done .nl-row { opacity: .5; }
 [data-theme="light"] .nl-row { background: #fff; box-shadow: inset 0 0 0 1px rgba(11,20,38,.14); }
 [data-theme="light"] .nl-b { background: #0b1426; color: #fff; }
+/* ===== Legal dictionary ===== */
+.dc-search { display: flex; align-items: center; gap: 10px; max-width: 520px; margin: 34px auto 0; padding: 0 20px; height: 58px; border-radius: 999px; color: var(--ink-2);
+  background: rgba(14,22,60,.6); box-shadow: inset 0 0 0 1px rgba(170,190,255,.25); }
+.dc-search:focus-within { box-shadow: inset 0 0 0 1.5px rgba(205,215,255,.7), 0 0 40px -10px rgba(120,140,255,.6); }
+.dc-search input { flex: 1; min-width: 0; border: 0; background: none; outline: none; color: var(--ink); font: 500 18px/1 Inter, sans-serif; }
+.dc-search input::placeholder { color: var(--ink-3); }
+.dc-search input::-webkit-search-cancel-button { filter: invert(1); opacity: .6; }
+.dc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+.dc-term { padding: 24px 24px 18px; border-radius: 24px; background: linear-gradient(180deg, rgba(20,30,78,.7), rgba(8,13,38,.78)); box-shadow: inset 0 0 0 1px rgba(160,180,255,.13); }
+.dc-term h3 { font-family: var(--display); font-weight: 800; font-size: 24px; letter-spacing: -.03em; line-height: 1.1; margin: 0 0 14px; }
+.dc-term ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.dc-term li { display: flex; justify-content: space-between; gap: 14px; font-size: 15.5px; color: var(--ink-2); border-top: 1px solid rgba(160,180,255,.1); padding-top: 7px; }
+.dc-term li b { font-size: 11.5px; font-weight: 700; letter-spacing: .08em; color: var(--ink-3); padding-top: 2px; }
+.dc-none, .dc-note { text-align: center; color: var(--ink-3); font-size: 14.5px; margin: 30px auto 0; max-width: 560px; }
+[data-theme="light"] .dc-term, [data-theme="light"] .dc-search { background: #fff; box-shadow: inset 0 0 0 1px rgba(11,20,38,.1); }
+[data-theme="light"] .dc-term li { border-color: rgba(11,20,38,.08); }
+/* the glow behind page titles fades out before the section ends, so it never leaves a hard edge */
+.page-head::before { height: 110%; max-height: 700px; -webkit-mask: linear-gradient(to bottom, #000 45%, transparent 100%); mask: linear-gradient(to bottom, #000 45%, transparent 100%); }

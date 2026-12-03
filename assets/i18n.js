@@ -14,6 +14,7 @@ window.BJ_LANGS = [
 
 window.BJ_I18N = {
   en: {
+    "title.dict": "Legal dictionary — Bejustt", "dc.e": "Legal dictionary", "dc.h": "The language of law in eight languages", "dc.p": "Key legal terms with their equivalents in every language of Bejustt. Search in any of them.", "dc.ph": "Search a term", "dc.note": "Equivalents are general: the exact scope of a concept can differ from one legal system to another.", "nav.dict": "Dictionary",
     "nl.e": "Newsletter", "nl.h": "Be the first to read Issue 01", "nl.p": "One email when a new issue is out. Nothing else, and you can leave with one click.", "nl.ph": "Your email", "nl.b": "Notify me", "nl.ok": "Almost done: check your inbox and confirm your email.", "nl.err": "Something went wrong. Please try again.", "pv.nl": "If you sign up for the newsletter, your email address is stored by Buttondown, our newsletter service, and used only to send you Bejustt emails. Every email has a one-click unsubscribe link.",
     "a.min": "{n} min read", "a.share": "Share", "a.copy": "Copy link", "a.copied": "Link copied", "a.more": "More from the magazine", "mp.latest": "Latest articles",
     "title.home": "Bejustt — By law students, for law students",
@@ -62,6 +63,7 @@ window.BJ_I18N = {
   },
 
   tr: {
+    "title.dict": "Hukuk sözlüğü — Bejustt", "dc.e": "Hukuk sözlüğü", "dc.h": "Hukukun dili sekiz dilde", "dc.p": "Temel hukuk terimleri ve Bejustt'ın her dilindeki karşılıkları. Herhangi birinde arayabilirsin.", "dc.ph": "Bir terim ara", "dc.note": "Karşılıklar geneldir: bir kavramın kapsamı hukuk sistemleri arasında farklılık gösterebilir.", "nav.dict": "Sözlük",
     "nl.e": "Bülten", "nl.h": "İlk sayıyı ilk sen oku", "nl.p": "Yeni sayı çıktığında tek bir e-posta. Başka hiçbir şey yok; tek tıkla ayrılabilirsin.", "nl.ph": "E-posta adresin", "nl.b": "Bana haber ver", "nl.ok": "Neredeyse tamam: gelen kutuna bak ve e-postanı onayla.", "nl.err": "Bir şeyler ters gitti. Lütfen tekrar dene.", "pv.nl": "Bültene kaydolursan e-posta adresin bülten hizmetimiz Buttondown tarafından saklanır ve yalnızca sana Bejustt e-postaları göndermek için kullanılır. Her e-postada tek tıkla abonelikten çıkma bağlantısı bulunur.",
     "a.min": "{n} dk okuma", "a.share": "Paylaş", "a.copy": "Bağlantıyı kopyala", "a.copied": "Bağlantı kopyalandı", "a.more": "Dergiden daha fazlası", "mp.latest": "Son yazılar",
     "title.home": "Bejustt — Hukuk öğrencileri tarafından, hukuk öğrencileri için",
@@ -110,6 +112,7 @@ window.BJ_I18N = {
   },
 
   fr: {
+    "title.dict": "Dictionnaire juridique — Bejustt", "dc.e": "Dictionnaire juridique", "dc.h": "La langue du droit en huit langues", "dc.p": "Les principaux termes juridiques et leurs équivalents dans chaque langue de Bejustt. Cherchez dans n’importe laquelle.", "dc.ph": "Rechercher un terme", "dc.note": "Les équivalents sont généraux : la portée exacte d’une notion peut varier d’un système juridique à l’autre.", "nav.dict": "Dictionnaire",
     "nl.e": "Newsletter", "nl.h": "Lisez le numéro 01 en premier", "nl.p": "Un e-mail à la sortie de chaque numéro. Rien d’autre, et vous pouvez partir en un clic.", "nl.ph": "Votre e-mail", "nl.b": "Me prévenir", "nl.ok": "Presque fini : vérifiez votre boîte de réception et confirmez votre e-mail.", "nl.err": "Un problème est survenu. Veuillez réessayer.", "pv.nl": "Si vous vous inscrivez à la newsletter, votre adresse e-mail est conservée par Buttondown, notre service de newsletter, et utilisée uniquement pour vous envoyer les e-mails de Bejustt. Chaque e-mail contient un lien de désinscription en un clic.",
     "a.min": "{n} min de lecture", "a.share": "Partager", "a.copy": "Copier le lien", "a.copied": "Lien copié", "a.more": "Plus dans le magazine", "mp.latest": "Derniers articles",
     "title.home": "Bejustt — Par des étudiants en droit, pour des étudiants en droit",
@@ -158,6 +161,7 @@ window.BJ_I18N = {
   },
 
   it: {
+    "title.dict": "Dizionario giuridico — Bejustt", "dc.e": "Dizionario giuridico", "dc.h": "La lingua del diritto in otto lingue", "dc.p": "I principali termini giuridici con i loro equivalenti in ogni lingua di Bejustt. Cerca in una qualsiasi.", "dc.ph": "Cerca un termine", "dc.note": "Gli equivalenti sono generali: la portata esatta di un concetto può variare da un sistema giuridico all’altro.", "nav.dict": "Dizionario",
     "nl.e": "Newsletter", "nl.h": "Leggi per primo il numero 01", "nl.p": "Un’email quando esce un nuovo numero. Nient’altro, e puoi andartene con un clic.", "nl.ph": "La tua email", "nl.b": "Avvisami", "nl.ok": "Quasi fatto: controlla la posta e conferma la tua email.", "nl.err": "Qualcosa è andato storto. Riprova.", "pv.nl": "Se ti iscrivi alla newsletter, il tuo indirizzo email è conservato da Buttondown, il nostro servizio di newsletter, e usato solo per inviarti le email di Bejustt. Ogni email contiene un link per annullare l’iscrizione con un clic.",
     "a.min": "{n} min di lettura", "a.share": "Condividi", "a.copy": "Copia il link", "a.copied": "Link copiato", "a.more": "Altro dal magazine", "mp.latest": "Ultimi articoli",
     "title.home": "Bejustt — Da studenti di giurisprudenza, per studenti di giurisprudenza",
@@ -206,6 +210,7 @@ window.BJ_I18N = {
   },
 
   es: {
+    "title.dict": "Diccionario jurídico — Bejustt", "dc.e": "Diccionario jurídico", "dc.h": "El lenguaje del derecho en ocho idiomas", "dc.p": "Los principales términos jurídicos con sus equivalentes en cada idioma de Bejustt. Busca en cualquiera de ellos.", "dc.ph": "Buscar un término", "dc.note": "Los equivalentes son generales: el alcance exacto de un concepto puede variar de un sistema jurídico a otro.", "nav.dict": "Diccionario",
     "nl.e": "Boletín", "nl.h": "Sé el primero en leer el número 01", "nl.p": "Un correo cuando salga un nuevo número. Nada más, y puedes darte de baja con un clic.", "nl.ph": "Tu correo electrónico", "nl.b": "Avísame", "nl.ok": "Casi listo: revisa tu bandeja de entrada y confirma tu correo.", "nl.err": "Algo salió mal. Inténtalo de nuevo.", "pv.nl": "Si te suscribes al boletín, tu dirección de correo la guarda Buttondown, nuestro servicio de boletines, y solo se usa para enviarte los correos de Bejustt. Cada correo incluye un enlace para darte de baja con un clic.",
     "a.min": "{n} min de lectura", "a.share": "Compartir", "a.copy": "Copiar enlace", "a.copied": "Enlace copiado", "a.more": "Más de la revista", "mp.latest": "Últimos artículos",
     "title.home": "Bejustt — Por estudiantes de Derecho, para estudiantes de Derecho",
@@ -254,6 +259,7 @@ window.BJ_I18N = {
   },
 
   de: {
+    "title.dict": "Rechtswörterbuch — Bejustt", "dc.e": "Rechtswörterbuch", "dc.h": "Die Sprache des Rechts in acht Sprachen", "dc.p": "Zentrale Rechtsbegriffe mit ihren Entsprechungen in jeder Sprache von Bejustt. Suche in jeder davon.", "dc.ph": "Begriff suchen", "dc.note": "Die Entsprechungen sind allgemein: Der genaue Inhalt eines Begriffs kann sich von Rechtsordnung zu Rechtsordnung unterscheiden.", "nav.dict": "Wörterbuch",
     "nl.e": "Newsletter", "nl.h": "Lies Ausgabe 01 als Erste:r", "nl.p": "Eine E-Mail, wenn eine neue Ausgabe erscheint. Sonst nichts, und du kannst dich mit einem Klick abmelden.", "nl.ph": "Deine E-Mail-Adresse", "nl.b": "Benachrichtige mich", "nl.ok": "Fast geschafft: Sieh in dein Postfach und bestätige deine E-Mail-Adresse.", "nl.err": "Etwas ist schiefgelaufen. Bitte versuche es erneut.", "pv.nl": "Wenn du dich für den Newsletter anmeldest, wird deine E-Mail-Adresse von Buttondown, unserem Newsletter-Dienst, gespeichert und nur verwendet, um dir E-Mails von Bejustt zu senden. Jede E-Mail enthält einen Link zur Abmeldung mit einem Klick.",
     "a.min": "{n} Min. Lesezeit", "a.share": "Teilen", "a.copy": "Link kopieren", "a.copied": "Link kopiert", "a.more": "Mehr aus dem Magazin", "mp.latest": "Neueste Artikel",
     "title.home": "Bejustt — Von Jurastudierenden, für Jurastudierende",
@@ -302,6 +308,7 @@ window.BJ_I18N = {
   },
 
   uk: {
+    "title.dict": "Юридичний словник — Bejustt", "dc.e": "Юридичний словник", "dc.h": "Мова права вісьмома мовами", "dc.p": "Основні юридичні терміни та їхні відповідники кожною мовою Bejustt. Шукай будь-якою з них.", "dc.ph": "Знайти термін", "dc.note": "Відповідники є загальними: точний зміст поняття може відрізнятися в різних правових системах.", "nav.dict": "Словник",
     "nl.e": "Розсилка", "nl.h": "Прочитай випуск 01 першим", "nl.p": "Один лист, коли виходить новий випуск. Більше нічого, і відписатися можна одним кліком.", "nl.ph": "Твоя електронна пошта", "nl.b": "Повідомити мене", "nl.ok": "Майже готово: перевір пошту та підтверди адресу.", "nl.err": "Щось пішло не так. Спробуй ще раз.", "pv.nl": "Якщо ти підпишешся на розсилку, твою електронну адресу зберігатиме Buttondown, наш сервіс розсилок, і використовуватиме лише для надсилання листів Bejustt. Кожен лист містить посилання, щоб відписатися одним кліком.",
     "a.min": "{n} хв читання", "a.share": "Поділитися", "a.copy": "Копіювати посилання", "a.copied": "Посилання скопійовано", "a.more": "Більше з журналу", "mp.latest": "Останні статті",
     "title.home": "Bejustt — Від студентів-правників для студентів-правників",
@@ -350,6 +357,7 @@ window.BJ_I18N = {
   },
 
   ro: {
+    "title.dict": "Dicționar juridic — Bejustt", "dc.e": "Dicționar juridic", "dc.h": "Limbajul dreptului în opt limbi", "dc.p": "Principalii termeni juridici și echivalentele lor în fiecare limbă Bejustt. Caută în oricare dintre ele.", "dc.ph": "Caută un termen", "dc.note": "Echivalentele sunt generale: sfera exactă a unei noțiuni poate diferi de la un sistem juridic la altul.", "nav.dict": "Dicționar",
     "nl.e": "Newsletter", "nl.h": "Citește primul numărul 01", "nl.p": "Un e-mail când apare un număr nou. Nimic altceva și te poți dezabona cu un clic.", "nl.ph": "E-mailul tău", "nl.b": "Anunță-mă", "nl.ok": "Aproape gata: verifică-ți căsuța de e-mail și confirmă adresa.", "nl.err": "Ceva nu a mers. Încearcă din nou.", "pv.nl": "Dacă te abonezi la newsletter, adresa ta de e-mail este păstrată de Buttondown, serviciul nostru de newsletter, și folosită doar pentru a-ți trimite e-mailuri Bejustt. Fiecare e-mail conține un link de dezabonare cu un clic.",
     "a.min": "{n} min de citit", "a.share": "Distribuie", "a.copy": "Copiază linkul", "a.copied": "Link copiat", "a.more": "Mai mult din revistă", "mp.latest": "Cele mai noi articole",
     "title.home": "Bejustt — De la studenți la Drept, pentru studenți la Drept",

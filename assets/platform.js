@@ -80,17 +80,48 @@
     ["Property", "Mülkiyet", "Propriété", "Proprietà", "Propiedad", "Eigentum", "Власність", "Proprietate"],
     ["Good faith", "Dürüstlük kuralı", "Bonne foi", "Buona fede", "Buena fe", "Treu und Glauben", "Добросовісність", "Bună-credință"],
     ["Limitation period", "Zamanaşımı", "Prescription", "Prescrizione", "Prescripción", "Verjährung", "Позовна давність", "Prescripție"],
+    ["Rule of law", "Hukukun üstünlüğü", "État de droit", "Stato di diritto", "Estado de derecho", "Rechtsstaatlichkeit", "Верховенство права", "Statul de drept"],
+    ["Criminal law", "Ceza hukuku", "Droit pénal", "Diritto penale", "Derecho penal", "Strafrecht", "Кримінальне право", "Drept penal"],
+    ["Civil law", "Medeni hukuk", "Droit civil", "Diritto civile", "Derecho civil", "Zivilrecht", "Цивільне право", "Drept civil"],
+    ["Administrative law", "İdare hukuku", "Droit administratif", "Diritto amministrativo", "Derecho administrativo", "Verwaltungsrecht", "Адміністративне право", "Drept administrativ"],
+    ["International law", "Uluslararası hukuk", "Droit international", "Diritto internazionale", "Derecho internacional", "Völkerrecht", "Міжнародне право", "Drept internațional"],
+    ["European Union law", "Avrupa Birliği hukuku", "Droit de l’Union européenne", "Diritto dell’Unione europea", "Derecho de la Unión Europea", "Unionsrecht", "Право Європейського Союзу", "Dreptul Uniunii Europene"],
+    ["Family law", "Aile hukuku", "Droit de la famille", "Diritto di famiglia", "Derecho de familia", "Familienrecht", "Сімейне право", "Dreptul familiei"],
+    ["Labour law", "İş hukuku", "Droit du travail", "Diritto del lavoro", "Derecho laboral", "Arbeitsrecht", "Трудове право", "Dreptul muncii"],
+    ["Commercial law", "Ticaret hukuku", "Droit commercial", "Diritto commerciale", "Derecho mercantil", "Handelsrecht", "Комерційне право", "Drept comercial"],
+    ["Inheritance law", "Miras hukuku", "Droit des successions", "Diritto successorio", "Derecho de sucesiones", "Erbrecht", "Спадкове право", "Dreptul succesoral"],
+    ["Constitutional court", "Anayasa Mahkemesi", "Cour constitutionnelle", "Corte costituzionale", "Tribunal Constitucional", "Verfassungsgericht", "Конституційний Суд", "Curtea Constituțională"],
+    ["Statute", "Kanun", "Loi", "Legge", "Ley", "Gesetz", "Закон", "Lege"],
+    ["Case law", "İçtihat", "Jurisprudence", "Giurisprudenza", "Jurisprudencia", "Rechtsprechung", "Судова практика", "Jurisprudență"],
+    ["Lawsuit", "Dava", "Action en justice", "Azione giudiziaria", "Acción judicial", "Klage", "Позов", "Acțiune în justiție"],
+    ["Arbitration", "Tahkim", "Arbitrage", "Arbitrato", "Arbitraje", "Schiedsverfahren", "Арбітраж", "Arbitraj"],
+    ["Witness", "Tanık", "Témoin", "Testimone", "Testigo", "Zeuge", "Свідок", "Martor"],
+    ["Burden of proof", "İspat yükü", "Charge de la preuve", "Onere della prova", "Carga de la prueba", "Beweislast", "Тягар доказування", "Sarcina probei"],
+    ["Criminal offence", "Suç", "Infraction", "Reato", "Delito", "Straftat", "Кримінальне правопорушення", "Infracțiune"],
+    ["Penalty", "Ceza", "Peine", "Pena", "Pena", "Strafe", "Покарання", "Pedeapsă"],
+    ["Damages", "Tazminat", "Dommages et intérêts", "Risarcimento del danno", "Indemnización por daños y perjuicios", "Schadensersatz", "Відшкодування шкоди", "Despăgubiri"],
+    ["Liability", "Sorumluluk", "Responsabilité", "Responsabilità", "Responsabilidad", "Haftung", "Відповідальність", "Răspundere"],
+    ["Consent", "Rıza", "Consentement", "Consenso", "Consentimiento", "Einwilligung", "Згода", "Consimțământ"],
+    ["Legal person", "Tüzel kişi", "Personne morale", "Persona giuridica", "Persona jurídica", "Juristische Person", "Юридична особа", "Persoană juridică"],
+    ["Natural person", "Gerçek kişi", "Personne physique", "Persona fisica", "Persona física", "Natürliche Person", "Фізична особа", "Persoană fizică"],
+    ["Legal capacity", "Hak ehliyeti", "Capacité juridique", "Capacità giuridica", "Capacidad jurídica", "Rechtsfähigkeit", "Правоздатність", "Capacitate de folosință"],
+    ["Sovereignty", "Egemenlik", "Souveraineté", "Sovranità", "Soberanía", "Souveränität", "Суверенітет", "Suveranitate"],
+    ["Freedom of expression", "İfade özgürlüğü", "Liberté d’expression", "Libertà di espressione", "Libertad de expresión", "Meinungsfreiheit", "Свобода вираження поглядів", "Libertatea de exprimare"],
+    ["Equality before the law", "Kanun önünde eşitlik", "Égalité devant la loi", "Uguaglianza davanti alla legge", "Igualdad ante la ley", "Gleichheit vor dem Gesetz", "Рівність перед законом", "Egalitatea în fața legii"],
+    ["Non-retroactivity", "Geriye yürümezlik", "Non-rétroactivité", "Irretroattività", "Irretroactividad", "Rückwirkungsverbot", "Незворотність дії закону в часі", "Neretroactivitate"],
+    ["Personal data protection", "Kişisel verilerin korunması", "Protection des données personnelles", "Protezione dei dati personali", "Protección de datos personales", "Datenschutz", "Захист персональних даних", "Protecția datelor cu caracter personal"],
   ];
   const dict = $("#atlas-dict"), dq = $("#dict-q");
   const norm = (s) => s.toLocaleLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   const drawDict = () => {
     if (!dict) return;
-    const q = norm(dq?.value || ""), li = Math.max(0, LS.indexOf(lang()));
-    const list = D.filter((r) => !q || r.some((w) => norm(w).includes(q)));
-    dict.innerHTML = list.length ? list.map((r) => `<article class="pf-term glass">
+    const q = norm(dq?.value || ""), li = Math.max(0, LS.indexOf(lang())), col = new Intl.Collator(lang());
+    const list = D.filter((r) => !q || r.some((w) => norm(w).includes(q))).sort((a, b) => col.compare(a[li], b[li]));
+    dict.innerHTML = list.length ? list.map((r) => `<article class="dc-term">
         <h3>${esc(r[li])}</h3>
-        <ul>${LS.map((l, i) => i === li ? "" : `<li><span>${l === "uk" ? "UA" : l.toUpperCase()}</span>${esc(r[i])}</li>`).join("")}</ul>
-      </article>`).join("") : `<p class="pf-fine">${esc(t("srch.none"))}</p>`;
+        <ul>${LS.map((l, i) => i === li ? "" : `<li><span lang="${l}">${esc(r[i])}</span><b>${l === "uk" ? "UA" : l.toUpperCase()}</b></li>`).join("")}</ul>
+      </article>`).join("") : `<p class="dc-none">${esc(t("srch.none"))}</p>`;
+    const n = $("#dict-n"); if (n) n.textContent = new Intl.NumberFormat(lang()).format(list.length);
   };
   if (dq) { const q0 = new URLSearchParams(location.search).get("q"); if (q0) dq.value = q0; dq.addEventListener("input", drawDict); }
 
