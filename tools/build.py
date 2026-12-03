@@ -8,6 +8,7 @@ the final HTML files. Run from the repo root:  python3 tools/build.py
 {R} inside a page means "path back to the site root" (e.g. "" or "../").
 To move to your own domain later, change SITE below and run the script again.
 """
+import re
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -29,7 +30,7 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(caches.match(r).then((m) => { const f = fetch(r, { cache: "no-cache" }).then(put).catch(() => m); return m || f; }));
 });
 """
-V = "61"  # bump to refresh browser caches after a change
+V = "62"  # bump to refresh browser caches after a change
 ROOT = Path(__file__).resolve().parent.parent
 LANGS = ["en", "tr", "fr", "it", "es", "de", "uk", "ro"]
 
@@ -205,6 +206,17 @@ JSONLD = """<script type="application/ld+json">{"@context":"https://schema.org",
 INTRO = """<div class="opening" aria-hidden="true"><img src="assets/logo.png" alt=""><i></i></div>"""
 
 
+_CAP = "A-ZÀ-ÖØ-ÞĂÂÎȘȚŞĞÜÖÇİА-ЯІЇЄҐ"
+def _head(v):
+    v = re.sub(r"\.\s+(?=[" + _CAP + "])", "<br>", v)
+    v = re.sub(r"\.(\s*<br\s*/?>)", r"\1", v, flags=re.I)
+    return re.sub(r"\.((?:\s*</\w+>)*\s*)$", r"\1", v)
+def headlines(html):
+    """Headlines carry no punctuation (same rule as BJ_head in i18n.js)."""
+    html = re.sub(r"(<(h[1-4])\b[^>]*>)(.*?)(</\2>)", lambda m: m.group(1) + _head(m.group(3)) + m.group(4), html, flags=re.S)
+    return re.sub(r"(<(p|div|span)\b[^>]*class=\"[^\"]*\b(?:h-big|h-mid|hero-title)\b[^\"]*\"[^>]*>)(.*?)(</\2>)",
+                  lambda m: m.group(1) + _head(m.group(3)) + m.group(4), html, flags=re.S)
+
 def build():
     for src, out, R, tkey, title, desc, key in PAGES:
         body = (ROOT / "src" / src).read_text().replace("{R}", R).replace("{V}", V)
@@ -219,7 +231,7 @@ def build():
         html += nav(R, key) + "\n" + body + footer(R).replace("{GLOBE}", g)
         p = ROOT / out
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(html)
+        p.write_text(headlines(html))
         print("built", out)
 
     # 404: GitHub Pages serves it at any depth, so it uses absolute paths from the site root
@@ -227,7 +239,7 @@ def build():
     body = (ROOT / "src" / "404.html").read_text().replace("{R}", A).replace('href="./"', f'href="{A}"')
     html = head(A, "title.404", "Not found — Bejustt", "This page does not exist.", "404.html", True)
     html += '\n<body data-title="title.404" data-page="404">\n' + nav(A, "404") + "\n" + body + footer(A).replace("{GLOBE}", "")
-    (ROOT / "404.html").write_text(html)
+    (ROOT / "404.html").write_text(headlines(html))
     print("built 404.html")
 
     urls = "".join(f"  <url><loc>{SITE}{p}</loc></url>\n" for p in ["", "magazine/", "join/", "app/", "privacy/"])

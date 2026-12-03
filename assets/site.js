@@ -461,31 +461,76 @@
     } catch {}
   };
 
-  /* ---------- Call for writers: three steps arrive from the depth ---------- */
+  /* ---------- Call for writers: three sentences drifting through the sky ----------
+     Each sentence comes out of the deep sky with its words scattered like dust, gathers itself while you read it,
+     then is carried past you and away. Scrolling only sets where the journey is; the motion itself glides at its own pace. */
   const wd = $(".write-deep");
   if (wd) {
-    const steps = $$(".wd-step", wd), rail = $$(".wd-rail i", wd); let lastF = -1; const last = steps.length - 1;
-    const run = () => {
-      const r = wd.getBoundingClientRect(), vh = innerHeight;
-      const p = reduce ? last : clamp(-r.top / Math.max(1, r.height - vh)) * (last + 0.1);
-      // one step at a time: the one you read rests in the light; it leaves before the next one rises out of the depth
-      const ss = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
-      steps.forEach((el, i) => {
-        const d = p - i, kin = i === 0 ? ss(-0.6, -0.1, d) : ss(-0.48, -0.08, d), kout = i === last ? 0 : ss(0.3, 0.48, d);
-        el.style.opacity = (kin * (1 - kout)).toFixed(3);
-        el.style.transform = `translate3d(0, ${((1 - kin) * 50 - kout * 36).toFixed(1)}px, 0) scale(${(0.9 + 0.1 * kin - 0.06 * kout).toFixed(4)})`;
-        el.style.visibility = kin * (1 - kout) < 0.01 ? "hidden" : "";
-        el.style.pointerEvents = kin > 0.9 && kout < 0.1 ? "auto" : "none";
-        el.style.setProperty("--f", (kin * (1 - kout)).toFixed(3));
-        el.classList.toggle("lit", kin > 0.85 && kout < 0.2);
+    const lines = $$(".wf-line", wd), rail = $$(".wd-rail i", wd), N = lines.length, last = N - 1;
+    const rnd = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+    const sides = [-1, 1, -0.6];
+    // split a sentence into words that can drift on their own (again whenever the language changes)
+    const split = (h) => {
+      const nodes = [...h.childNodes]; h.textContent = ""; let n = 0;
+      nodes.forEach((nd) => {
+        if (nd.nodeType !== 3) { h.appendChild(nd); return; }
+        nd.textContent.split(/(\s+)/).forEach((w) => {
+          if (!w) return;
+          if (/^\s+$/.test(w)) { h.appendChild(document.createTextNode(w)); return; }
+          const sp = document.createElement("span"); sp.className = "fw"; sp.textContent = w; h.appendChild(sp); n++;
+        });
       });
-      const f = Math.min(last, Math.max(0, Math.round(p)));
+      h._w = $$(".fw", h).map((el, k) => { const q = k * 7.31 + (h._seed || 0); return { el, x: rnd(q) * 2 - 1, y: rnd(q + 1) * 2 - 1, z: rnd(q + 2), r: rnd(q + 3) * 2 - 1, ph: rnd(q + 4) * 6.28 }; });
+    };
+    lines.forEach((ln, i) => { ln._t = $(".wf-t", ln); ln._t._seed = i * 31; ln._p = $(".wf-p", ln); ln._k = $(".wf-k", ln); });
+    const ss = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+    let ps = null, lastF = -1, raf = 0, seen = false, tPrev = performance.now();
+    const target = () => { const r = wd.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - innerHeight)) * (last + 0.75) - 0.45; };
+    const frame = (now) => {
+      raf = 0;
+      const dt = Math.min(0.05, (now - tPrev) / 1000); tPrev = now; const t = now / 1000;
+      const pt = target(); ps = ps == null ? pt : ps + (pt - ps) * (1 - Math.exp(-dt * 3.2));
+      const vw = innerWidth, vh = innerHeight;
+      lines.forEach((ln, i) => {
+        const d = ps - i, side = sides[i % 3];
+        const u = d < 0 ? clamp(-d / 0.95) : 0;                       // still far away, coming
+        const v = d > 0 && i < last ? clamp(d / 0.62) : 0;             // read, being carried away
+        const op = (1 - ss(0.5, 1, u)) * (1 - ss(0.3, 0.85, v));
+        if (op < 0.005) { if (ln.style.visibility !== "hidden") ln.style.visibility = "hidden"; return; }
+        ln.style.visibility = "";
+        const u2 = Math.pow(u, 1.35), v2 = Math.pow(v, 1.5);
+        // the path: out of the deep, sideways and from above; then past you, drifting to the other side
+        const x = side * (u2 * vw * 0.42 - v2 * vw * 0.3) + Math.sin(t * 0.33 + i * 2.1) * 7;
+        const y = -u2 * vh * 0.16 + v2 * vh * 0.1 + Math.sin(t * 0.27 + i * 1.3) * 6;
+        const z = -u2 * 1900 + v2 * 620;
+        const ry = -side * (u2 * 26 - v2 * 18), rz = side * (u2 * 7 + v2 * 4) + Math.sin(t * 0.21 + i) * 0.6;
+        ln.style.opacity = op.toFixed(3);
+        ln.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)`;
+        // the words: scattered while far, gathered while you read, scattered again as it leaves
+        const h = ln._t; if (!h._w || !h.querySelector(".fw")) split(h);
+        const sc = Math.max(ss(0.12, 1, u), ss(0.08, 0.9, v));
+        h._w.forEach((w) => {
+          const bob = Math.sin(t * 0.55 + w.ph) * 1.6;
+          w.el.style.transform = `translate3d(${(w.x * sc * 170).toFixed(1)}px, ${(w.y * sc * 120 + bob).toFixed(1)}px, ${(w.z * sc * 420).toFixed(1)}px) rotate(${(w.r * sc * 28).toFixed(2)}deg)`;
+          w.el.style.opacity = (1 - sc * 0.55).toFixed(3);
+        });
+        // the line beneath arrives a breath later and leaves a breath sooner
+        const pl = Math.max(ss(0.0, 0.6, u), ss(0.0, 0.5, v));
+        ln._p.style.opacity = (1 - pl).toFixed(3);
+        ln._p.style.transform = `translate3d(0, ${(pl * 26).toFixed(1)}px, ${(-pl * 140).toFixed(1)}px)`;
+        ln._k.style.opacity = (1 - pl).toFixed(3);
+      });
+      const f = Math.min(last, Math.max(0, Math.round(ps)));
       rail.forEach((x, i) => x.classList.toggle("on", i <= f));
       if (f !== lastF && lastF !== -1) tick();
       lastF = f;
-      wd.style.setProperty("--hp", clamp(p / 1.2).toFixed(3));
+      wd.style.setProperty("--hp", clamp((ps + 0.45) / 1.2).toFixed(3));
+      if (seen) raf = requestAnimationFrame(frame);
     };
-    run(); onS(run); addEventListener("resize", run);
+    if (!reduce) {
+      new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && !raf) { tPrev = performance.now(); raf = requestAnimationFrame(frame); } }, { rootMargin: "120px 0px" }).observe(wd);
+      frame(performance.now());
+    }
   }
 
   /* ---------- Interviews: a voice memo recording ----------

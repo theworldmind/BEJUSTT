@@ -48,7 +48,7 @@
       c += (c * 1.3 + vec3(0.012, 0.016, 0.05)) * cl0 * uCur * 0.5; }
     // the sky answers you: where you touch, the gas lights up and slowly lets go; every action leaves a breath of light
     { vec2 tq = uv - uTap.xy; c += (c * 1.7 + vec3(0.018, 0.014, 0.06)) * exp(-dot(tq, tq) / 0.055) * uTap.z; }
-    c *= 1.0 + uPulse * 0.22 + uWarp * 0.35;
+    c *= 1.0 + uPulse * 0.22 + uWarp * 0.35 + uEnd * 0.9;   // the end of every page is its brightest place
 
     // the pale core the river flows from
     vec2 cp = uv - vec2(-0.06, -0.12) + m;
@@ -376,11 +376,15 @@
     draw(); requestAnimationFrame(() => lc.classList.add("on"));
     let rt = 0;
     addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (innerWidth !== cw || Math.abs(innerHeight - ch) >= 140) draw(); }, 220); });
-    return (jr, pulse, warp, light) => {
+    let lastBr = -1;
+    return (jr, pulse, warp, light, end) => {
       const breathe = reduce ? 1 : 1 + 0.06 * Math.sin(performance.now() / 1000 * 0.35);
-      const op = Math.min(1, (1 - light) * (0.58 * breathe + pulse * 0.3 + warp * 0.35 + jr * 0.32));
-      const sc = 1 + jr * 0.22 + warp * 0.04;
+      // reading: a calm glow; scrolling on: it slowly grows; near the end of the page it opens up and shines
+      const op = Math.min(1, (1 - light) * (0.55 * breathe + pulse * 0.3 + warp * 0.35 + jr * 0.18 + end * 0.6));
+      const br = 1 + end * 1.5 * (1 - light);
+      const sc = 1 + jr * 0.16 + end * 0.3 + warp * 0.04;
       if (Math.abs(op - lastOp) > 0.004) { lc.style.opacity = op.toFixed(3); lastOp = op; }
+      if (Math.abs(br - lastBr) > 0.006) { lc.style.filter = br > 1.004 ? `brightness(${br.toFixed(3)})` : ""; lastBr = br; }
       if (Math.abs(sc - lastSc) > 0.0008) { lc.style.transform = `scale(${sc.toFixed(4)})`; lastSc = sc; }
     };
   })();
@@ -476,14 +480,14 @@
     const vw = innerWidth || 1, vh = innerHeight || 1;
     igP = [(x - vw / 2) / vh, -(y - vh / 2) / vh]; igAt = performance.now();
   };
-  let warpZ = 0, cur = 0, warp = 0, warpT = 0, jr = -1, mx = 0, my = 0, tmx = 0, tmy = 0, sm = 0, light = 0, vel = 0, travel = 0, lastY = scrollY;
+  let lastEnd = 0, warpZ = 0, cur = 0, warp = 0, warpT = 0, jr = -1, endS = 0, mx = 0, my = 0, tmx = 0, tmy = 0, sm = 0, light = 0, vel = 0, travel = 0, lastY = scrollY;
   const fineP = matchMedia("(pointer: fine)").matches && !mobile;
   window.BJ_warp = () => { warpT = 1; };
   // the sky responds to what you do, slowly: touching something (a link, a button) or using the keys
   // brightens it gently over a second and lets it settle over a few; scrolling deeper raises it little by little
   let pulse = 0, pulseT = 0, tapS = 0, tapX = 0, tapY = 0, arrived = false;
   window.BJ_pulse = (s = 0.4) => { pulseT = Math.min(1, pulseT + s); };
-  addEventListener("pointerdown", (e) => { if (e.target.closest && e.target.closest("a, button, [role=button], summary, input, select, textarea, .os-hero, .igo-card, .wd-step")) pulseT = Math.min(1, pulseT + 0.55); }, { passive: true });
+  addEventListener("pointerdown", (e) => { if (e.target.closest && e.target.closest("a, button, [role=button], summary, input, select, textarea, .os-hero, .igo-card, .wf-line")) pulseT = Math.min(1, pulseT + 0.55); }, { passive: true });
   addEventListener("keydown", (e) => { if (!e.repeat && /^(Enter| )$/.test(e.key)) pulseT = Math.min(1, pulseT + 0.4); });
   addEventListener("pointermove", (e) => { if (fineP && e.pointerType === "mouse") cur = 1; tmx = (e.clientX / innerWidth) * 2 - 1; tmy = -((e.clientY / innerHeight) * 2 - 1); }, { passive: true });
   const t0 = performance.now();
@@ -527,6 +531,8 @@
     // the journey: how far into the nebula you are, 0 at the top of any page, 1 at its end; it follows the page slowly, like a ship
     const jt = Math.min(1, Math.max(0, scrollY / docH()));
     jr = jr < 0 ? jt : jr + (jt - jr) * (reduce ? 1 : 1 - Math.exp(-dt * 1.1));
+    { const left = (document.documentElement.scrollHeight - innerHeight - scrollY) / innerHeight, e = Math.min(1, Math.max(0, 1 - left / 2.2)), et = e * e * (3 - 2 * e);
+      endS += (et - endS) * (reduce ? 1 : 1 - Math.exp(-dt * 1.2)); if (Math.abs(et - endS) < 0.0005) endS = et; }
     const wantLight = document.documentElement.dataset.theme === "light" ? 1 : 0;
     light += (wantLight - light) * (reduce ? 1 : 0.08);
     if (Math.abs(wantLight - light) < 0.002) light = wantLight;
@@ -535,11 +541,11 @@
     gl.disable(gl.BLEND);
     const scr = jr + sm * 0.05;
     glassPass(now, innerWidth || 1, innerHeight || 1);
-    const busy = bt >= 0 || ig >= 0 || warp > 0 || pulse > 0.003 || tapS > 0.003 || (light !== wantLight) || reduce || !fbOk;
+    const busy = Math.abs(endS - lastEnd) > 0.0004 || bt >= 0 || ig >= 0 || warp > 0 || pulse > 0.003 || tapS > 0.003 || (light !== wantLight) || reduce || !fbOk;
     const moved = !vKey || vKey[3] !== gKey || Math.abs(scr - vKey[0]) > 0.0004 || Math.abs(mx - vKey[1]) > 0.002 || Math.abs(my - vKey[2]) > 0.002;
     const fresh = busy || moved || veilAt < 0 || now - veilAt > 32;
     if (fresh) {
-      const endE = (() => { const left = (document.documentElement.scrollHeight - innerHeight - scrollY) / innerHeight; const e = Math.min(1, Math.max(0, 1 - left / 1.6)); return e * e * (3 - 2 * e); })();
+      const endE = endS;
       if (light < 0.999) {   // the volume of gas
         gl.bindFramebuffer(gl.FRAMEBUFFER, volFb); gl.viewport(0, 0, VW, VH);
         gl.useProgram(vol.p); gl.bindBuffer(gl.ARRAY_BUFFER, quad);
@@ -555,13 +561,13 @@
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, volTex); gl.activeTexture(gl.TEXTURE0);
       if (fbOk && !busy) gl.bindFramebuffer(gl.FRAMEBUFFER, veilFb);
       gl.useProgram(veil.p); gl.uniform1i(veil.u.uVol, 1);
-      bjLight(jr, pulse, warp, light);
+      bjLight(jr, pulse, warp, light, reduce ? 0 : endS); lastEnd = endS;
       gl.bindBuffer(gl.ARRAY_BUFFER, quad);
       const lp = gl.getAttribLocation(veil.p, "p");
       gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
       gl.uniform2f(veil.u.uRes, W, H); gl.uniform1f(veil.u.uTime, reduce ? 20 : zClock);
       gl.uniform1f(veil.u.uScroll, (scrollY / docH()) * 1.0 + sm * 0.05);
-      gl.uniform2f(veil.u.uMouse, mx, my); gl.uniform1f(veil.u.uCur, reduce ? 0 : cur * (1 - light)); gl.uniform1f(veil.u.uWarp, reduce ? 0 : warp); gl.uniform1f(veil.u.uPulse, reduce ? 0 : pulse); gl.uniform3f(veil.u.uTap, tapX, tapY, reduce ? 0 : tapS * (1 - light)); gl.uniform1f(veil.u.uLight, light); gl.uniform1f(veil.u.uFly, reduce ? 0.3 : jr * 0.9 + zClock * 0.0015); { const left = (document.documentElement.scrollHeight - innerHeight - scrollY) / innerHeight; const e = Math.min(1, Math.max(0, 1 - left / 1.6)); gl.uniform1f(veil.u.uEnd, e * e * (3 - 2 * e)); }
+      gl.uniform2f(veil.u.uMouse, mx, my); gl.uniform1f(veil.u.uCur, reduce ? 0 : cur * (1 - light)); gl.uniform1f(veil.u.uWarp, reduce ? 0 : warp); gl.uniform1f(veil.u.uPulse, reduce ? 0 : pulse); gl.uniform3f(veil.u.uTap, tapX, tapY, reduce ? 0 : tapS * (1 - light)); gl.uniform1f(veil.u.uLight, light); gl.uniform1f(veil.u.uFly, reduce ? 0.3 : jr * 0.9 + zClock * 0.0015); gl.uniform1f(veil.u.uEnd, reduce ? 0 : endS);
       gl.uniform1f(veil.u.uGN, gN); if (gN) { gl.uniform4fv(veil.u["uG[0]"], gArr); gl.uniform1fv(veil.u["uGR[0]"], gR); }
       gl.uniform1f(veil.u.uIg, wave); gl.uniform1f(veil.u.uDim, Math.max(dim, bdim)); gl.uniform1f(veil.u.uS, S); gl.uniform1f(veil.u.uR, Rv); gl.uniform1f(veil.u.uSw, Sw); gl.uniform1f(veil.u.uTh, Th); gl.uniform1f(veil.u.uRh, Rh); gl.uniform1f(veil.u.uL, BL); gl.uniform2f(veil.u.uIgP, igP[0], igP[1]);
       const ss = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };

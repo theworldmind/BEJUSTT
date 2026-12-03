@@ -64,11 +64,45 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
   addEventListener("scroll", kick, { passive: true }); addEventListener("resize", kick);
 
-  /* headlines glow as they come into view */
+  /* headlines arrive out of the sky: their words drift in from the depth, gather, and glow */
+  const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const hr = (n) => { const x = Math.sin(n * 91.7 + 17.3) * 43758.5453; return x - Math.floor(x); };
+  const scatter = (h) => {
+    if (RM || h.querySelector(".fw")) return;
+    const nodes = [...h.childNodes]; h.textContent = "";
+    nodes.forEach((nd) => {
+      if (nd.nodeType !== 3) { h.appendChild(nd); return; }
+      nd.textContent.split(/(\s+)/).forEach((w) => {
+        if (!w) return;
+        if (/^\s+$/.test(w)) { h.appendChild(document.createTextNode(w)); return; }
+        const sp = document.createElement("span"); sp.className = "fw"; sp.textContent = w; h.appendChild(sp);
+      });
+    });
+    h.querySelectorAll(".fw").forEach((w, k) => {
+      const q = k * 5.13 + h.textContent.length;
+      w.style.setProperty("--fx", ((hr(q) * 2 - 1) * 90).toFixed(0) + "px");
+      w.style.setProperty("--fy", ((hr(q + 1) * 2 - 1) * 60).toFixed(0) + "px");
+      w.style.setProperty("--fz", (-200 - hr(q + 2) * 700).toFixed(0) + "px");
+      w.style.setProperty("--fr", ((hr(q + 3) * 2 - 1) * 16).toFixed(1) + "deg");
+      w.style.transitionDelay = (k * 70) + "ms";
+    });
+    h.classList.add("fws");
+  };
+  const heads = [...document.querySelectorAll("main .h-big, main .h-mid:not(.hero-title)")].filter((h) => !h.closest(".write-deep .wf-sky"));
+  heads.forEach((h) => {
+    const r = h.getBoundingClientRect();
+    if (r.top < innerHeight * 0.92) return;              // already on screen when the page opens: it simply stays
+    scatter(h);
+    // a language change rewrites the headline: scatter it again if it has not arrived yet
+    new MutationObserver(() => { if (!h.classList.contains("fws-in")) scatter(h); }).observe(h, { childList: true });
+  });
   const hio = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; const el = e.target; hio.unobserve(el);
-    const go = () => { el.classList.add("hl"); setTimeout(() => { el.classList.remove("hl"); el.classList.add("hl-done"); }, 2700); };
-    el.classList.contains("reveal") ? setTimeout(go, 220) : go(); }), { threshold: 0.4 });
-  document.querySelectorAll("main .h-big, main .h-mid:not(.hero-title)").forEach((el) => hio.observe(el));
+    const go = () => {
+      el.classList.add("fws-in", "hl");
+      setTimeout(() => { el.classList.remove("hl"); el.classList.add("hl-done"); el.querySelectorAll(".fw").forEach((w) => (w.style.willChange = "auto")); }, 2700);
+    };
+    el.classList.contains("reveal") ? setTimeout(go, 160) : go(); }), { threshold: 0.35 });
+  heads.forEach((el) => hio.observe(el));
 
   /* the finale lights up when you reach it */
   const fin = document.querySelector(".finale");

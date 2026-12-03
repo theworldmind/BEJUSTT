@@ -1994,3 +1994,27 @@ html.arrive main { animation: arrive 1.1s cubic-bezier(.2,.7,.2,1) both; transfo
 /* the Bejustt light, behind every page, at the screen's real resolution */
 .bj-light { position: fixed; left: 0; top: 0; width: 100vw; z-index: -9; pointer-events: none; mix-blend-mode: screen; opacity: 0; will-change: opacity, transform; }
 html[data-theme="light"] .bj-light { display: none; }
+
+/* ===== Call for writers: sentences drifting through the sky ===== */
+.wf-sky { position: relative; perspective: 1000px; perspective-origin: 50% 40%; transform-style: preserve-3d; }
+.wf-line { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  padding: 0 24px 70px; transform-style: preserve-3d; will-change: transform, opacity; opacity: 0; pointer-events: none; }
+.wf-k { font-family: var(--display); font-weight: 600; font-size: 13px; letter-spacing: .42em; padding-left: .42em; color: rgba(190,202,255,.62); margin-bottom: 18px; }
+.wf-t { font-family: var(--display); font-weight: 800; font-size: clamp(50px, 7.4vw, 112px); letter-spacing: -0.05em; line-height: 1; margin: 0; color: #fff;
+  text-shadow: 0 0 34px rgba(150,172,255,.42), 0 0 2px rgba(255,255,255,.35); transform-style: preserve-3d; max-width: 14ch; }
+.wf-t .fw { display: inline-block; will-change: transform, opacity; }
+.wf-p { margin: 22px auto 0; max-width: 440px; color: rgba(232,238,255,.76); font-size: clamp(17px, 1.6vw, 21px); font-weight: 500; line-height: 1.45; will-change: transform, opacity; }
+[data-theme="light"] .wf-t { color: #0b1426; text-shadow: 0 0 30px rgba(90,110,255,.16); }
+[data-theme="light"] .wf-p { color: #3d4760; } [data-theme="light"] .wf-k { color: #4a5670; }
+@media (max-width: 760px) { .wf-t { font-size: clamp(46px, 14vw, 64px); } .wf-line { padding-bottom: 90px; } }
+@media (prefers-reduced-motion: reduce) { .wf-sky { display: grid; gap: 56px; padding: 40px 0; } .wf-line { position: static; opacity: 1; transform: none; } }
+/* headlines drifting in from the sky, word by word */
+.fws { perspective: 700px; }
+.fws .fw { display: inline-block; will-change: transform, opacity; opacity: 0;
+  transform: translate3d(var(--fx), var(--fy), var(--fz)) rotate(var(--fr));
+  transition: transform 1.9s cubic-bezier(.14,.82,.22,1), opacity 1.3s ease-out; }
+.fws.fws-in .fw { opacity: 1; transform: none; }
+.grad.fws { background: none !important; }
+.grad.fws .fw { background-image: linear-gradient(180deg, #ffffff 38%, #aeb7c9 125%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  padding: .1em .04em .12em; margin: -.1em -.04em -.12em; }
+[data-theme="light"] .grad.fws .fw { background-image: linear-gradient(180deg, #0b1426 40%, #4a5670 125%); }

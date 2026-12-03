@@ -53,9 +53,9 @@ window.BJ_I18N = {
     "r3.t": "Life in law school", "r3.d": "Honest stories from lecture halls, exams and first steps into practice.",
     "w.e": "Call for writers", "w.h": "Write for our<br>first issue.",
     "w.p": "If you are a law student and you have something to say, we would love to read it. Send us your idea in a few sentences.",
-    "s1.t": "Send your idea.", "s1.p": "Message us on Instagram with your topic and a few lines about yourself.",
-    "s2.t": "Write with us.", "s2.p": "We help you shape your piece: short, clear and in English.",
-    "s3.t": "Get published.", "s3.p": "Your article appears in the Bejustt Magazine under your name.",
+    "s1.t": "Send your idea", "s1.p": "Message us on Instagram with your topic and a few lines about yourself.",
+    "s2.t": "Write with us", "s2.p": "We help you shape your piece: short, clear and in English.",
+    "s3.t": "Get published", "s3.p": "Your article appears in the Bejustt Magazine under your name.",
     "w.btn": "Send us your idea",
   },
 
@@ -99,9 +99,9 @@ window.BJ_I18N = {
     "r3.t": "Hukuk fakültesinde hayat", "r3.d": "Amfilerden, sınavlardan ve mesleğe ilk adımlardan samimi hikâyeler.",
     "w.e": "Yazar çağrısı", "w.h": "İlk sayımız<br>için yaz.",
     "w.p": "Hukuk öğrencisiysen ve söyleyecek bir sözün varsa, okumayı çok isteriz. Fikrini birkaç cümleyle bize gönder.",
-    "s1.t": "Fikrini gönder.", "s1.p": "Konunu ve kendinden birkaç satırı Instagram’dan bize yaz.",
-    "s2.t": "Bizimle yaz.", "s2.p": "Yazını birlikte şekillendiriyoruz: kısa, net ve İngilizce.",
-    "s3.t": "Yayınlan.", "s3.p": "Yazın, Bejustt Dergisi’nde kendi adınla yer alır.",
+    "s1.t": "Fikrini gönder", "s1.p": "Konunu ve kendinden birkaç satırı Instagram’dan bize yaz.",
+    "s2.t": "Bizimle yaz", "s2.p": "Yazını birlikte şekillendiriyoruz: kısa, net ve İngilizce.",
+    "s3.t": "Yayınlan", "s3.p": "Yazın, Bejustt Dergisi’nde kendi adınla yer alır.",
     "w.btn": "Fikrini gönder",
   },
 
@@ -145,9 +145,9 @@ window.BJ_I18N = {
     "r3.t": "La vie à la fac de droit", "r3.d": "Des récits sincères d’amphithéâtres, d’examens et de premiers pas dans la pratique.",
     "w.e": "Appel à contributions", "w.h": "Écrivez pour<br>notre premier numéro.",
     "w.p": "Si vous êtes étudiant en droit et que vous avez quelque chose à dire, nous serions ravis de vous lire. Envoyez-nous votre idée en quelques phrases.",
-    "s1.t": "Envoyez votre idée.", "s1.p": "Écrivez-nous sur Instagram avec votre sujet et quelques lignes sur vous.",
-    "s2.t": "Écrivez avec nous.", "s2.p": "Nous vous aidons à façonner votre texte : court, clair et en anglais.",
-    "s3.t": "Soyez publié.", "s3.p": "Votre article paraît dans le Magazine Bejustt sous votre nom.",
+    "s1.t": "Envoyez votre idée", "s1.p": "Écrivez-nous sur Instagram avec votre sujet et quelques lignes sur vous.",
+    "s2.t": "Écrivez avec nous", "s2.p": "Nous vous aidons à façonner votre texte : court, clair et en anglais.",
+    "s3.t": "Soyez publié", "s3.p": "Votre article paraît dans le Magazine Bejustt sous votre nom.",
     "w.btn": "Envoyer votre idée",
   },
 
@@ -191,9 +191,9 @@ window.BJ_I18N = {
     "r3.t": "La vita a giurisprudenza", "r3.d": "Storie sincere da aule, esami e primi passi nella professione.",
     "w.e": "Cerchiamo autori", "w.h": "Scrivi per il nostro<br>primo numero.",
     "w.p": "Se sei uno studente di giurisprudenza e hai qualcosa da dire, ci piacerebbe leggerti. Inviaci la tua idea in poche frasi.",
-    "s1.t": "Invia la tua idea.", "s1.p": "Scrivici su Instagram con il tuo tema e qualche riga su di te.",
-    "s2.t": "Scrivi con noi.", "s2.p": "Ti aiutiamo a dare forma al tuo testo: breve, chiaro e in inglese.",
-    "s3.t": "Fatti pubblicare.", "s3.p": "Il tuo articolo appare nel Magazine Bejustt con il tuo nome.",
+    "s1.t": "Invia la tua idea", "s1.p": "Scrivici su Instagram con il tuo tema e qualche riga su di te.",
+    "s2.t": "Scrivi con noi", "s2.p": "Ti aiutiamo a dare forma al tuo testo: breve, chiaro e in inglese.",
+    "s3.t": "Fatti pubblicare", "s3.p": "Il tuo articolo appare nel Magazine Bejustt con il tuo nome.",
     "w.btn": "Invia la tua idea",
   },
 
@@ -237,9 +237,9 @@ window.BJ_I18N = {
     "r3.t": "La vida en la facultad", "r3.d": "Historias sinceras de aulas, exámenes y primeros pasos en la profesión.",
     "w.e": "Convocatoria de autores", "w.h": "Escribe para nuestro<br>primer número.",
     "w.p": "Si eres estudiante de Derecho y tienes algo que decir, nos encantaría leerte. Envíanos tu idea en pocas frases.",
-    "s1.t": "Envía tu idea.", "s1.p": "Escríbenos por Instagram con tu tema y unas líneas sobre ti.",
-    "s2.t": "Escribe con nosotros.", "s2.p": "Te ayudamos a dar forma a tu texto: breve, claro y en inglés.",
-    "s3.t": "Publica.", "s3.p": "Tu artículo aparece en la Revista Bejustt con tu nombre.",
+    "s1.t": "Envía tu idea", "s1.p": "Escríbenos por Instagram con tu tema y unas líneas sobre ti.",
+    "s2.t": "Escribe con nosotros", "s2.p": "Te ayudamos a dar forma a tu texto: breve, claro y en inglés.",
+    "s3.t": "Publica", "s3.p": "Tu artículo aparece en la Revista Bejustt con tu nombre.",
     "w.btn": "Envía tu idea",
   },
 
@@ -283,9 +283,9 @@ window.BJ_I18N = {
     "r3.t": "Leben im Jurastudium", "r3.d": "Ehrliche Geschichten aus Hörsälen, Prüfungen und ersten Schritten in die Praxis.",
     "w.e": "Autorinnen und Autoren gesucht", "w.h": "Schreib für unsere<br>erste Ausgabe.",
     "w.p": "Wenn du Jura studierst und etwas zu sagen hast, lesen wir es sehr gern. Schick uns deine Idee in ein paar Sätzen.",
-    "s1.t": "Schick deine Idee.", "s1.p": "Schreib uns auf Instagram dein Thema und ein paar Zeilen über dich.",
-    "s2.t": "Schreib mit uns.", "s2.p": "Wir helfen dir, deinen Text zu formen: kurz, klar und auf Englisch.",
-    "s3.t": "Werde veröffentlicht.", "s3.p": "Dein Artikel erscheint unter deinem Namen im Bejustt Magazin.",
+    "s1.t": "Schick deine Idee", "s1.p": "Schreib uns auf Instagram dein Thema und ein paar Zeilen über dich.",
+    "s2.t": "Schreib mit uns", "s2.p": "Wir helfen dir, deinen Text zu formen: kurz, klar und auf Englisch.",
+    "s3.t": "Werde veröffentlicht", "s3.p": "Dein Artikel erscheint unter deinem Namen im Bejustt Magazin.",
     "w.btn": "Idee senden",
   },
 
@@ -329,9 +329,9 @@ window.BJ_I18N = {
     "r3.t": "Життя на юрфаці", "r3.d": "Щирі історії з аудиторій, іспитів і перших кроків у професії.",
     "w.e": "Шукаємо авторів", "w.h": "Пиши для нашого<br>першого випуску.",
     "w.p": "Якщо ти студент-правник і тобі є що сказати, ми з радістю тебе прочитаємо. Надішли нам свою ідею кількома реченнями.",
-    "s1.t": "Надішли ідею.", "s1.p": "Напиши нам в Instagram свою тему й кілька рядків про себе.",
-    "s2.t": "Пиши з нами.", "s2.p": "Ми допоможемо оформити текст: коротко, чітко й англійською.",
-    "s3.t": "Публікуйся.", "s3.p": "Твоя стаття з’явиться в журналі Bejustt під твоїм іменем.",
+    "s1.t": "Надішли ідею", "s1.p": "Напиши нам в Instagram свою тему й кілька рядків про себе.",
+    "s2.t": "Пиши з нами", "s2.p": "Ми допоможемо оформити текст: коротко, чітко й англійською.",
+    "s3.t": "Публікуйся", "s3.p": "Твоя стаття з’явиться в журналі Bejustt під твоїм іменем.",
     "w.btn": "Надіслати ідею",
   },
 
@@ -375,13 +375,19 @@ window.BJ_I18N = {
     "r3.t": "Viața la Drept", "r3.d": "Povești sincere din amfiteatre, examene și primii pași în profesie.",
     "w.e": "Căutăm autori", "w.h": "Scrie pentru<br>primul nostru număr.",
     "w.p": "Dacă ești student la Drept și ai ceva de spus, ne-ar plăcea să te citim. Trimite-ne ideea ta în câteva propoziții.",
-    "s1.t": "Trimite ideea.", "s1.p": "Scrie-ne pe Instagram tema ta și câteva rânduri despre tine.",
-    "s2.t": "Scrie cu noi.", "s2.p": "Te ajutăm să-ți modelezi textul: scurt, clar și în engleză.",
-    "s3.t": "Fii publicat.", "s3.p": "Articolul tău apare în Revista Bejustt sub numele tău.",
+    "s1.t": "Trimite ideea", "s1.p": "Scrie-ne pe Instagram tema ta și câteva rânduri despre tine.",
+    "s2.t": "Scrie cu noi", "s2.p": "Te ajutăm să-ți modelezi textul: scurt, clar și în engleză.",
+    "s3.t": "Fii publicat", "s3.p": "Articolul tău apare în Revista Bejustt sub numele tău.",
     "w.btn": "Trimite ideea",
   },
 };
 
+/* Headlines carry no punctuation: no full stops at the end of a line; a stop between two sentences becomes a line break */
+window.BJ_head = (v) => String(v)
+  .replace(/\.\s+(?=[A-ZÀ-ÖØ-ÞĂÂÎȘȚŞĞÜÖÇİА-ЯІЇЄҐ])/g, "<br>")
+  .replace(/\.(\s*<br\s*\/?>)/gi, "$1")
+  .replace(/\.((?:\s*<\/\w+>)*\s*)$/, "$1");
+const BJ_HSEL = "h1, h2, h3, h4, .h-big, .h-mid, .hero-title";
 /* Apply a language to the page */
 window.BJ_setLang = function (code, opts = {}) {
   const D = window.BJ_I18N, L = D[code] ? code : "en", dict = D[L], en = D.en;
@@ -390,7 +396,7 @@ window.BJ_setLang = function (code, opts = {}) {
     const k = el.dataset.i18n, v = dict[k] ?? en[k];
     if (v == null) return;
     if (el.dataset.raw !== undefined || k === "about.text") { el.dataset.raw = v; el.textContent = v.replace(/\*/g, ""); }
-    else el.innerHTML = v;
+    else el.innerHTML = el.closest(BJ_HSEL) ? window.BJ_head(v) : v;
   });
   document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
     const v = dict[el.dataset.i18nPh] ?? en[el.dataset.i18nPh]; if (v != null) el.placeholder = v;
