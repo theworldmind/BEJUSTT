@@ -118,7 +118,7 @@
     const q = norm(dq?.value || ""), li = Math.max(0, LS.indexOf(lang())), col = new Intl.Collator(lang());
     const list = D.filter((r) => !q || r.some((w) => norm(w).includes(q))).sort((a, b) => col.compare(a[li], b[li]));
     dict.innerHTML = list.length ? list.map((r) => `<article class="dc-term">
-        <h3>${esc(r[li])}</h3>
+        <h2>${esc(r[li])}</h2>
         <ul>${LS.map((l, i) => i === li ? "" : `<li><span lang="${l}">${esc(r[i])}</span><b>${l === "uk" ? "UA" : l.toUpperCase()}</b></li>`).join("")}</ul>
       </article>`).join("") : `<p class="dc-none">${esc(t("srch.none"))}</p>`;
     const n = $("#dict-n"); if (n) n.textContent = new Intl.NumberFormat(lang()).format(list.length);

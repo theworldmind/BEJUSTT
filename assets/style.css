@@ -2091,7 +2091,7 @@ html:not([data-theme="light"]) { --ink-2: color-mix(in srgb, #b3bdd1, #f3f6ff ca
 .dc-search input::-webkit-search-cancel-button { filter: invert(1); opacity: .6; }
 .dc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
 .dc-term { padding: 24px 24px 18px; border-radius: 24px; background: linear-gradient(180deg, rgba(20,30,78,.7), rgba(8,13,38,.78)); box-shadow: inset 0 0 0 1px rgba(160,180,255,.13); }
-.dc-term h3 { font-family: var(--display); font-weight: 800; font-size: 24px; letter-spacing: -.03em; line-height: 1.1; margin: 0 0 14px; }
+.dc-term h2 { font-family: var(--display); font-weight: 800; font-size: 24px; letter-spacing: -.03em; line-height: 1.1; margin: 0 0 14px; }
 .dc-term ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
 .dc-term li { display: flex; justify-content: space-between; gap: 14px; font-size: 15.5px; color: var(--ink-2); border-top: 1px solid rgba(160,180,255,.1); padding-top: 7px; }
 .dc-term li b { font-size: 11.5px; font-weight: 700; letter-spacing: .08em; color: var(--ink-3); padding-top: 2px; }
@@ -2100,3 +2100,8 @@ html:not([data-theme="light"]) { --ink-2: color-mix(in srgb, #b3bdd1, #f3f6ff ca
 [data-theme="light"] .dc-term li { border-color: rgba(11,20,38,.08); }
 /* the glow behind page titles fades out before the section ends, so it never leaves a hard edge */
 .page-head::before { height: 110%; max-height: 700px; -webkit-mask: linear-gradient(to bottom, #000 45%, transparent 100%); mask: linear-gradient(to bottom, #000 45%, transparent 100%); }
+
+/* comfortable to tap: footer links and the logo get a full finger-sized target without changing how they look */
+.f-col { gap: 0; } .f-col b { margin-bottom: 6px; }
+.f-col a { display: block; padding: 8px 0; min-height: 36px; }
+.nav-logo { padding: 12px 6px; margin: -12px -6px; }
