@@ -50,8 +50,6 @@ PAGES = [
      "Interviews, podcast and video talks with young lawyers, academics and researchers.", "voices"),
     ("principles.html", "principles/index.html", "../", "title.princ", "Editorial principles — Bejustt",
      "Bejustt is academic, impartial and not affiliated with any political party, movement or ideology.", "princ"),
-    ("article-template.html", "magazine/_template.html", "../", "title.mag", "Article — Bejustt Magazine",
-     "Bejustt Magazine article.", "mag"),
 ]
 
 GLOBE = ('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
@@ -218,9 +216,146 @@ def headlines(html):
     return re.sub(r"(<(p|div|span)\b[^>]*class=\"[^\"]*\b(?:h-big|h-mid|hero-title)\b[^\"]*\"[^>]*>)(.*?)(</\2>)",
                   lambda m: m.group(1) + _head(m.group(3)) + m.group(4), html, flags=re.S)
 
+# ---------- Magazine articles ----------
+# Each article is one text file in content/articles/<slug>.md:
+#   ---
+#   title: The headline
+#   summary: One sentence that tells the reader why this piece matters
+#   author: Full Name
+#   about: Law student · University, Country
+#   topic: Legal systems
+#   date: 2027-01-15
+#   lang: en
+#   ---
+#   The article, in plain text. A blank line starts a new paragraph.
+#   ## A section heading     > A pull quote     - a list item     **bold**  *italic*  [link](https://…)
+import html as _h, json as _json, datetime as _dt
+
+def _inline(t):
+    t = _h.escape(t, quote=False)
+    t = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
+    t = re.sub(r"(?<![*\w])\*(?!\s)(.+?)(?<!\s)\*(?!\w)", r"<em>\1</em>", t)
+    t = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2" target="_blank" rel="noopener">\1</a>', t)
+    return t
+
+def _md(src):
+    out, blocks = [], re.split(r"\n\s*\n", src.strip())
+    for b in blocks:
+        lines = [l.rstrip() for l in b.strip().split("\n")]
+        if lines[0].startswith("### "): out.append(f"<h3>{_inline(lines[0][4:])}</h3>"); lines = lines[1:]
+        elif lines[0].startswith("## "): out.append(f"<h2>{_inline(lines[0][3:])}</h2>"); lines = lines[1:]
+        if not lines: continue
+        if all(l.startswith(">") for l in lines):
+            out.append("<blockquote>" + _inline(" ".join(l.lstrip("> ").strip() for l in lines)) + "</blockquote>")
+        elif all(re.match(r"[-*] ", l) for l in lines):
+            out.append("<ul>" + "".join(f"<li>{_inline(l[2:])}</li>" for l in lines) + "</ul>")
+        elif all(re.match(r"\d+[.)] ", l) for l in lines):
+            out.append("<ol>" + "".join(f"<li>{_inline(re.sub(r'^\d+[.)] ', '', l))}</li>" for l in lines) + "</ol>")
+        else:
+            out.append("<p>" + _inline(" ".join(lines)) + "</p>")
+    return "\n    ".join(out)
+
+def load_articles():
+    arts = []
+    for f in sorted((ROOT / "content" / "articles").glob("*.md")):
+        if f.name.lower() == "readme.md" or f.name.startswith("_"): continue
+        raw = f.read_text(encoding="utf-8").replace("\r\n", "\n")
+        m = re.match(r"---\n(.*?)\n---\n(.*)", raw, re.S)
+        if not m: print("skipped (no header):", f.name); continue
+        meta = {}
+        for line in m.group(1).split("\n"):
+            if ":" in line: k, v = line.split(":", 1); meta[k.strip().lower()] = v.strip()
+        if not meta.get("title"): print("skipped (no title):", f.name); continue
+        body = m.group(2)
+        words = len(re.findall(r"\w+", body))
+        slug = re.sub(r"[^a-z0-9-]+", "-", f.stem.lower()).strip("-")
+        arts.append(dict(meta, slug=slug, body=body, minutes=max(1, round(words / 220)), date=meta.get("date", ""), lang=meta.get("lang", "en")))
+    arts.sort(key=lambda a: a["date"], reverse=True)
+    return arts
+
+def _initials(name):
+    parts = [p for p in re.split(r"\s+", name.strip()) if p]
+    return ((parts[0][0] if parts else "") + (parts[-1][0] if len(parts) > 1 else "")).upper() or "B"
+
+def _card(a, R):
+    e = lambda x: _h.escape(x or "")
+    return f"""<a class="ac reveal" href="{R}magazine/{a['slug']}/">
+        <span class="ac-top"><span>{e(a.get('topic'))}</span><span class="a-time" data-min="{a['minutes']}">{a['minutes']} min read</span></span>
+        <strong class="ac-t" lang="{e(a['lang'])}">{_head(e(a['title']))}</strong>
+        <span class="ac-s" lang="{e(a['lang'])}">{e(a.get('summary'))}</span>
+        <span class="ac-by">{e(a.get('author'))}</span>
+      </a>"""
+
+def article_list(arts, R):
+    if not arts: return ""
+    cards = "\n      ".join(_card(a, R) for a in arts)
+    return f"""
+  <section class="section ac-sec" id="articles">
+    <div class="wrap">
+      <p class="eyebrow center reveal" data-i18n="mp.latest">Latest articles</p>
+      <div class="ac-grid">
+      {cards}
+      </div>
+    </div>
+  </section>
+"""
+
+def build_articles(arts):
+    R = "../../"
+    for a in arts:
+        e = lambda x: _h.escape(a.get(x) or "")
+        others = [o for o in arts if o is not a]
+        rel = sorted(others, key=lambda o: (o.get("topic") != a.get("topic"), -int(re.sub(r"\D", "", o["date"]) or 0)))[:3]
+        related = ("" if not rel else f"""
+  <section class="a-more wrap">
+    <p class="eyebrow" data-i18n="a.more">More from the magazine</p>
+    <div class="ac-grid">
+      {"".join(_card(o, R) for o in rel)}
+    </div>
+  </section>""")
+        date_h = f'<time datetime="{e("date")}" data-date="{e("date")}">{e("date")}</time>' if a["date"] else ""
+        body = f"""<div class="progress" aria-hidden="true"><i></i></div>
+<main id="main" class="article">
+  <header class="a-head wrap narrow">
+    <a class="a-back" href="{R}magazine/"><span class="arr">‹</span> <span data-i18n="mp.e">Bejustt Magazine</span></a>
+    <p class="eyebrow">{e("topic")}{" · " if a.get("topic") and date_h else ""}{date_h}</p>
+    <h1 class="a-title" lang="{e("lang")}">{e("title")}</h1>
+    {f'<p class="a-dek" lang="{e("lang")}">{e("summary")}</p>' if a.get("summary") else ""}
+    <div class="a-meta">
+      <span class="a-av" aria-hidden="true">{_initials(a.get("author", ""))}</span>
+      <div><strong>{e("author")}</strong><span>{e("about")}</span></div>
+      <span class="a-time" data-min="{a["minutes"]}">{a["minutes"]} min read</span>
+    </div>
+  </header>
+  <article class="a-body wrap narrow" lang="{e("lang")}">
+    {_md(a["body"])}
+  </article>
+  <div class="a-share wrap narrow">
+    <button class="a-btn a-sh" type="button" data-i18n="a.share">Share</button>
+    <button class="a-btn a-cp" type="button"><span data-i18n="a.copy">Copy link</span></button>
+  </div>{related}
+</main>
+"""
+        path = f"magazine/{a['slug']}/index.html"
+        desc = (a.get("summary") or a["title"]).replace('"', "&quot;")
+        title = f'{_h.escape(a["title"])} — Bejustt Magazine'
+        html = head(R, "title.mag", title, desc, path)
+        ld = {"@context": "https://schema.org", "@type": "Article", "headline": a["title"], "description": a.get("summary", ""),
+              "inLanguage": a["lang"], "author": {"@type": "Person", "name": a.get("author", "")},
+              "publisher": {"@type": "Organization", "name": "Bejustt", "logo": {"@type": "ImageObject", "url": SITE + "assets/icon-512.png"}},
+              "mainEntityOfPage": SITE + path.replace("index.html", "")}
+        if a["date"]: ld["datePublished"] = a["date"]
+        html = html.replace("</head>", f'<script type="application/ld+json">{_json.dumps(ld, ensure_ascii=False)}</script>\n</head>')
+        html = html.replace('<meta property="og:type" content="website">', '<meta property="og:type" content="article">')
+        html += f'\n<body data-title="title.mag" data-page="mag" data-article="1">\n<div class="opening" aria-hidden="true"></div>\n'
+        html += nav(R, "mag") + "\n" + body + footer(R).replace("{GLOBE}", "")
+        out = ROOT / path; out.parent.mkdir(parents=True, exist_ok=True); out.write_text(headlines(html))
+        print("built", path)
+
 def build():
+    arts = load_articles()
     for src, out, R, tkey, title, desc, key in PAGES:
-        body = (ROOT / "src" / src).read_text().replace("{R}", R).replace("{V}", V)
+        body = (ROOT / "src" / src).read_text().replace("<!--ARTICLES-->", article_list(arts, R)).replace("{R}", R).replace("{V}", V)
         noindex = out.endswith("_template.html")
         html = head(R, tkey, title, desc, out, noindex)
         if key == "home":
@@ -235,6 +370,15 @@ def build():
         p.write_text(headlines(html))
         print("built", out)
 
+    build_articles(arts)
+    # pages of articles that were removed
+    keep = {a["slug"] for a in arts}
+    for d in (ROOT / "magazine").iterdir():
+        if d.is_dir() and d.name not in keep and (d / "index.html").exists() and "data-article" in (d / "index.html").read_text():
+            (d / "index.html").unlink(); d.rmdir(); print("removed", d.name)
+    old = ROOT / "magazine" / "_template.html"
+    if old.exists(): old.unlink()
+
     # 404: GitHub Pages serves it at any depth, so it uses absolute paths from the site root
     A = urlparse(SITE).path  # e.g. "/BEJUSTT/" now, "/" on your own domain
     body = (ROOT / "src" / "404.html").read_text().replace("{R}", A).replace('href="./"', f'href="{A}"')
@@ -243,12 +387,12 @@ def build():
     (ROOT / "404.html").write_text(headlines(html))
     print("built 404.html")
 
-    urls = "".join(f"  <url><loc>{SITE}{p}</loc></url>\n" for p in ["", "magazine/", "join/", "app/", "privacy/"])
+    urls = "".join(f"  <url><loc>{SITE}{p}</loc></url>\n" for p in ["", "magazine/", "voices/", "join/", "app/", "principles/", "privacy/"] + [f"magazine/{a['slug']}/" for a in arts])
     (ROOT / "sitemap.xml").write_text(
         f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
     # service worker: makes Bejustt installable in one tap and keeps it fast offline
     (ROOT / "sw.js").write_text(SW.replace("__V__", V))
-    (ROOT / "robots.txt").write_text(f"User-agent: *\nDisallow: /magazine/_template.html\nSitemap: {SITE}sitemap.xml\n")
+    (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}sitemap.xml\n")
 
 
 if __name__ == "__main__":

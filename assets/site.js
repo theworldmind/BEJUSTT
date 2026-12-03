@@ -686,6 +686,24 @@
     upd(); onS(upd);
   }
 
+  /* ---------- Articles: reading time and dates in your language; share ---------- */
+  const tr = (k) => { const D = window.BJ_I18N || {}, L = D[document.documentElement.lang] || D.en || {}; return L[k] || (D.en || {})[k] || ""; };
+  const localize = () => {
+    $$("[data-min]").forEach((el) => { const t = tr("a.min"); if (t) el.textContent = t.replace("{n}", el.dataset.min); });
+    $$("time[data-date]").forEach((el) => { const d = new Date(el.dataset.date + "T12:00:00"); if (!isNaN(d)) el.textContent = new Intl.DateTimeFormat(document.documentElement.lang, { day: "numeric", month: "long", year: "numeric" }).format(d); });
+  };
+  localize(); document.addEventListener("bj:lang", localize);
+  const sh = $(".a-sh"), cp = $(".a-cp");
+  if (sh) {
+    if (!navigator.share) sh.hidden = true;
+    sh.addEventListener("click", () => navigator.share({ title: document.title, url: location.href.split("?")[0] }).catch(() => {}));
+  }
+  if (cp) cp.addEventListener("click", () => {
+    const done = () => { const sp = $("span", cp); sp.textContent = tr("a.copied"); setTimeout(() => (sp.textContent = tr("a.copy")), 2200); };
+    (navigator.clipboard ? navigator.clipboard.writeText(location.href.split("?")[0]) : Promise.reject()).then(done).catch(() => {
+      const t = document.createElement("textarea"); t.value = location.href.split("?")[0]; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); done(); } catch {} t.remove(); });
+  });
+
   /* ---------- Installable app: service worker + one-tap install ---------- */
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     const mf = document.querySelector('link[rel="manifest"]');

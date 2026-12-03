@@ -14,6 +14,7 @@ window.BJ_LANGS = [
 
 window.BJ_I18N = {
   en: {
+    "a.min": "{n} min read", "a.share": "Share", "a.copy": "Copy link", "a.copied": "Link copied", "a.more": "More from the magazine", "mp.latest": "Latest articles",
     "title.home": "Bejustt — By law students, for law students",
     "title.mag": "Magazine — Bejustt",
     "lang.title": "Language",
@@ -60,6 +61,7 @@ window.BJ_I18N = {
   },
 
   tr: {
+    "a.min": "{n} dk okuma", "a.share": "Paylaş", "a.copy": "Bağlantıyı kopyala", "a.copied": "Bağlantı kopyalandı", "a.more": "Dergiden daha fazlası", "mp.latest": "Son yazılar",
     "title.home": "Bejustt — Hukuk öğrencileri tarafından, hukuk öğrencileri için",
     "title.mag": "Dergi — Bejustt",
     "lang.title": "Dil",
@@ -106,6 +108,7 @@ window.BJ_I18N = {
   },
 
   fr: {
+    "a.min": "{n} min de lecture", "a.share": "Partager", "a.copy": "Copier le lien", "a.copied": "Lien copié", "a.more": "Plus dans le magazine", "mp.latest": "Derniers articles",
     "title.home": "Bejustt — Par des étudiants en droit, pour des étudiants en droit",
     "title.mag": "Magazine — Bejustt",
     "lang.title": "Langue",
@@ -152,6 +155,7 @@ window.BJ_I18N = {
   },
 
   it: {
+    "a.min": "{n} min di lettura", "a.share": "Condividi", "a.copy": "Copia il link", "a.copied": "Link copiato", "a.more": "Altro dal magazine", "mp.latest": "Ultimi articoli",
     "title.home": "Bejustt — Da studenti di giurisprudenza, per studenti di giurisprudenza",
     "title.mag": "Magazine — Bejustt",
     "lang.title": "Lingua",
@@ -198,6 +202,7 @@ window.BJ_I18N = {
   },
 
   es: {
+    "a.min": "{n} min de lectura", "a.share": "Compartir", "a.copy": "Copiar enlace", "a.copied": "Enlace copiado", "a.more": "Más de la revista", "mp.latest": "Últimos artículos",
     "title.home": "Bejustt — Por estudiantes de Derecho, para estudiantes de Derecho",
     "title.mag": "Revista — Bejustt",
     "lang.title": "Idioma",
@@ -244,6 +249,7 @@ window.BJ_I18N = {
   },
 
   de: {
+    "a.min": "{n} Min. Lesezeit", "a.share": "Teilen", "a.copy": "Link kopieren", "a.copied": "Link kopiert", "a.more": "Mehr aus dem Magazin", "mp.latest": "Neueste Artikel",
     "title.home": "Bejustt — Von Jurastudierenden, für Jurastudierende",
     "title.mag": "Magazin — Bejustt",
     "lang.title": "Sprache",
@@ -290,6 +296,7 @@ window.BJ_I18N = {
   },
 
   uk: {
+    "a.min": "{n} хв читання", "a.share": "Поділитися", "a.copy": "Копіювати посилання", "a.copied": "Посилання скопійовано", "a.more": "Більше з журналу", "mp.latest": "Останні статті",
     "title.home": "Bejustt — Від студентів-правників для студентів-правників",
     "title.mag": "Журнал — Bejustt",
     "lang.title": "Мова",
@@ -336,6 +343,7 @@ window.BJ_I18N = {
   },
 
   ro: {
+    "a.min": "{n} min de citit", "a.share": "Distribuie", "a.copy": "Copiază linkul", "a.copied": "Link copiat", "a.more": "Mai mult din revistă", "mp.latest": "Cele mai noi articole",
     "title.home": "Bejustt — De la studenți la Drept, pentru studenți la Drept",
     "title.mag": "Revista — Bejustt",
     "lang.title": "Limbă",
