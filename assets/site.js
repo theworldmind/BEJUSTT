@@ -552,16 +552,13 @@
     stm.addEventListener("pointerdown", pop); if (fine) stm.addEventListener("pointerover", pop);
   }
 
-  /* ---------- Big Bang: the oneside star swallows everything, then gives birth to it again ----------
-     0–1.5s collapse: the page and the sky are drawn into the star · 1.5–2.0s singularity: darkness, one point
-     2.0s the bang · 2.0–4.6s expansion: the universe is flung out, stars lighting from near to far
-     4.4–6.2s rebirth: the page opens back out of the star. Only transform/opacity on the page; the sky is GPU. */
+  /* ---------- The oneside star: touch it and the light of the opening is born from it ---------- */
   const big = $(".os-hero");
   if (big) {
     const upd = () => { const r = big.getBoundingClientRect(); big.style.setProperty("--k", clamp(1 - Math.abs((r.top + r.height / 2) / innerHeight - 0.5) * 1.4).toFixed(3)); };
     upd(); onS(upd);
-    let busy = false, timers = [], anims = [], finish = null;
-    // one sound only, at the bang: a soft crystalline bloom that opens and fades into a long, wide tail
+    let busy = false;
+    // one soft crystalline bloom as the light is born, fading into a long, wide tail
     let verb = null;
     const bloom = () => {
       if (!soundOn() || !acted) return;
@@ -570,7 +567,7 @@
         if (!verb) { const len = A.sampleRate * 3.6, ir = A.createBuffer(2, len, A.sampleRate);
           for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
           verb = A.createConvolver(); verb.buffer = ir; }
-        const out = A.createGain(); out.gain.value = 0.1; out.connect(A.destination);
+        const out = A.createGain(); out.gain.value = 0.07; out.connect(A.destination);
         const lp = A.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 5200; lp.connect(out);
         const wet = A.createGain(); wet.gain.value = 0.55; verb.connect(wet).connect(lp);
         const dry = A.createGain(); dry.gain.value = 0.6; dry.connect(lp);
@@ -581,150 +578,17 @@
         });
       } catch {}
     };
-    // everything visible on the page takes part; the largest heading comes apart letter by letter
-    const ATOMS = "h1,h2,h3,h4,p,li,a,button,img,svg,canvas,label,input,textarea,.chip,.tile,.glass,.glass-xl,.wheel-card,.poster,.map-stage,.eyebrow,.handle,.roles span,.by-oneside";
-    const collect = () => {
-      const vw = innerWidth, vh = innerHeight, out = [];
-      const inView = (r) => r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < vh && r.right > 0 && r.left < vw;
-      const nav = $(".nav"); if (nav) out.push(nav);
-      $$("main, .footer").forEach((root) => $$(ATOMS, root).forEach((el) => {
-        if (el.closest(".os-hero") || out.some((o) => o.contains(el))) return;
-        const cs = getComputedStyle(el); if (cs.visibility === "hidden" || cs.display === "none" || +cs.opacity === 0) return;
-        if (inView(el.getBoundingClientRect())) out.push(el);
-      }));
-      return out.filter((el, i) => !out.some((o, j) => j !== i && o !== el && o.contains(el)));
-    };
-    const splitLetters = (h) => {
-      const html = h.innerHTML, letters = [];
-      const walk = (node) => [...node.childNodes].forEach((n) => {
-        if (n.nodeType === 3) {
-          const frag = document.createDocumentFragment();
-          n.textContent.split(/(\s+)/).forEach((w) => {
-            if (!w) return; if (/^\s+$/.test(w)) { frag.appendChild(document.createTextNode(w)); return; }
-            const word = document.createElement("span"); word.style.whiteSpace = "nowrap";
-            [...w].forEach((ch) => { const l = document.createElement("span"); l.className = "bh-l"; l.textContent = ch; word.appendChild(l); letters.push(l); });
-            frag.appendChild(word);
-          });
-          n.replaceWith(frag);
-        } else if (n.nodeType === 1 && n.tagName !== "BR") walk(n);
-      });
-      walk(h); h.classList.add("bh-split"); return { letters, restore: () => { h.innerHTML = html; h.classList.remove("bh-split"); } };
-    };
-    // a liquid path: each piece slides along a soft curve, stretches into a drop as it speeds up,
-    // and thins into a thread of light as it pours into the star. Reversed, it pours back out and settles.
-    const flow = (cx, cy, sx, sy, inward, side) => {
-      const dx = sx - cx, dy = sy - cy, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
-      const bend = Math.min(160, L * 0.18) * side, mx = dx / 2 + nx * bend, my = dy / 2 + ny * bend;
-      const T = [0, .2, .4, .56, .7, .8, .88, .94, 1], kf = [];
-      for (const t of T) {
-        const u = t, px = 2 * (1 - u) * u * mx + u * u * dx, py = 2 * (1 - u) * u * my + u * u * dy;
-        const vx = 2 * (1 - u) * mx + 2 * u * (dx - mx), vy = 2 * (1 - u) * my + 2 * u * (dy - my);
-        const deg = (Math.atan2(vy, vx) * 180 / Math.PI).toFixed(1);
-        const drop = Math.pow(t, 1.6), size = Math.max(0.04, 1 - Math.pow(t, 1.3) * 0.96);
-        kf.push({ transform: `translate(${px.toFixed(1)}px, ${py.toFixed(1)}px) rotate(${deg}deg) scale(${(size * (1 + drop * 1.8)).toFixed(3)}, ${(size * (1 - drop * 0.7)).toFixed(3)}) rotate(${-deg}deg)`,
-          opacity: t < 0.8 ? 1 : t < 0.94 ? 0.7 : 0, offset: t });
-      }
-      if (inward) return kf;
-      const out = kf.slice().reverse().map((k) => ({ ...k, offset: +(1 - k.offset).toFixed(3) }));
-      // landing: like a drop of liquid settling into shape
-      out[out.length - 1].offset = 0.82;
-      out.push({ transform: "translate(0px, 0px) scale(1.05, .95)", opacity: 1, offset: 0.9 }, { transform: "translate(0px, 0px) scale(.985, 1.015)", opacity: 1, offset: 0.96 }, { transform: "translate(0px, 0px) scale(1, 1)", opacity: 1, offset: 1 });
-      return out;
-    };
+    // a touch on the star: the opening's light is born from it, fills the screen, and returns you where you were
     const bang = () => {
       if (busy) return; busy = true; acted = true;
-      const root = document.documentElement, star = $(".os-big", big), r = star.getBoundingClientRect();
-      const sx = r.left + r.width / 2, sy = r.top + r.height / 2;
-      // the star stays, alone, above everything
-      const lone = document.createElement("div"); lone.className = "bang-star";
-      lone.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
-      lone.innerHTML = '<i class="os-big"></i>'; document.body.appendChild(lone);
-      big.style.visibility = "hidden";
-      const flash = document.createElement("div"); flash.className = "bang-flash"; flash.style.setProperty("--x", sx + "px"); flash.style.setProperty("--y", sy + "px"); document.body.appendChild(flash);
-      const dark = document.createElement("div"); dark.className = "bang-dark"; dark.style.setProperty("--x", sx + "px"); dark.style.setProperty("--y", sy + "px"); document.body.appendChild(dark);
-      root.classList.add("banging");
-      const lockY = scrollY, lock = () => scrollTo(0, lockY); addEventListener("scroll", lock);
-      window.BJ_bang?.(sx, sy);
-      // pieces: the biggest heading in view comes apart letter by letter
-      let parts = collect(), split = null;
-      const heads = parts.filter((el) => /^H[12]$/.test(el.tagName)).sort((a, b) => parseFloat(getComputedStyle(b).fontSize) - parseFloat(getComputedStyle(a).fontSize));
-      if (heads[0] && heads[0].textContent.length < 60 && parts.length < 60) { split = splitLetters(heads[0]); parts = parts.filter((p) => p !== heads[0]).concat(split.letters); }
-      const geo = parts.map((el) => { const b = el.getBoundingClientRect(); return { el, cx: b.left + b.width / 2, cy: b.top + b.height / 2, d: Math.hypot(b.left + b.width / 2 - sx, b.top + b.height / 2 - sy) }; });
-      const maxD = Math.max(...geo.map((g) => g.d), 1);
-      let lastRipple = 0;
-      const ripple = () => { const now = performance.now(); if (now - lastRipple < 140) return; lastRipple = now;
-        const rp = document.createElement("span"); rp.className = "bang-ripple"; lone.appendChild(rp); setTimeout(() => rp.remove(), 900); };
-      anims = geo.map((g) => {
-        const k = g.d / maxD, delay = reduce ? 0 : Math.pow(k, 0.9) * 750, dur = reduce ? 500 : 1250 + k * 350;
-        g.side = (g.cx < sx ? 1 : -1) * (g.cy < sy ? 1 : -1);
-        g.el.style.willChange = "transform, opacity";
-        const an = g.el.animate(flow(g.cx, g.cy, sx, sy, true, g.side), { duration: dur, delay, easing: "cubic-bezier(.5,0,.75,.35)", fill: "both" });
-        timers.push(setTimeout(ripple, delay + dur * 0.9));
-        return an;
-      });
-      dark.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 2400, easing: "ease-in", fill: "forwards" });
-      // the star drinks it all in: it swells and brightens, then holds its breath
-      lone.animate([{ transform: "scale(1)", filter: "brightness(1)" }, { transform: "scale(1.16)", filter: "brightness(1.5) drop-shadow(0 0 24px rgba(255,255,255,.8))", offset: .8 }, { transform: "scale(.9)", filter: "brightness(.8)" }],
-        { duration: 2900, easing: "cubic-bezier(.4,0,.6,1)", fill: "forwards" });
-      const at = (ms, f) => timers.push(setTimeout(f, reduce ? Math.min(ms, 900) : ms));
-      // the void: everything is gone, only the star remains — and it waits for you
-      let waiting = false, hint = null;
-      at(2400, () => {
-        waiting = true;
-        lone.animate([{ transform: "scale(.9)", filter: "brightness(.8)" }, { transform: "scale(.96)", filter: "brightness(1.15)" }, { transform: "scale(.9)", filter: "brightness(.8)" }], { duration: 2600, iterations: Infinity, easing: "ease-in-out" });
-      });
-      at(3800, () => {   // after a moment of stillness, a quiet sign that the universe waits for a touch
-        if (!waiting) return;
-        hint = document.createElement("div"); hint.className = "bang-hint";
-        hint.style.cssText = `left:${sx}px;top:${sy}px`;
-        hint.innerHTML = `<i></i><i></i><span>${t("bang.touch")}</span>`;
-        document.body.appendChild(hint);
-      });
-      const go = () => {   // the bang: a ring of light leaves the star, and everything is born behind it
-        if (!waiting) return; waiting = false;
-        removeEventListener("pointerdown", go); removeEventListener("keydown", key);
-        hint?.remove(); lone.getAnimations().forEach((a) => a.cancel());
-        bloom(); haptic(14);
-        const R = Math.hypot(Math.max(sx, innerWidth - sx), Math.max(sy, innerHeight - sy)) + 60;
-        const RING = reduce ? 400 : 1500, LIVE = reduce ? 400 : 1150;
-        const ring = document.createElement("div"); ring.className = "bang-ring";
-        ring.style.cssText = `left:${sx}px;top:${sy}px`; document.body.appendChild(ring);
-        ring.animate([{ transform: "translate(-50%,-50%) scale(0)", opacity: 1 }, { transform: `translate(-50%,-50%) scale(${(R / 50).toFixed(2)})`, opacity: 0.85, offset: 0.8 }, { transform: `translate(-50%,-50%) scale(${(R / 45).toFixed(2)})`, opacity: 0 }],
-          { duration: RING, easing: "cubic-bezier(.2,.6,.35,1)", fill: "forwards" });
-        lone.animate([{ transform: "scale(.9)", filter: "brightness(1)" }, { transform: "scale(1.45)", filter: "brightness(3) drop-shadow(0 0 40px #fff)", offset: .18 }, { transform: "scale(1)", filter: "brightness(1)" }],
-          { duration: 1600, easing: "cubic-bezier(.2,.7,.2,1)", fill: "forwards" });
-        window.BJ_bangGo?.();
-        dark.animate([{ opacity: 1 }, { opacity: 0 }], { duration: RING, easing: "cubic-bezier(.3,0,.3,1)", fill: "forwards" });
-        let end = 0;
-        const born = geo.map((g, i) => {   // each piece leaves the star when the light reaches its place
-          const delay = reduce ? 0 : Math.min(1, g.d / R) * RING * 0.72, dx = sx - g.cx, dy = sy - g.cy;
-          end = Math.max(end, delay + LIVE);
-          const an = g.el.animate([
-            { transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(.04)`, opacity: 0 },
-            { opacity: 1, offset: 0.22 },
-            { transform: "translate(0px, 0px) scale(1)", opacity: 1 }],
-            { duration: LIVE, delay, easing: "cubic-bezier(.16,1,.3,1)", fill: "backwards" });
-          anims[i]?.cancel(); return an;
-        });
-        anims = born;
-        setTimeout(() => { ring.remove(); finish && finish(); }, Math.max(end, RING) + 80);
+      const star = $(".os-big", big), r = star.getBoundingClientRect();
+      bloom(); haptic(10);
+      const done = () => {
+        busy = false;
+        const btn = $("#join .btn-accent, .join .btn-accent");
+        if (btn) { btn.classList.remove("called"); void btn.offsetWidth; btn.classList.add("called"); setTimeout(() => btn.classList.remove("called"), 2200); }
       };
-      const key = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
-      setTimeout(() => { addEventListener("pointerdown", go); addEventListener("keydown", key); }, 400);
-      // nothing may scroll the page away while the universe is being reborn
-      const stopScroll = (e) => e.preventDefault();
-      addEventListener("wheel", stopScroll, { passive: false }); addEventListener("touchmove", stopScroll, { passive: false });
-      const stopKeys = (e) => { if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"].includes(e.key) || (e.key === " " && !waiting)) e.preventDefault(); };
-      addEventListener("keydown", stopKeys);
-      finish = () => {
-        timers.forEach(clearTimeout); timers = []; anims.forEach((a) => a.cancel()); anims = [];
-        parts.forEach((el) => (el.style.willChange = "")); split?.restore();
-        window.BJ_bangEnd?.(); removeEventListener("scroll", lock);
-        lone.remove(); flash.remove(); dark.remove(); hint?.remove(); big.style.visibility = "";
-        removeEventListener("pointerdown", go); removeEventListener("keydown", key); removeEventListener("keydown", stopKeys);
-        removeEventListener("wheel", stopScroll); removeEventListener("touchmove", stopScroll);
-        root.classList.remove("banging"); busy = false; finish = null;
-      };
+      if (window.BJ_lightBurst && !reduce) window.BJ_lightBurst(r.left + r.width / 2, r.top + r.height / 2, done); else done();
     };
     big.addEventListener("click", bang);
     big.setAttribute("role", "button"); big.setAttribute("tabindex", "0"); big.setAttribute("aria-label", "oneside");
