@@ -234,19 +234,8 @@
 
   /* ---------- Opening: it begins exactly where the app icon was. The icon's light wakes, its ribbons of light pour
      out past its edges and fill the screen, the heart flares, and the site is born from that light. ---------- */
-  const intro = $(".opening");
-  if (document.documentElement.classList.contains("open-on") && intro) {
-    try { sessionStorage.setItem("bj-open", "1"); } catch {}
-    const end = () => { intro.classList.add("out"); document.documentElement.classList.add("open-out"); setTimeout(() => intro.remove(), 1300); };
-    const cv = document.createElement("canvas"); intro.appendChild(cv);
-    const gl = cv.getContext("webgl", { alpha: false, antialias: false, premultipliedAlpha: false });
-    if (!gl) { setTimeout(end, 300); }
-    else {
-      const dpr = Math.min(devicePixelRatio || 1, 1.5), W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr);
-      cv.width = W; cv.height = H; gl.viewport(0, 0, W, H);
-      const VS = "attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }";
-      const FS = `precision highp float;
-      uniform vec2 R; uniform float T, S;
+  const OPEN_FS = `precision highp float;
+      uniform vec2 R; uniform float T, S, A, P;
       float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
         return mix(mix(h1(i), h1(i+vec2(1,0)), f.x), mix(h1(i+vec2(0,1)), h1(i+vec2(1,1)), f.x), f.y); }
@@ -273,14 +262,15 @@
         float k = S*(1. + .9*smoothstep(.12, .9, T));                       // you move into the light
         vec2 p = px/k, c = p - vec2(-.04, -.07);
         float g = 1. + 1.1*grow;
-        float I = 0.;
+        float I = 0., ap = smoothstep(.45, 1., A);   // A: the icon appearing out of the dark (1 = fully there)
         I += ribbon(c, 1.20, -.55, .25, .006, .27, 1.5 + 2.5*grow, .40, 1.)*1.7*g;
         I += ribbon(c, .62, -.38, .0, .007, .17, 1.0 + 2.*grow, .45, 4.)*1.0*g;
         I += ribbon(c, 3.55, .95, -.3, .007, .22, .9 + 2.*grow, .5, 9.)*1.35*g;
         I += ribbon(c, 1.85, .55, .0, .010, .50, .9 + 1.5*grow, .8, 13.)*.55*g;
         I += ribbon(c, -.95, -.6, .0, .010, .30, .28 + .8*grow, .7, 17.)*.35*g;
+        I *= ap;
         float r = length(c);
-        I += (exp(-r*26.)*2.2 + exp(-r*8.)*.6 + exp(-r*3.)*.18)*(1. + flare*3.) + exp(-r*1.4)*flare*.9;
+        I += (1. + P*.45)*(exp(-r*26.)*2.2 + exp(-r*8.)*.6 + exp(-r*3.)*.18)*(1. + flare*3.) + exp(-r*1.4)*flare*.9;
         float hz = fbm(p*2.2 + 5.);
         vec3 bg = mix(vec3(.002, .006, .020), vec3(.008, .022, .070), smoothstep(.9, -.2, p.y - p.x*.6))*(.75 + .5*hz);
         bg += vec3(.02, .05, .17)*exp(-length(c*vec2(.8, 1.2))*2.6)*.7;
@@ -291,9 +281,12 @@
         // while it is still the icon, it carries the icon's own vignette; it fades as the window opens
         col *= mix(1. - .62*smoothstep(.35, .95, length(px/S)), 1. - .45*smoothstep(.5, 1.3, length(px/R.y)), open);
         // the icon's window: a rounded square that opens until there is no edge left
-        float hw = mix(S*.5, max(R.x, R.y)*.8, open);
+        float hw = mix(S*.5*smoothstep(.3, 1., A), max(R.x, R.y)*.8, open);
         float d = sdRB(px, vec2(hw), hw*2.*.225*(1. - open));
         col = mix(vec3(.008, .02, .059), col, smoothstep(1., -1., d));
+        // before the icon is there: only a small light, breathing in the dark
+        float rr = length(px/S - vec2(-.04, -.07));
+        col += (vec3(.55, .62, 1.)*exp(-rr*7.)*.5 + vec3(1., .98, .95)*exp(-rr*30.)*.9)*smoothstep(0., .35, A)*(1. - smoothstep(.55, 1., A))*(1. + P*.3);
         // the flood: the heart opens until its light fills everything, silver at the centre, deep blue at the edge
         float fr = 2.6*flood*flood*(3. - 2.*flood), ds = length(px/R.y - c*0. - (vec2(-.04, -.07)*k)/R.y);
         float glare = smoothstep(fr, fr*.1, ds)*smoothstep(0., .08, flood);
@@ -302,93 +295,81 @@
         col += (h1(gl_FragCoord.xy + T*61.) - .5)*.02*(1. - glare);
         gl_FragColor = vec4(col, 1.);
       }`;
-      const mk = (t, src) => { const sh = gl.createShader(t); gl.shaderSource(sh, src); gl.compileShader(sh); return sh; };
-      const pr = gl.createProgram(); gl.attachShader(pr, mk(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
-      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { setTimeout(end, 300); }
-      else {
-        gl.useProgram(pr);
-        const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-        const lp = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
-        const uR = gl.getUniformLocation(pr, "R"), uT = gl.getUniformLocation(pr, "T"), uS = gl.getUniformLocation(pr, "S");
-        gl.uniform2f(uR, W, H); gl.uniform1f(uS, 104 * dpr);   // 104 px: the size of the icon on the launch screen
-        const DUR = 3300, t0 = performance.now(); let ended = false;
-        const step = (now) => { const T = Math.min(1, (now - t0) / DUR);
-          gl.uniform1f(uT, T); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-          if (T >= 0.995 && !ended) { ended = true; end(); }
-          if (T < 1) requestAnimationFrame(step); };
-        if (window.BJ_introAt != null) { const T = window.BJ_introAt; gl.uniform1f(uT, T); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
-        else requestAnimationFrame(step);
-      }
-    }
-  } else intro?.remove();
-
-  /* ---------- The same light, born from a point on the page (the oneside star): it pours out, fills the screen, and fades ---------- */
-  window.BJ_lightBurst = (x, y, onEnd) => {
-    const cv = document.createElement("canvas"); cv.className = "light-burst"; document.body.appendChild(cv);
-    const gl = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false });
-    const fin = () => { cv.remove(); onEnd && onEnd(); };
-    if (!gl) { fin(); return; }
+  // one opening, used twice: when the site starts, and when the oneside star is touched
+  const makeOpening = (cv) => {
+    const gl = cv.getContext("webgl", { alpha: false, antialias: false, premultipliedAlpha: false });
+    if (!gl) return null;
     const dpr = Math.min(devicePixelRatio || 1, 1.5), W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr);
     cv.width = W; cv.height = H; gl.viewport(0, 0, W, H);
-    const FS = `precision highp float;
-    uniform vec2 R, O; uniform float T, S;
-    float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-    float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
-      return mix(mix(h1(i), h1(i+vec2(1,0)), f.x), mix(h1(i+vec2(0,1)), h1(i+vec2(1,1)), f.x), f.y); }
-    float fbm(vec2 p){ float v = 0., a = .5; for (int i = 0; i < 5; i++){ v += a*n2(p); p = p*2.07 + vec2(3.1, 7.7); a *= .5; } return v; }
-    float ribbon(vec2 p, float ang, float k2, float w0, float spread, float len, float soft, float seed){
-      vec2 d = vec2(cos(ang), sin(ang)), n = vec2(-d.y, d.x);
-      float s = dot(p, d); if (s < -.02) return 0.;
-      float dn = 1. + s*.9, cq = k2*s*s/dn, sl = k2*(2.*s + .9*s*s)/(dn*dn);
-      float q = (dot(p, n) - cq)/sqrt(1. + sl*sl);
-      float w = max(w0 + s*spread, w0*.6);
-      float fall = exp(-s/len)*smoothstep(-.02, .03, s);
-      float body = exp(-pow(max(q, 0.)/(w*soft), 2.))*exp(-pow(min(q, 0.)/w, 2.));
-      float rim = exp(-pow(q/(w*.22 + .004), 2.));
-      float st = fbm(vec2(q/w*1.6 + seed, s*1.4 + seed)), fib = fbm(vec2(q/w*9. + seed*2., s*2.2));
-      return (body*(.35 + .55*st)*(.55 + .7*fib) + rim*.55)*pow(w0/w, .3)*fall*(1. + exp(-s*6.)*.35);
-    }
-    void main(){
-      vec2 px = gl_FragCoord.xy - .5*R - O;
-      float grow = smoothstep(.0, .55, T), flare = smoothstep(.25, .6, T), flood = smoothstep(.5, .78, T), gone = smoothstep(.8, 1., T);
-      vec2 c = px/S;
-      float L = .25 + grow*2.4, g = 1. + 1.1*grow;
-      float I = 0.;
-      I += ribbon(c, 1.20, -.55, .006, .27, 1.5*L, .40, 1.)*1.7*g;
-      I += ribbon(c, .62, -.38, .007, .17, 1.0*L, .45, 4.)*1.0*g;
-      I += ribbon(c, 3.55, .95, .007, .22, .9*L, .5, 9.)*1.35*g;
-      I += ribbon(c, 1.85, .55, .010, .50, .9*L, .8, 13.)*.55*g;
-      I += ribbon(c, -.95, -.6, .010, .30, .28*L, .7, 17.)*.35*g;
-      float r = length(c);
-      I += (exp(-r*26.)*2.2 + exp(-r*8.)*.6)*(1. + flare*3.) + exp(-r*1.4)*flare*.9;
-      vec3 col = 1. - exp(-I*vec3(.26, .55, 1.6));
-      col = mix(col, vec3(1.), smoothstep(.9, 3.2, I)*.75);
-      col += vec3(1., .80, .62)*exp(-r*16.)*.38*(.5 + flare);
-      float a = clamp(max(col.r, max(col.g, col.b))*1.15, 0., 1.);
-      // the flood: the light fills the screen, silver at its heart, deep blue toward the edges
-      float ds = length(px/R.y), fr = 2.6*flood*flood*(3. - 2.*flood);
-      float glare = smoothstep(fr, fr*.1, ds)*smoothstep(0., .08, flood);
-      vec3 lc = mix(vec3(.94, .95, 1.), vec3(.10, .16, .52), smoothstep(.02, .75, ds));
-      col = mix(col, lc, glare); a = mix(a, 1., glare);
-      a *= 1. - gone; col *= 1. - gone;
-      gl_FragColor = vec4(col, a);
-    }`;
     const mk = (t, src) => { const sh = gl.createShader(t); gl.shaderSource(sh, src); gl.compileShader(sh); return sh; };
-    const pr = gl.createProgram(); gl.attachShader(pr, mk(gl.VERTEX_SHADER, "attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }")); gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
-    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { fin(); return; }
+    const pr = gl.createProgram(); gl.attachShader(pr, mk(gl.VERTEX_SHADER, "attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }")); gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, OPEN_FS)); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
     gl.useProgram(pr);
     const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const lp = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
-    gl.uniform2f(gl.getUniformLocation(pr, "R"), W, H);
-    gl.uniform2f(gl.getUniformLocation(pr, "O"), (x - innerWidth / 2) * dpr, (innerHeight / 2 - y) * dpr);
-    gl.uniform1f(gl.getUniformLocation(pr, "S"), 104 * dpr);
-    const uT = gl.getUniformLocation(pr, "T"), DUR = 3000, t0 = performance.now();
-    if (window.BJ_burstAt != null) { gl.uniform1f(uT, window.BJ_burstAt); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); return; }
-    const step = (now) => { const T = Math.min(1, (now - t0) / DUR);
-      gl.uniform1f(uT, T); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      if (T < 1) requestAnimationFrame(step); else fin(); };
+    const u = (n) => gl.getUniformLocation(pr, n);
+    gl.uniform2f(u("R"), W, H); gl.uniform1f(u("S"), 104 * dpr);   // 104 px: the size of the icon on the launch screen
+    const uT = u("T"), uA = u("A"), uP = u("P");
+    return (T, A = 1, P = 0) => { gl.uniform1f(uT, T); gl.uniform1f(uA, A); gl.uniform1f(uP, P); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+  };
+  const playOpening = (draw, onEnd, DUR = 3300) => {
+    const t0 = performance.now(); let ended = false;
+    const step = (now) => { const T = Math.min(1, (now - t0) / DUR); draw(T);
+      if (T >= 0.995 && !ended) { ended = true; onEnd(); }
+      if (T < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   };
+
+  /* ---------- Opening: it begins exactly where the app icon was. The icon's light wakes, its ribbons of light pour
+     out past its edges and fill the screen, the heart flares, and the site is born from that light. ---------- */
+  const intro = $(".opening");
+  if (document.documentElement.classList.contains("open-on") && intro) {
+    try { sessionStorage.setItem("bj-open", "1"); } catch {}
+    const end = () => { intro.classList.add("out"); document.documentElement.classList.add("open-out"); setTimeout(() => intro.remove(), 1300); };
+    const cv = document.createElement("canvas"); intro.appendChild(cv);
+    const draw = makeOpening(cv);
+    if (!draw) setTimeout(end, 300);
+    else if (window.BJ_introAt != null) draw(window.BJ_introAt);
+    else playOpening(draw, end);
+  } else intro?.remove();
+
+  /* ---------- The oneside star: everything goes dark, a small light appears and becomes the icon;
+     touch it, and the opening plays again, exactly as when the site began. ---------- */
+  window.BJ_openingAgain = ({ onTap, onEnd } = {}) => {
+    const ov = document.createElement("div"); ov.className = "opening-again"; document.body.appendChild(ov);
+    const cv = document.createElement("canvas"); ov.appendChild(cv);
+    const hint = document.createElement("div"); hint.className = "oa-hint"; hint.textContent = t("bang.touch") || "Touch the light"; ov.appendChild(hint);
+    const stop = (e) => e.preventDefault(), keys = (e) => { if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(e.key)) e.preventDefault(); };
+    addEventListener("wheel", stop, { passive: false }); addEventListener("touchmove", stop, { passive: false }); addEventListener("keydown", keys);
+    const release = () => { removeEventListener("wheel", stop); removeEventListener("touchmove", stop); removeEventListener("keydown", keys); };
+    const draw = makeOpening(cv);
+    requestAnimationFrame(() => ov.classList.add("dark"));
+    if (!draw) { setTimeout(() => { ov.remove(); release(); onEnd && onEnd(); }, 1200); return; }
+    draw(0, 0);
+    const at = window.BJ_againAt;   // testing: [A] or [1, T]
+    if (at) { draw(at[1] || 0, at[0]); return; }
+    let waiting = false, raf = 0;
+    setTimeout(() => {   // the dark has settled: a light appears, and gathers into the icon
+      const a0 = performance.now();
+      const appear = (now) => {
+        const A = Math.min(1, (now - a0) / 2200), e = A * A * (3 - 2 * A);
+        const P = A >= 1 ? .5 + .5 * Math.sin((now - a0 - 2200) / 620) : 0;
+        draw(0, e, P);
+        if (A >= 1 && !waiting) { waiting = true; hint.classList.add("on"); }
+        raf = requestAnimationFrame(appear);
+      };
+      raf = requestAnimationFrame(appear);
+    }, 1200);
+    const go = (e) => {
+      if (!waiting) return; waiting = false; e && e.preventDefault();
+      removeEventListener("pointerdown", go); removeEventListener("keydown", key);
+      cancelAnimationFrame(raf); hint.classList.remove("on"); onTap && onTap();
+      playOpening(draw, () => { ov.classList.add("out"); release(); setTimeout(() => { ov.remove(); onEnd && onEnd(); }, 1150); });
+    };
+    const key = (e) => { if (e.key === "Enter" || e.key === " ") go(e); };
+    setTimeout(() => { addEventListener("pointerdown", go); addEventListener("keydown", key); }, 400);
+  };
+
   window.BJ_introFrame = null;
 
   /* ---------- Voices: a breathing equaliser made of points of light ---------- */

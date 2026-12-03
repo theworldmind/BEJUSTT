@@ -578,17 +578,15 @@
         });
       } catch {}
     };
-    // a touch on the star: the opening's light is born from it, fills the screen, and returns you where you were
+    // a touch on the star: everything goes dark, a light appears and becomes the icon; touch it and the opening plays again
     const bang = () => {
-      if (busy) return; busy = true; acted = true;
-      const star = $(".os-big", big), r = star.getBoundingClientRect();
-      bloom(); haptic(10);
+      if (busy) return; busy = true; acted = true; haptic(8);
       const done = () => {
         busy = false;
         const btn = $("#join .btn-accent, .join .btn-accent");
         if (btn) { btn.classList.remove("called"); void btn.offsetWidth; btn.classList.add("called"); setTimeout(() => btn.classList.remove("called"), 2200); }
       };
-      if (window.BJ_lightBurst && !reduce) window.BJ_lightBurst(r.left + r.width / 2, r.top + r.height / 2, done); else done();
+      if (window.BJ_openingAgain && !reduce) window.BJ_openingAgain({ onTap: () => { bloom(); haptic(14); }, onEnd: done }); else done();
     };
     big.addEventListener("click", bang);
     big.setAttribute("role", "button"); big.setAttribute("tabindex", "0"); big.setAttribute("aria-label", "oneside");
