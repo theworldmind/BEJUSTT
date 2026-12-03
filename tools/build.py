@@ -392,7 +392,7 @@ def build():
         f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
     # service worker: makes Bejustt installable in one tap and keeps it fast offline
     (ROOT / "sw.js").write_text(SW.replace("__V__", V))
-    (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}sitemap.xml\n")
+    (ROOT / "robots.txt").write_text(f"User-agent: *\nDisallow: /studio/\nSitemap: {SITE}sitemap.xml\n")
 
 
 if __name__ == "__main__":
