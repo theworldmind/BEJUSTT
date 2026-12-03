@@ -32,7 +32,7 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(caches.match(r).then((m) => { const f = fetch(r, { cache: "no-cache" }).then(put).catch(() => m); return m || f; }));
 });
 """
-V = "72"  # bump to refresh browser caches after a change
+V = "73"  # bump to refresh browser caches after a change
 ROOT = Path(__file__).resolve().parent.parent
 LANGS = ["en", "tr", "fr", "it", "es", "de", "uk", "ro"]
 
@@ -51,7 +51,7 @@ PAGES = [
     ("voices.html", "voices/index.html", "../", "title.int", "Interviews — Bejustt",
      "Interviews, podcast and video talks with young lawyers, academics and researchers.", "voices"),
     ("about.html", "about/index.html", "../", "title.about", "About — Bejustt",
-     "Bejustt is a legal community of law students, founded by Berkay Torun, a law student at Ankara Hacı Bayram Veli University.", "about"),
+     "Bejustt is a legal community of law students from different countries: a magazine, interviews and a community without borders.", "about"),
     ("dictionary.html", "dictionary/index.html", "../", "title.dict", "Legal dictionary — Bejustt",
      "Key legal terms in English, Turkish, French, Italian, Spanish, German, Ukrainian and Romanian.", "dict"),
     ("principles.html", "principles/index.html", "../", "title.princ", "Editorial principles — Bejustt",

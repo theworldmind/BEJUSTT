@@ -143,7 +143,7 @@
 
   // if the bar gets crowded in a longer language, the app button keeps only its short word
   const fit = () => { const n = $(".nav"), lg = $(".nav-logo"), ln = $(".nav-links"); if (!n || !lg || !ln || innerWidth <= 760) return;
-    n.classList.remove("compact"); if (lg.getBoundingClientRect().right > ln.getBoundingClientRect().left - 10) n.classList.add("compact"); };
+    n.classList.remove("compact"); if (lg.getBoundingClientRect().right > ln.getBoundingClientRect().left - 10 || n.scrollWidth > n.clientWidth + 1 || [...n.children].some((c) => c.getBoundingClientRect().right > innerWidth)) n.classList.add("compact"); };
   addEventListener("resize", fit);
 
   const reduceM = matchMedia("(prefers-reduced-motion: reduce)").matches;
