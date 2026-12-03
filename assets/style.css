@@ -1844,7 +1844,7 @@ html.open-on:not(.open-out) main, html.open-on:not(.open-out) .nav { animation: 
 /* the continent arrives out of a glow of nebula light */
 .map-stage { --g: 0; }
 .map-stage::before { content: ""; position: absolute; inset: -12% -8%; z-index: -1; pointer-events: none; border-radius: 50%;
-  background: radial-gradient(50% 46% at 50% 54%, rgba(3,6,24,.62), rgba(4,8,30,.35) 50%, transparent 74%);
+  background: radial-gradient(52% 48% at 50% 52%, rgba(2,5,20,.8), rgba(3,7,26,.5) 52%, transparent 76%);
   opacity: calc(.4 + var(--g) * .6); transform: scale(calc(.55 + var(--g) * .45)); filter: blur(30px); }
 
 /* Instagram, dressed for the night: the profile header is trimmed away, only the posts remain, framed */

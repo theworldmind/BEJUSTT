@@ -235,7 +235,7 @@
   /* ---------- Opening: it begins exactly where the app icon was. The icon's light wakes, its ribbons of light pour
      out past its edges and fill the screen, the heart flares, and the site is born from that light. ---------- */
   const OPEN_FS = `precision highp float;
-      uniform vec2 R; uniform float T, S, A, P;
+      uniform vec2 R; uniform float T, S, A, P, M;   // M = 1: born from a point in the dark (the oneside star), no icon
       float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
         return mix(mix(h1(i), h1(i+vec2(1,0)), f.x), mix(h1(i+vec2(0,1)), h1(i+vec2(1,1)), f.x), f.y); }
@@ -257,26 +257,27 @@
       float sdRB(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
       void main(){
         vec2 px = gl_FragCoord.xy - .5*R;
-        float open = smoothstep(.10, .62, T); open = open*open*(3. - 2.*open);
+        float open = smoothstep(.10, .62, T); open = open*open*(3. - 2.*open); open = max(open, M);
         float grow = smoothstep(.30, .85, T), flare = smoothstep(.50, .82, T), flood = smoothstep(.74, .99, T);
         float k = S*(1. + .9*smoothstep(.12, .9, T));                       // you move into the light
         vec2 p = px/k, c = p - vec2(-.04, -.07);
-        float g = 1. + 1.1*grow;
+        float g = 1. + 1.1*grow, Lm = mix(1., .08 + 1.25*smoothstep(.0, .6, T), M);
         float I = 0., ap = smoothstep(.45, 1., A);   // A: the icon appearing out of the dark (1 = fully there)
-        I += ribbon(c, 1.20, -.55, .25, .006, .27, 1.5 + 2.5*grow, .40, 1.)*1.7*g;
-        I += ribbon(c, .62, -.38, .0, .007, .17, 1.0 + 2.*grow, .45, 4.)*1.0*g;
-        I += ribbon(c, 3.55, .95, -.3, .007, .22, .9 + 2.*grow, .5, 9.)*1.35*g;
-        I += ribbon(c, 1.85, .55, .0, .010, .50, .9 + 1.5*grow, .8, 13.)*.55*g;
-        I += ribbon(c, -.95, -.6, .0, .010, .30, .28 + .8*grow, .7, 17.)*.35*g;
+        I += ribbon(c, 1.20, -.55, .25, .006, .27, (1.5 + 2.5*grow)*Lm, .40, 1.)*1.7*g;
+        I += ribbon(c, .62, -.38, .0, .007, .17, (1.0 + 2.*grow)*Lm, .45, 4.)*1.0*g;
+        I += ribbon(c, 3.55, .95, -.3, .007, .22, (.9 + 2.*grow)*Lm, .5, 9.)*1.35*g;
+        I += ribbon(c, 1.85, .55, .0, .010, .50, (.9 + 1.5*grow)*Lm, .8, 13.)*.55*g;
+        I += ribbon(c, -.95, -.6, .0, .010, .30, (.28 + .8*grow)*Lm, .7, 17.)*.35*g;
         I *= ap;
         float r = length(c);
-        I += (1. + P*.45)*(exp(-r*26.)*2.2 + exp(-r*8.)*.6 + exp(-r*3.)*.18)*(1. + flare*3.) + exp(-r*1.4)*flare*.9;
+        I += mix(1., A*A, M)*(1. + P*.45)*(exp(-r*26.)*2.2 + exp(-r*8.)*.6 + exp(-r*3.)*.18)*(1. + flare*3.) + exp(-r*1.4)*flare*.9;
         float hz = fbm(p*2.2 + 5.);
         vec3 bg = mix(vec3(.002, .006, .020), vec3(.008, .022, .070), smoothstep(.9, -.2, p.y - p.x*.6))*(.75 + .5*hz);
         bg += vec3(.02, .05, .17)*exp(-length(c*vec2(.8, 1.2))*2.6)*.7;
         vec3 col = 1. - exp(-I*vec3(.26, .55, 1.6));
         col = mix(col, vec3(1.), smoothstep(.9, 3.2, I)*.75);
         col += vec3(1., .80, .62)*exp(-r*16.)*.38*(1. + flare);
+        bg = mix(bg, vec3(.008, .02, .059), M*(1. - smoothstep(.3, .9, T)));
         col = bg*(1. - col) + col;
         // while it is still the icon, it carries the icon's own vignette; it fades as the window opens
         col *= mix(1. - .62*smoothstep(.35, .95, length(px/S)), 1. - .45*smoothstep(.5, 1.3, length(px/R.y)), open);
@@ -286,7 +287,7 @@
         col = mix(vec3(.008, .02, .059), col, smoothstep(1., -1., d));
         // before the icon is there: only a small light, breathing in the dark
         float rr = length(px/S - vec2(-.04, -.07));
-        col += (vec3(.55, .62, 1.)*exp(-rr*7.)*.5 + vec3(1., .98, .95)*exp(-rr*30.)*.9)*smoothstep(0., .35, A)*(1. - smoothstep(.55, 1., A))*(1. + P*.3);
+        col += (vec3(.55, .62, 1.)*exp(-rr*7.)*.5*(1. - M*.6) + vec3(1., .98, .95)*exp(-rr*30.)*.9*(1. - M*.45))*smoothstep(0., .35, A)*(1. - smoothstep(.55, 1., A))*(1. + P*.35);
         // the flood: the heart opens until its light fills everything, silver at the centre, deep blue at the edge
         float fr = 2.6*flood*flood*(3. - 2.*flood), ds = length(px/R.y - c*0. - (vec2(-.04, -.07)*k)/R.y);
         float glare = smoothstep(fr, fr*.1, ds)*smoothstep(0., .08, flood);
@@ -309,8 +310,8 @@
     const lp = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
     const u = (n) => gl.getUniformLocation(pr, n);
     gl.uniform2f(u("R"), W, H); gl.uniform1f(u("S"), 104 * dpr);   // 104 px: the size of the icon on the launch screen
-    const uT = u("T"), uA = u("A"), uP = u("P");
-    return (T, A = 1, P = 0) => { gl.uniform1f(uT, T); gl.uniform1f(uA, A); gl.uniform1f(uP, P); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+    const uT = u("T"), uA = u("A"), uP = u("P"), uM = u("M"); gl.uniform1f(uM, 0);
+    return (T, A = 1, P = 0, M = 0) => { gl.uniform1f(uT, T); gl.uniform1f(uA, A); gl.uniform1f(uP, P); gl.uniform1f(uM, M); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
   };
   const playOpening = (draw, onEnd, DUR = 3300) => {
     const t0 = performance.now(); let ended = false;
@@ -345,16 +346,18 @@
     const draw = makeOpening(cv);
     requestAnimationFrame(() => ov.classList.add("dark"));
     if (!draw) { setTimeout(() => { ov.remove(); release(); onEnd && onEnd(); }, 1200); return; }
-    draw(0, 0);
+    const G = .4;   // how far the light comes before you touch it: a glimmer, never the icon
+    const dm = (T, A, P) => draw(T, A, P, 1);
+    dm(0, 0, 0);
     const at = window.BJ_againAt;   // testing: [A] or [1, T]
-    if (at) { draw(at[1] || 0, at[0]); return; }
+    if (at) { dm(at[1] || 0, at.length > 1 ? at[0] : at[0]*G, 0); return; }
     let waiting = false, raf = 0;
     setTimeout(() => {   // the dark has settled: a light appears, and gathers into the icon
       const a0 = performance.now();
       const appear = (now) => {
-        const A = Math.min(1, (now - a0) / 2200), e = A * A * (3 - 2 * A);
-        const P = A >= 1 ? .5 + .5 * Math.sin((now - a0 - 2200) / 620) : 0;
-        draw(0, e, P);
+        const A = Math.min(1, (now - a0) / 2600), e = A * A * (3 - 2 * A);
+        const P = A >= 1 ? .5 + .5 * Math.sin((now - a0 - 2600) / 700) : 0;
+        dm(0, e * G, P);
         if (A >= 1 && !waiting) { waiting = true; hint.classList.add("on"); }
         raf = requestAnimationFrame(appear);
       };
@@ -364,7 +367,7 @@
       if (!waiting) return; waiting = false; e && e.preventDefault();
       removeEventListener("pointerdown", go); removeEventListener("keydown", key);
       cancelAnimationFrame(raf); hint.classList.remove("on"); onTap && onTap();
-      playOpening(draw, () => { ov.classList.add("out"); release(); setTimeout(() => { ov.remove(); onEnd && onEnd(); }, 1150); });
+      playOpening((T) => dm(T, Math.min(1, G + T*5.), 0), () => { ov.classList.add("out"); release(); setTimeout(() => { ov.remove(); onEnd && onEnd(); }, 1150); });
     };
     const key = (e) => { if (e.key === "Enter" || e.key === " ") go(e); };
     setTimeout(() => { addEventListener("pointerdown", go); addEventListener("keydown", key); }, 400);

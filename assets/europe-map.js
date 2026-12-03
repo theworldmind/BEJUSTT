@@ -22,6 +22,19 @@
     for (const c of caps) { const dx = x - c.x, dy = y - c.y, d2 = dx * dx + dy * dy, s2 = c.c ? 2.6 : 1.1; if (d2 < 30) g += (c.c ? 0.9 : 0.55) * Math.exp(-d2 / s2); }
     glow[i] = Math.min(1, g);
   }
+  // the coastline: dots with few neighbours are the edge of the land; they are drawn a little brighter, so Europe has a crisp outline
+  const coast = new Float32Array(N), south = new Float32Array(N);
+  {
+    let sp = 1e9; for (let j = 1; j < Math.min(N, 400); j++) { const dx = D.dots[0] - D.dots[j * 2], dy = D.dots[1] - D.dots[j * 2 + 1]; const d = Math.hypot(dx, dy); if (d > 1e-4) sp = Math.min(sp, d); }
+    const cell = sp * 1.05, key = (x, y) => Math.round(x / cell) + "," + Math.round(y / cell), grid = new Map();
+    for (let i = 0; i < N; i++) { const k = key(D.dots[i * 2], D.dots[i * 2 + 1]); (grid.get(k) || grid.set(k, []).get(k)).push(i); }
+    for (let i = 0; i < N; i++) {
+      const x = D.dots[i * 2], y = D.dots[i * 2 + 1], gx = Math.round(x / cell), gy = Math.round(y / cell); let n = 0;
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const l = grid.get((gx + a) + "," + (gy + b)); if (l) for (const j of l) if (j !== i && Math.hypot(D.dots[j * 2] - x, D.dots[j * 2 + 1] - y) < sp * 1.6) n++; }
+      coast[i] = n < 6 ? 1 : n < 8 ? .4 : 0;
+      south[i] = Math.min(1, Math.max(0, (y + 19) / 8));            // Africa melts away; Europe stays the subject
+    }
+  }
   // ripples of light: from a tap, or now and then from a capital we talk with
   const ripples = [];
   const crest = new Float32Array(N);
@@ -83,7 +96,7 @@
       const ex = Math.min(mxp + 26, 28 - mxp) / 9, ey = Math.min(myp + 24, 22 - myp) / 7;
       const ef = Math.min(1, Math.max(0, Math.min(ex, ey)));
       if (ef < 0.04) continue;
-      const fade = ef * ef * (3 - 2 * ef);
+      const fade = ef * ef * (3 - 2 * ef) * south[i] * south[i];
       const near = 1 - (sz[i] - zmin) / zr;
       let boost = 0;
       for (const rp of ripples) {
@@ -92,13 +105,19 @@
       }
       const lit = sst(dly[i], dly[i] + 0.14, gather), cr = Math.exp(-Math.pow((gather - dly[i] - 0.05) / 0.06, 2)) * (gather < 0.995 ? 1 : 0);
       crest[i] = cr;
-      const v = Math.min(0.999, (near * 0.5 + glow[i] * 0.55 + Math.min(1, boost) * 0.5) * fade * lit + cr * 0.28 * fade + 0.05 * fade * (1 - lit));
+      const shim = reduce ? 0 : 0.06 * Math.sin(T * 1.3 + mxp * 1.7 + myp * 2.3);    // the land breathes, very slightly
+      const v = Math.min(0.999, (near * 0.32 + glow[i] * 0.6 + coast[i] * 0.3 + shim + Math.min(1, boost) * 0.5) * fade * lit + cr * 0.18 * fade + 0.04 * fade * (1 - lit));
       buckets[(v * B) | 0].push(i);
     }
-    const base = S * 0.085;
+    const base = S * 0.072;
+    if (!light) {   // under the dots, the land itself glows softly, like a continent seen at night through thin air
+      ctx.fillStyle = "rgba(90,110,230,.045)"; ctx.beginPath();
+      for (let b = 2; b < B; b++) for (const i of buckets[b]) { const r = base * 3.2 * (F / (F + sz[i])); ctx.moveTo(sx[i] + r, sy[i]); ctx.arc(sx[i], sy[i], r, 0, 6.2832); }
+      ctx.fill();
+    }
     for (let b = 0; b < B; b++) {
       const v = (b + 0.5) / B, a = light ? 0.12 + v * 0.6 : 0.03 + v * 0.95;
-      ctx.fillStyle = `rgba(${ink},${a.toFixed(3)})`;
+      ctx.fillStyle = light ? `rgba(${ink},${a.toFixed(3)})` : `rgba(${Math.round(200 + v * 55)},${Math.round(208 + v * 47)},255,${a.toFixed(3)})`;
       ctx.beginPath();
       for (const i of buckets[b]) {
         const r = Math.max(0.55, base * (F / (F + sz[i])) * (0.9 + v * 0.25)) * (1 + crest[i] * 0.3);
@@ -116,13 +135,13 @@
       if (!c.arr) continue; ctx.globalAlpha = c.arr;
       if (c.k <= 0.2 || c.X < -60 || c.X > W + 60 || c.Y < -60 || c.Y > H + 60) continue;
       const breathe = reduce ? 1 : 0.88 + 0.12 * Math.sin(T * 0.9 + c.x * 0.7 + c.y);
-      const R = (c.c ? 2.3 : 1.15) * S * c.k * breathe * (1 + c.fl * 1.6);   // each city flares softly as the light reaches it
+      const R = (c.c ? 1.7 : 0.9) * S * c.k * breathe * (1 + c.fl * 1.2);   // each city flares softly as the light reaches it
       ctx.save(); ctx.translate(c.X, c.Y); ctx.scale(1, Math.max(0.3, ct));
       const g = ctx.createRadialGradient(0, 0, 0, 0, 0, R);
-      g.addColorStop(0, `rgba(${ink},${c.c ? 0.42 : 0.22})`); g.addColorStop(0.35, `rgba(${ink},${c.c ? 0.14 : 0.07})`); g.addColorStop(1, `rgba(${ink},0)`);
+      const hc = light ? ink : "150,170,255"; g.addColorStop(0, `rgba(${hc},${c.c ? 0.55 : 0.32})`); g.addColorStop(0.3, `rgba(${hc},${c.c ? 0.16 : 0.09})`); g.addColorStop(1, `rgba(${hc},0)`);
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R, 0, 6.2832); ctx.fill(); ctx.restore();
       const core = ctx.createRadialGradient(c.X, c.Y, 0, c.X, c.Y, (c.c ? 6 : 4) * Math.min(1.4, c.k));
-      core.addColorStop(0, `rgba(${ink},1)`); core.addColorStop(1, `rgba(${ink},0)`);
+      core.addColorStop(0, `rgba(${ink},1)`); core.addColorStop(.25, `rgba(${ink},.85)`); core.addColorStop(1, `rgba(${ink},0)`);
       ctx.fillStyle = core; ctx.beginPath(); ctx.arc(c.X, c.Y, (c.c ? 6 : 4) * Math.min(1.4, c.k) * (hover === c ? 1.6 : 1), 0, 6.2832); ctx.fill();
     }
     ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
