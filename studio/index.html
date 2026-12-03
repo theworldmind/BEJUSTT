@@ -5,92 +5,100 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <title>Bejustt Stüdyo</title>
-  <meta name="theme-color" content="#02050f">
-  <link rel="icon" type="image/png" href="../assets/favicon.png">
-  <style>
-    @font-face { font-family: "Inter Display"; src: url("../assets/fonts/InterDisplay-ExtraBold.woff") format("woff"); font-weight: 800; font-display: block; }
-    @font-face { font-family: "Inter"; src: url("../assets/fonts/Inter-Medium.woff") format("woff"); font-weight: 500; font-display: block; }
-    @font-face { font-family: "Inter"; src: url("../assets/fonts/Inter-SemiBold.woff") format("woff"); font-weight: 600; font-display: block; }
-    :root { color-scheme: dark; }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: #02050f; color: #eef2ff; font: 500 16px/1.4 Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-    .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 28px; max-width: 1180px; margin: 0 auto; padding: 28px 22px 60px; }
-    @media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } }
-    h1 { font: 800 28px/1.1 "Inter Display", Inter, sans-serif; letter-spacing: -.03em; margin: 0 0 4px; }
-    .lead { color: #9aa6c4; margin: 0 0 18px; font-size: 15px; }
-    .stage { position: sticky; top: 16px; align-self: start; display: grid; place-items: center; background: #050a1c; border-radius: 22px; padding: 16px; box-shadow: inset 0 0 0 1px rgba(160,180,255,.12); }
-    @media (max-width: 860px) { .stage { position: static; } }
-    #out { display: block; width: auto; max-width: 100%; max-height: 78vh; border-radius: 10px; box-shadow: 0 30px 80px -30px rgba(0,0,0,.9); }
-    .busy { position: absolute; top: 26px; right: 30px; font-size: 13px; color: #9aa6c4; opacity: 0; transition: opacity .3s; }
-    .busy.on { opacity: 1; }
-    form { display: grid; gap: 16px; }
-    fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
-    legend, label > span { font-size: 13px; font-weight: 600; color: #9aa6c4; margin-bottom: 6px; display: block; }
-    input[type=text], textarea { width: 100%; font: 500 16px/1.35 Inter, sans-serif; color: #fff; background: #0a1230; border: 0; border-radius: 14px; padding: 13px 14px; box-shadow: inset 0 0 0 1px rgba(160,180,255,.18); resize: vertical; }
-    input[type=text]:focus, textarea:focus { outline: none; box-shadow: inset 0 0 0 1.5px rgba(190,205,255,.7); }
-    .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: #0a1230; border-radius: 14px; padding: 4px; box-shadow: inset 0 0 0 1px rgba(160,180,255,.14); }
-    .seg input { position: absolute; opacity: 0; pointer-events: none; }
-    .seg label { text-align: center; padding: 10px 6px; border-radius: 10px; font-size: 14px; font-weight: 600; color: #b8c2dd; cursor: pointer; }
-    .seg input:checked + label { background: #fff; color: #050a16; }
-    .seg input:focus-visible + label { outline: 2px solid #9fb3ff; }
-    input[type=range] { width: 100%; accent-color: #c9d4ff; }
-    .row { display: flex; gap: 10px; align-items: center; }
-    .chk { display: flex; gap: 10px; align-items: center; font-size: 15px; cursor: pointer; }
-    .chk input { width: 20px; height: 20px; accent-color: #c9d4ff; }
-    .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
-    button { appearance: none; border: 0; cursor: pointer; font: 600 16px/1 Inter, sans-serif; padding: 16px; border-radius: 999px; }
-    .b1 { background: #fff; color: #050a16; } .b2 { background: #0a1230; color: #fff; box-shadow: inset 0 0 0 1px rgba(170,190,255,.3); }
-    button:disabled { opacity: .5; cursor: default; }
-    .fine { font-size: 13px; color: #7f8aa8; margin: 2px 0 0; }
-  </style>
+  <meta name="theme-color" content="#05061a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/studio-192.png">
+  <link rel="apple-touch-icon" href="../assets/studio-touch.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Stüdyo">
+  <link rel="stylesheet" href="studio.css?v=71">
 </head>
 <body>
-  <div class="wrap">
-    <div class="stage"><canvas id="out" width="2160" height="3840" aria-label="Önizleme"></canvas><span class="busy" id="busy">Çiziliyor…</span></div>
-    <div>
-      <h1>Bejustt Stüdyo</h1>
-      <p class="lead">Kendi temamızda 4K gönderi ve hikâye görseli. Görsel senin cihazında oluşur; hiçbir yere gönderilmez.</p>
-      <form id="f" autocomplete="off">
-        <fieldset><legend>Format</legend>
-          <div class="seg">
-            <input type="radio" name="fmt" id="fs" value="story" checked><label for="fs">Hikâye</label>
-            <input type="radio" name="fmt" id="fp" value="post"><label for="fp">Gönderi</label>
-            <input type="radio" name="fmt" id="fq" value="square"><label for="fq">Kare</label>
-          </div>
-        </fieldset>
-        <label><span>Üst satır (küçük)</span><input type="text" name="eye" value="Bejustt Dergisi"></label>
-        <label><span>Başlık</span><textarea name="title" rows="2">Geleceğin hukukçularının sesi</textarea></label>
-        <label><span>Metin (isteğe bağlı)</span><textarea name="body" rows="3">Farklı ülkelerden hukuk öğrencilerinin yazdığı dijital bir dergi.</textarea></label>
-        <fieldset><legend>Yazının yeri</legend>
-          <div class="seg">
-            <input type="radio" name="pos" id="pt" value="top"><label for="pt">Üst</label>
-            <input type="radio" name="pos" id="pm" value="mid"><label for="pm">Orta</label>
-            <input type="radio" name="pos" id="pb" value="bottom" checked><label for="pb">Alt</label>
-          </div>
-        </fieldset>
-        <fieldset><legend>Hizalama</legend>
-          <div class="seg">
-            <input type="radio" name="align" id="ac" value="center" checked><label for="ac">Ortalı</label>
-            <input type="radio" name="align" id="al" value="left"><label for="al">Sola</label>
-          </div>
-        </fieldset>
-        <fieldset><legend>Işığın kalbi</legend>
-          <div class="seg">
-            <input type="radio" name="heart" id="hu" value="up" checked><label for="hu">Yukarıda</label>
-            <input type="radio" name="heart" id="hc" value="mid"><label for="hc">Ortada</label>
-            <input type="radio" name="heart" id="hd" value="down"><label for="hd">Aşağıda</label>
-          </div>
-        </fieldset>
-        <label><span>Işığın büyüklüğü</span><input type="range" name="size" min="0.6" max="1.8" step="0.05" value="1.1"></label>
-        <label><span>Parlaklık</span><input type="range" name="gain" min="0.4" max="1.6" step="0.05" value="1"></label>
-        <label class="chk"><input type="checkbox" name="haze" checked> Nebula pusu</label>
-        <label class="chk"><input type="checkbox" name="stars" checked> Yıldızlar</label>
-        <label class="chk"><input type="checkbox" name="logo" checked> Logo ve @bejustt.law</label>
-        <div class="btns"><button type="button" class="b1" id="dl">PNG indir</button><button type="button" class="b2" id="sh">Paylaş / Kaydet</button></div>
-        <p class="fine">Hikâye 2160×3840, gönderi 2160×2700, kare 2160×2160 piksel. Başlıktaki noktalar otomatik kaldırılır; yazı hiçbir zaman kenarlara taşmaz.</p>
-      </form>
-    </div>
-  </div>
-  <script src="../assets/studio.js"></script>
+  <header class="top">
+    <img src="../assets/studio-192.png" alt="" width="34" height="34">
+    <div><b>Bejustt Stüdyo</b><small>Görseller senin cihazında oluşur, hiçbir yere gönderilmez</small></div>
+    <button type="button" class="install" id="install" hidden>Uygulamayı yükle</button>
+  </header>
+
+  <main class="wrap">
+    <section class="stage" aria-label="Önizleme">
+      <div class="frame"><canvas id="pv" aria-label="Önizleme"></canvas><span class="busy" id="busy">Çiziliyor…</span></div>
+      <div class="slides" id="slideTabs" hidden></div>
+      <p class="hint" id="hint"></p>
+    </section>
+
+    <form class="panel" id="f" autocomplete="off" onsubmit="return false">
+      <details open>
+        <summary>Şablon</summary>
+        <div class="chips" id="tpls" role="radiogroup" aria-label="Şablon"></div>
+      </details>
+
+      <details open>
+        <summary>Format</summary>
+        <div class="chips" id="fmts" role="radiogroup" aria-label="Format"></div>
+        <label class="row" id="nSlidesRow" hidden><span>Kare sayısı</span><input type="range" id="nSlides" min="2" max="10" value="4"><output id="nSlidesOut">4</output></label>
+      </details>
+
+      <details open>
+        <summary>Metinler</summary>
+        <label class="row"><span>Dil</span>
+          <select id="lang"><option value="tr">Türkçe</option><option value="en">English</option><option value="fr">Français</option><option value="it">Italiano</option><option value="es">Español</option><option value="de">Deutsch</option><option value="uk">Українська</option><option value="ro">Română</option></select>
+        </label>
+        <div id="fields"></div>
+      </details>
+
+      <details open>
+        <summary>Görsel</summary>
+        <div class="chips" id="scenes" role="radiogroup" aria-label="Arka plan"></div>
+        <label class="row"><span>Nebula</span><input type="range" id="haze" min="0" max="2" step="0.05" value="1"></label>
+        <div class="chips small" id="shapes" role="radiogroup" aria-label="Işığın biçimi"></div>
+        <label class="row"><span>Işığın büyüklüğü</span><input type="range" id="size" min="0.5" max="2" step="0.02" value="1.1"></label>
+        <label class="row"><span>Parlaklık</span><input type="range" id="gain" min="0.3" max="1.8" step="0.02" value="1"></label>
+        <label class="row"><span>Işığın açısı</span><input type="range" id="ang" min="-3.14" max="3.14" step="0.01" value="0"></label>
+        <label class="row"><span>Kalp yatay</span><input type="range" id="hx" min="-1.2" max="1.2" step="0.01" value="0"></label>
+        <label class="row"><span>Kalp dikey</span><input type="range" id="hy" min="-0.5" max="0.5" step="0.01" value="0.2"></label>
+        <label class="chk"><input type="checkbox" id="stars" checked> Yıldızlar</label>
+        <label class="chk"><input type="checkbox" id="logo" checked> Logo ve @bejustt.law</label>
+        <div class="seg2">
+          <button type="button" id="seed">Yeni varyasyon</button>
+          <button type="button" id="resetBg">Varsayılan ışık</button>
+        </div>
+        <div class="photo">
+          <label class="file"><input type="file" id="photo" accept="image/*"><span>Fotoğraf ekle</span></label>
+          <button type="button" id="photoX" hidden>Fotoğrafı kaldır</button>
+          <label class="chk" id="cutRow" hidden><input type="checkbox" id="cut"> Kişiyi arka plandan ayır</label>
+          <p class="fine" id="cutMsg"></p>
+        </div>
+      </details>
+
+      <details open>
+        <summary>Yazının yeri</summary>
+        <div class="chips small" id="poss" role="radiogroup" aria-label="Yazının yeri"></div>
+        <div class="chips small" id="aligns" role="radiogroup" aria-label="Hizalama"></div>
+      </details>
+
+      <div class="out">
+        <button type="button" class="b1" id="dl">PNG indir</button>
+        <button type="button" class="b2" id="share">Paylaş / Kaydet</button>
+        <button type="button" class="b2" id="zip8">8 dilde indir (ZIP)</button>
+        <button type="button" class="b2" id="zipSet" hidden>Tüm kapakları indir (ZIP)</button>
+        <button type="button" class="b2" id="pdf" hidden>Baskı PDF</button>
+        <button type="button" class="b2" id="video">Hareketli video</button>
+      </div>
+      <p class="fine" id="outMsg" role="status" aria-live="polite"></p>
+
+      <details>
+        <summary>Taslaklar</summary>
+        <div class="row"><input type="text" id="draftName" placeholder="Taslak adı"><button type="button" id="saveDraft">Kaydet</button></div>
+        <ul class="drafts" id="drafts"></ul>
+      </details>
+    </form>
+  </main>
+
+  <script src="../assets/i18n.js?v=71"></script>
+  <script src="../assets/i18n-p.js?v=71"></script>
+  <script src="../assets/map-data.js?v=71"></script>
+  <script src="../assets/studio.js?v=71"></script>
 </body>
 </html>

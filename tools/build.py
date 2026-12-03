@@ -15,7 +15,7 @@ from urllib.parse import urlparse
 SITE = "https://bejustt.org/"
 SW = r"""/* Bejustt service worker — v__V__ */
 const C = "bejustt-__V__";
-const CORE = ["./", "magazine/", "join/", "app/", "assets/style.css?v=__V__", "assets/site.js?v=__V__", "assets/i18n.js?v=__V__", "assets/depth.js?v=__V__"];
+const CORE = ["./", "magazine/", "join/", "app/", "studio/", "assets/style.css?v=__V__", "assets/site.js?v=__V__", "assets/i18n.js?v=__V__", "assets/depth.js?v=__V__"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(C).then((c) => c.addAll(CORE).catch(() => {})).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("message", (e) => { if (e.data === "skip") self.skipWaiting(); });
@@ -23,7 +23,7 @@ self.addEventListener("fetch", (e) => {
   const r = e.request, u = new URL(r.url); if (r.method !== "GET" || u.origin !== location.origin) return;
   const put = (res) => { if (res && res.ok) { const cp = res.clone(); caches.open(C).then((c) => c.put(r, cp)); } return res; };
   // the app's identity (manifest, icons): always fresh, so an installed app updates its icon by itself
-  if (/manifest\.webmanifest$|\/assets\/(icon|app-icon|apple-touch|favicon)[^/]*$/.test(u.pathname)) { e.respondWith(fetch(r, { cache: "no-cache" }).then(put).catch(() => caches.match(r))); return; }
+  if (/manifest\.webmanifest$|\/assets\/(icon|app-icon|apple-touch|favicon|studio-)[^/]*$/.test(u.pathname)) { e.respondWith(fetch(r, { cache: "no-cache" }).then(put).catch(() => caches.match(r))); return; }
   // pages: always the newest from the network; the cache is only for when there is no network
   if (r.mode === "navigate") { e.respondWith(fetch(r, { cache: "no-cache" }).then(put).catch(() => caches.match(r).then((m) => m || caches.match("./")))); return; }
   // versioned files never change: cache first
@@ -32,7 +32,7 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(caches.match(r).then((m) => { const f = fetch(r, { cache: "no-cache" }).then(put).catch(() => m); return m || f; }));
 });
 """
-V = "70"  # bump to refresh browser caches after a change
+V = "71"  # bump to refresh browser caches after a change
 ROOT = Path(__file__).resolve().parent.parent
 LANGS = ["en", "tr", "fr", "it", "es", "de", "uk", "ro"]
 
@@ -306,6 +306,14 @@ def article_list(arts, R):
   </section>
 """
 
+def articles_json(arts):
+    """A small list of the magazine's articles (the Studio turns them into carousels)."""
+    out = []
+    for a in arts:
+        q = re.search(r"^>\s*(.+)$", a["body"], re.M)
+        out.append({k: a.get(k, "") for k in ("slug", "title", "summary", "author", "about", "topic", "date", "lang")} | {"quote": q.group(1).strip() if q else ""})
+    (ROOT / "magazine" / "articles.json").write_text(_json.dumps(out, ensure_ascii=False, indent=1))
+
 def build_articles(arts):
     R = "../../"
     for a in arts:
@@ -377,6 +385,7 @@ def build():
         print("built", out)
 
     build_articles(arts)
+    articles_json(arts)
     # pages of articles that were removed
     keep = {a["slug"] for a in arts}
     for d in (ROOT / "magazine").iterdir():
@@ -411,6 +420,14 @@ def build():
     _fp(m)
     m["id"] = "./"
     mf.write_text(_j.dumps(m, indent=2, ensure_ascii=False) + "\n")
+    st = ROOT / "studio" / "index.html"
+    if st.exists():
+        st.write_text(re.sub(r'((?:studio\.css|studio\.js|i18n\.js|i18n-p\.js|map-data\.js))(\?v=\d+)?"', lambda m: m.group(1) + f'?v={V}"', st.read_text()))
+        sm = ROOT / "studio" / "manifest.webmanifest"; smj = _j.loads(sm.read_text())
+        for ic in smj.get("icons", []):
+            f = ROOT / ic["src"].split("?")[0].replace("../", "")
+            if f.exists(): ic["src"] = ic["src"].split("?")[0] + "?v=" + _hl.md5(f.read_bytes()).hexdigest()[:10]
+        sm.write_text(_j.dumps(smj, indent=2, ensure_ascii=False) + "\n")
     # service worker: makes Bejustt installable in one tap and keeps it fast offline
     (ROOT / "sw.js").write_text(SW.replace("__V__", V))
     (ROOT / "robots.txt").write_text(f"User-agent: *\nDisallow: /studio/\nSitemap: {SITE}sitemap.xml\n")
