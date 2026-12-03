@@ -1991,3 +1991,6 @@ html.arrive main { animation: arrive 1.1s cubic-bezier(.2,.7,.2,1) both; transfo
 .oa-hint { position: absolute; left: 0; right: 0; top: calc(50% + 92px); text-align: center; font: 500 14px/1 Inter, system-ui, sans-serif; letter-spacing: .02em; color: rgba(215,222,255,.7); opacity: 0; transition: opacity 1.4s ease; }
 .oa-hint.on { opacity: 1; animation: oaBreath 2.6s ease-in-out 1.4s infinite; }
 @keyframes oaBreath { 0%, 100% { opacity: .45; } 50% { opacity: .9; } }
+/* the Bejustt light, behind every page, at the screen's real resolution */
+.bj-light { position: fixed; left: 0; top: 0; width: 100vw; z-index: -9; pointer-events: none; mix-blend-mode: screen; opacity: 0; will-change: opacity, transform; }
+html[data-theme="light"] .bj-light { display: none; }

@@ -298,7 +298,7 @@
   const makeOpening = (cv) => {
     const gl = cv.getContext("webgl", { alpha: false, antialias: false, premultipliedAlpha: false });
     if (!gl) return null;
-    const dpr = Math.min(devicePixelRatio || 1, 1.5), W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr);
+    const dpr = Math.min(devicePixelRatio || 1, 2), W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr);
     cv.width = W; cv.height = H; gl.viewport(0, 0, W, H);
     const mk = (t, src) => { const sh = gl.createShader(t); gl.shaderSource(sh, src); gl.compileShader(sh); return sh; };
     const pr = gl.createProgram(); gl.attachShader(pr, mk(gl.VERTEX_SHADER, "attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }")); gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, OPEN_FS)); gl.linkProgram(pr);
