@@ -48,7 +48,9 @@
       c += (c * 1.3 + vec3(0.012, 0.016, 0.05)) * cl0 * uCur * 0.5; }
     // the sky answers you: where you touch, the gas lights up and slowly lets go; every action leaves a breath of light
     { vec2 tq = uv - uTap.xy; c += (c * 1.7 + vec3(0.018, 0.014, 0.06)) * exp(-dot(tq, tq) / 0.055) * uTap.z; }
-    c *= 1.0 + uPulse * 0.22 + uWarp * 0.35 + uEnd * 0.9;   // the end of every page is its brightest place
+    // the deeper you go, the brighter it gets, and it never dims on the way: the end of every page is a sky full of light
+    c *= 1.0 + uPulse * 0.22 + uWarp * 0.35 + uEnd * 1.05;
+    c += vec3(0.125, 0.165, 0.36) * uEnd * (0.85 + 0.3 * smoothstep(0.6, -0.4, uv.y));
 
     // the pale core the river flows from
     vec2 cp = uv - vec2(-0.06, -0.12) + m;
@@ -545,7 +547,7 @@
     const moved = !vKey || vKey[3] !== gKey || Math.abs(scr - vKey[0]) > 0.0004 || Math.abs(mx - vKey[1]) > 0.002 || Math.abs(my - vKey[2]) > 0.002;
     const fresh = busy || moved || veilAt < 0 || now - veilAt > 32;
     if (fresh) {
-      const endE = endS;
+      const endE = endS, glowS = Math.min(1, Math.max(0, jr) * 0.3 + endS * 0.7);
       if (light < 0.999) {   // the volume of gas
         gl.bindFramebuffer(gl.FRAMEBUFFER, volFb); gl.viewport(0, 0, VW, VH);
         gl.useProgram(vol.p); gl.bindBuffer(gl.ARRAY_BUFFER, quad);
@@ -561,13 +563,13 @@
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, volTex); gl.activeTexture(gl.TEXTURE0);
       if (fbOk && !busy) gl.bindFramebuffer(gl.FRAMEBUFFER, veilFb);
       gl.useProgram(veil.p); gl.uniform1i(veil.u.uVol, 1);
-      bjLight(jr, pulse, warp, light, reduce ? 0 : endS); lastEnd = endS;
+      bjLight(jr, pulse, warp, light, glowS); lastEnd = endS;
       gl.bindBuffer(gl.ARRAY_BUFFER, quad);
       const lp = gl.getAttribLocation(veil.p, "p");
       gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
       gl.uniform2f(veil.u.uRes, W, H); gl.uniform1f(veil.u.uTime, reduce ? 20 : zClock);
       gl.uniform1f(veil.u.uScroll, (scrollY / docH()) * 1.0 + sm * 0.05);
-      gl.uniform2f(veil.u.uMouse, mx, my); gl.uniform1f(veil.u.uCur, reduce ? 0 : cur * (1 - light)); gl.uniform1f(veil.u.uWarp, reduce ? 0 : warp); gl.uniform1f(veil.u.uPulse, reduce ? 0 : pulse); gl.uniform3f(veil.u.uTap, tapX, tapY, reduce ? 0 : tapS * (1 - light)); gl.uniform1f(veil.u.uLight, light); gl.uniform1f(veil.u.uFly, reduce ? 0.3 : jr * 0.9 + zClock * 0.0015); gl.uniform1f(veil.u.uEnd, reduce ? 0 : endS);
+      gl.uniform2f(veil.u.uMouse, mx, my); gl.uniform1f(veil.u.uCur, reduce ? 0 : cur * (1 - light)); gl.uniform1f(veil.u.uWarp, reduce ? 0 : warp); gl.uniform1f(veil.u.uPulse, reduce ? 0 : pulse); gl.uniform3f(veil.u.uTap, tapX, tapY, reduce ? 0 : tapS * (1 - light)); gl.uniform1f(veil.u.uLight, light); gl.uniform1f(veil.u.uFly, reduce ? 0.3 : jr * 0.9 + zClock * 0.0015); gl.uniform1f(veil.u.uEnd, glowS);
       gl.uniform1f(veil.u.uGN, gN); if (gN) { gl.uniform4fv(veil.u["uG[0]"], gArr); gl.uniform1fv(veil.u["uGR[0]"], gR); }
       gl.uniform1f(veil.u.uIg, wave); gl.uniform1f(veil.u.uDim, Math.max(dim, bdim)); gl.uniform1f(veil.u.uS, S); gl.uniform1f(veil.u.uR, Rv); gl.uniform1f(veil.u.uSw, Sw); gl.uniform1f(veil.u.uTh, Th); gl.uniform1f(veil.u.uRh, Rh); gl.uniform1f(veil.u.uL, BL); gl.uniform2f(veil.u.uIgP, igP[0], igP[1]);
       const ss = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
