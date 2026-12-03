@@ -68,7 +68,7 @@
   /* ---------- state ---------- */
   const S = {
     tpl: "free", fmt: "story", lang: "tr", n: 4, slide: 0,
-    scene: "night", haze: 1, shape: 0, size: 1.1, gain: 1, ang: 0, hx: 0, hy: 0.2, stars: true, logo: true, seed: 0,
+    scene: "night", haze: 1, shape: 0, tscale: 1, size: 1.1, gain: 1, ang: 0, hx: 0, hy: 0.2, stars: true, logo: true, seed: 0,
     pos: "bottom", align: "center", txt: {}, slides: [], photo: null, cut: false,
   };
   let photoImg = null, cutMask = null, articles = [];
@@ -237,7 +237,7 @@
   // each kind of text, in design units at scale 1
   const STY = (f, day) => ({
     eye: { font: (s) => `600 ${s}px Inter, sans-serif`, size: 34, lh: 1.25, ls: 0.02, color: day ? "rgba(40,54,96,.85)" : "rgba(196,208,255,.85)", gap: 0.7, max: 2 },
-    title: { font: (s) => `800 ${s}px "Inter Display", Inter, sans-serif`, size: f.title, lh: 0.98, ls: -0.045, grad: true, gap: 0.42, max: 5 },
+    title: { font: (s) => `800 ${s}px "Inter Display", Inter, sans-serif`, size: f.title * (S.tscale || 1), lh: 0.98, ls: -0.045, grad: true, gap: 0.42, max: 5 },
     quote: { font: (s) => `italic 400 ${s}px Cardo, Georgia, serif`, size: f.title * 0.78, lh: 1.12, ls: -0.01, color: day ? "#0b1426" : "#f2f5ff", gap: 0.5, max: 8 },
     body: { font: (s) => `500 ${s}px Inter, sans-serif`, size: 40, lh: 1.38, ls: 0, color: day ? "rgba(30,40,70,.82)" : "rgba(232,238,255,.82)", gap: 0.5, max: 7 },
     name: { font: (s) => `800 ${s}px "Inter Display", Inter, sans-serif`, size: 66, lh: 1.02, ls: -0.035, grad: true, gap: 0.3, max: 2 },
@@ -320,7 +320,11 @@
     if (!layers) c.drawImage(sky(W, H, 0), 0, 0);
     const ops = [];
     const add = (fn) => { ops.push(fn); if (!opts.split) fn(c); };
-    if (S.scene === "map") add((cc) => { const m = f.wide ? [W * 0.45, 0, W * 0.55, H] : [0, H * 0.06, W, H * 0.62]; drawMap(cc, m[0], m[1], m[2], m[3], u); });
+    if (S.scene === "map") add((cc) => { const m = f.wide ? [W * 0.45, 0, W * 0.55, H] : [0, H * 0.04, W / nSl, H * 0.62];
+      const mc = document.createElement("canvas"); mc.width = W; mc.height = H; const mx = mc.getContext("2d"); drawMap(mx, m[0], m[1], m[2], m[3], u);
+      const g = mx.createRadialGradient(m[0] + m[2] / 2, m[1] + m[3] / 2, 0, m[0] + m[2] / 2, m[1] + m[3] / 2, Math.max(m[2], m[3]) * 0.55);
+      g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(0.42, "rgba(0,0,0,.85)"); g.addColorStop(0.78, "rgba(0,0,0,0)");
+      mx.globalCompositeOperation = "destination-in"; mx.fillStyle = g; mx.fillRect(0, 0, W, H); cc.drawImage(mc, 0, 0); });
     const [sT, sB, sS] = f.safe.map((v) => v * u);
     // photo
     if (photoImg && !/^(issue|highlight)$/.test(S.tpl)) {
@@ -412,7 +416,7 @@
     $$("#shapes button").forEach((b) => b.setAttribute("aria-checked", +b.dataset.v === S.shape));
     $$("#poss button").forEach((b) => { b.setAttribute("aria-checked", b.dataset.v === S.pos); b.disabled = !!TPL[S.tpl].noPos; });
     $$("#aligns button").forEach((b) => b.setAttribute("aria-checked", b.dataset.v === S.align));
-    ["haze", "size", "gain", "ang", "hx", "hy"].forEach((k) => ($("#" + k).value = S[k]));
+    ["haze", "size", "gain", "ang", "hx", "hy", "tscale"].forEach((k) => ($("#" + k).value = S[k] ?? 1));
     $("#stars").checked = S.stars; $("#logo").checked = S.logo; $("#lang").value = S.lang; $("#cut").checked = S.cut;
     const f = FMT[S.fmt];
     $("#nSlidesRow").hidden = !f.multi || S.tpl === "article"; $("#nSlides").value = S.n; $("#nSlidesOut").textContent = S.n;
@@ -493,7 +497,7 @@
   chips($("#shapes"), SHAPES, "shape");
   chips($("#poss"), POS, "pos");
   chips($("#aligns"), ALIGN, "align");
-  ["haze", "size", "gain", "ang", "hx", "hy"].forEach((k) => $("#" + k).addEventListener("input", (e) => { S[k] = +e.target.value; later(); }));
+  ["haze", "size", "gain", "ang", "hx", "hy", "tscale"].forEach((k) => $("#" + k).addEventListener("input", (e) => { S[k] = +e.target.value; later(); }));
   $("#stars").addEventListener("change", (e) => { S.stars = e.target.checked; later(); });
   $("#logo").addEventListener("change", (e) => { S.logo = e.target.checked; later(); });
   $("#nSlides").addEventListener("input", (e) => { S.n = +e.target.value; S.slide = Math.min(S.slide, S.n - 1); seedSlides(); sync(); later(); });
