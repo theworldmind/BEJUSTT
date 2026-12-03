@@ -29,7 +29,7 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(caches.match(r).then((m) => { const f = fetch(r, { cache: "no-cache" }).then(put).catch(() => m); return m || f; }));
 });
 """
-V = "59"  # bump to refresh browser caches after a change
+V = "60"  # bump to refresh browser caches after a change
 ROOT = Path(__file__).resolve().parent.parent
 LANGS = ["en", "tr", "fr", "it", "es", "de", "uk", "ro"]
 
@@ -77,11 +77,11 @@ def head(R, tkey, title, desc, path, noindex=False):
   <meta property="og:title" content="{title}">
   <meta property="og:description" content="{desc}">
   <meta property="og:url" content="{url}">
-  <meta property="og:image" content="{SITE}assets/og.png">
+  <meta property="og:image" content="{SITE}assets/og.png?v={V}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="{SITE}assets/og.png">
+  <meta name="twitter:image" content="{SITE}assets/og.png?v={V}">
   <link rel="icon" type="image/png" href="{R}assets/favicon.png?v={V}">
   <link rel="apple-touch-icon" href="{R}assets/apple-touch-icon.png?v={V}">
   <link rel="manifest" href="{R}manifest.webmanifest">

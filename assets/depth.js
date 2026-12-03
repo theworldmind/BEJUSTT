@@ -51,10 +51,10 @@
       c = c * (1.0 - rl * 0.55) + rl * 0.9; }
     // your light: where the pointer rests, the gas around it glows a little, as if you carried a lamp
     { vec2 mp = vec2(uMouse.x * 0.5 * uRes.x / uRes.y, uMouse.y * 0.5); float cl0 = exp(-dot(uv - mp, uv - mp) / 0.03);
-      c += (c * 1.3 + vec3(0.012, 0.016, 0.05)) * cl0 * uCur; }
+      c += (c * 1.3 + vec3(0.012, 0.016, 0.05)) * cl0 * uCur * 0.5; }
     // the sky answers you: where you touch, the gas lights up and slowly lets go; every action leaves a breath of light
     { vec2 tq = uv - uTap.xy; c += (c * 1.7 + vec3(0.018, 0.014, 0.06)) * exp(-dot(tq, tq) / 0.055) * uTap.z; }
-    c *= 1.0 + uPulse * 0.34 + uWarp * 0.5;
+    c *= 1.0 + uPulse * 0.22 + uWarp * 0.35;
 
     // the pale core the river flows from
     vec2 cp = uv - vec2(-0.06, -0.12) + m;
@@ -464,12 +464,12 @@
   let warpZ = 0, cur = 0, warp = 0, warpT = 0, jr = -1, mx = 0, my = 0, tmx = 0, tmy = 0, sm = 0, light = 0, vel = 0, travel = 0, lastY = scrollY;
   const fineP = matchMedia("(pointer: fine)").matches && !mobile;
   window.BJ_warp = () => { warpT = 1; };
-  // the sky responds to what you do: a touch, a key, a fast scroll, arriving on a page
-  let pulse = 0, tapS = 0, tapX = 0, tapY = 0, arrived = false;
-  const tap = (x, y, s) => { tapX = (x - innerWidth / 2) / innerHeight; tapY = (innerHeight / 2 - y) / innerHeight; tapS = Math.max(tapS * 0.5, s); pulse = Math.min(1, pulse + s * 0.55); };
-  window.BJ_pulse = (s = 0.4) => { pulse = Math.min(1, pulse + s); };
-  addEventListener("pointerdown", (e) => tap(e.clientX, e.clientY, e.pointerType === "mouse" ? 0.8 : 1), { passive: true });
-  addEventListener("keydown", (e) => { if (!e.repeat && /^(Arrow|Page|Home|End|Enter| )/.test(e.key)) pulse = Math.min(1, pulse + 0.22); });
+  // the sky responds to what you do, slowly: touching something (a link, a button) or using the keys
+  // brightens it gently over a second and lets it settle over a few; scrolling deeper raises it little by little
+  let pulse = 0, pulseT = 0, tapS = 0, tapX = 0, tapY = 0, arrived = false;
+  window.BJ_pulse = (s = 0.4) => { pulseT = Math.min(1, pulseT + s); };
+  addEventListener("pointerdown", (e) => { if (e.target.closest && e.target.closest("a, button, [role=button], summary, input, select, textarea, .os-hero, .igo-card, .wd-step")) pulseT = Math.min(1, pulseT + 0.55); }, { passive: true });
+  addEventListener("keydown", (e) => { if (!e.repeat && /^(Enter| )$/.test(e.key)) pulseT = Math.min(1, pulseT + 0.4); });
   addEventListener("pointermove", (e) => { if (fineP && e.pointerType === "mouse") cur = 1; tmx = (e.clientX / innerWidth) * 2 - 1; tmy = -((e.clientY / innerHeight) * 2 - 1); }, { passive: true });
   const t0 = performance.now();
   const docH = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
@@ -498,10 +498,11 @@
       else if (gt < 2.4) { const k = gt / 2.4, e = 1 - Math.pow(1 - k, 3); S = 1 + 7 * Math.pow(1 - e, 2.2); Rv = 0.02 + e * 2.4; bdim = 0; hold = e; wave = -1; }
       else { bangAt = -1; goAt = -1; }
     }
-    if (!arrived) { arrived = true; if (document.documentElement.classList.contains("arrive")) warp = 0.85; }   // arriving on a page: the light is still bright from the journey, then settles
-    warp += (warpT - warp) * (1 - Math.exp(-dt * (warpT ? 7 : 1.6)));
-    pulse *= Math.exp(-dt * 1.7); tapS *= Math.exp(-dt * 1.3);
-    pulse = Math.max(pulse, Math.min(0.3, vel * 6));
+    if (!arrived) { arrived = true; if (document.documentElement.classList.contains("arrive")) warp = 0.6; }   // arriving on a page: still a little bright from the journey, then it settles slowly
+    warp += (warpT - warp) * (1 - Math.exp(-dt * (warpT ? 3.2 : 0.9)));
+    pulse += (pulseT - pulse) * (1 - Math.exp(-dt * 1.4));   // rises over about a second
+    pulseT *= Math.exp(-dt * 0.55);                          // and lets go over a few
+    tapS = 0;
     if (!warpT && warp < 0.002) warp = 0;
     mx += (tmx - mx) * 0.04; my += (tmy - my) * 0.04;
     const dy = scrollY - lastY; lastY = scrollY;
@@ -541,7 +542,7 @@
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, ribTex); gl.activeTexture(gl.TEXTURE0);
       gl.useProgram(veil.p); gl.uniform1i(veil.u.uVol, 1); gl.uniform1i(veil.u.uRib, 2);
       { const breathe = reduce ? 1 : 1 + 0.06 * Math.sin(zClock * 0.35);
-        gl.uniform1f(veil.u.uRibG, (1 - light) * (0.62 * breathe + pulse * 0.35 + warp * 0.5 + tapS * 0.15 + jr * 0.15));
+        gl.uniform1f(veil.u.uRibG, (1 - light) * (0.55 * breathe + pulse * 0.4 + warp * 0.45 + jr * 0.45));
         gl.uniform1f(veil.u.uRibS, 1 + jr * 0.25 + warp * 0.06); }
       gl.bindBuffer(gl.ARRAY_BUFFER, quad);
       const lp = gl.getAttribLocation(veil.p, "p");
