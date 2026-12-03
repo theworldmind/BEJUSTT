@@ -689,7 +689,7 @@
   const tr = (k) => { const D = window.BJ_I18N || {}, L = D[document.documentElement.lang] || D.en || {}; return L[k] || (D.en || {})[k] || ""; };
   /* ---------- Newsletter (Buttondown). Put the Buttondown username here and the form appears;
      while it is empty, nothing about the newsletter is shown anywhere. ---------- */
-  const NEWSLETTER = "";
+  const NEWSLETTER = "bejustt";
   if (NEWSLETTER) {
     $$("[data-nl]").forEach((el) => (el.hidden = false));
     $$("form.nl").forEach((form) => {
