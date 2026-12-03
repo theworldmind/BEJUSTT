@@ -115,7 +115,7 @@
     const u = new URL(a.href, location.href);
     if (u.origin !== location.origin || (u.pathname === location.pathname && u.search === location.search) || /\.(png|jpe?g|pdf|zip|webmanifest)$/i.test(u.pathname)) return;
     e.preventDefault();
-    try { sessionStorage.setItem("bj-flight", "1"); } catch {}
+    try { sessionStorage.setItem("bj-flight", "1"); } catch {} window.BJ_keepGlow?.();
     window.BJ_warp?.(); document.body.classList.add("flying");
     setTimeout(() => (location.href = u.href), 430);
   }, true);

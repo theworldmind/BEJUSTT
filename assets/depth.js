@@ -117,6 +117,7 @@
     }
     c *= (1.0 - uDim) * born;
     c += vec3(0.55, 0.65, 0.95) * front * 0.22;
+    lc = mix(lc, min(vec3(1.0), lc * vec3(0.97, 0.99, 1.0) + vec3(0.035, 0.05, 0.10)), uEnd * 0.8);
     return mix(c, lc, uLight);
   }
   // ---- Liquid glass: every glass panel on the page is a real slab of glass over this sky.
@@ -318,7 +319,7 @@
   // the Bejustt light, always there behind the page: the same ribbons as the opening, drawn once into a texture
   const RIB_SC = 0.24;
   const RIB_FS = `precision highp float;
-  uniform vec2 uRes; uniform float uSC;
+  uniform vec2 uRes; uniform float uDay; uniform float uSC;
   float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
     return mix(mix(h1(i), h1(i+vec2(1,0)), f.x), mix(h1(i+vec2(0,1)), h1(i+vec2(1,1)), f.x), f.y); }
@@ -348,6 +349,8 @@
     vec3 col = 1. - exp(-I*vec3(.24, .30, 1.25));
     col = mix(col, vec3(1.), smoothstep(.9, 3.2, I)*.75);
     col += vec3(.86, .89, 1.)*exp(-length(c)*16.)*.22;   // a silver heart
+    // by day the same light is a soft blue tint in the sky (laid on with multiply): it never turns dark, the heart is the bluest
+    if (uDay > .5) { float k = clamp(dot(col, vec3(.3, .4, .3))*1.15, 0., 1.); col = mix(vec3(1.), vec3(.56, .64, 1.), k); }
     gl_FragColor = vec4(col, 1.);
   }`;
   // the light layer: a second canvas at the screen's real resolution (up to 3x), drawn once; afterwards it is only
@@ -361,7 +364,7 @@
     const pr = g2.createProgram(); g2.attachShader(pr, mk(g2.VERTEX_SHADER, VEIL_VS)); g2.attachShader(pr, mk(g2.FRAGMENT_SHADER, RIB_FS)); g2.linkProgram(pr);
     if (!g2.getProgramParameter(pr, g2.LINK_STATUS)) { lc.remove(); return () => {}; }
     const qb = g2.createBuffer(); g2.bindBuffer(g2.ARRAY_BUFFER, qb); g2.bufferData(g2.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), g2.STATIC_DRAW);
-    let cw = 0, ch = 0, lastOp = -1, lastSc = -1;
+    let cw = 0, ch = 0, lastOp = -1, lastSc = -1, dayNow = false;
     const draw = () => {
       const r = Math.min(window.devicePixelRatio || 1, 3), mx = g2.getParameter(g2.MAX_VIEWPORT_DIMS);
       const w = innerWidth, h = Math.max(innerHeight, ch && Math.abs(innerHeight - ch) < 140 ? ch : 0);
@@ -372,21 +375,26 @@
       lc.style.transformOrigin = `${(w / 2 - 0.04 * RIB_SC * h).toFixed(1)}px ${(h / 2 + 0.07 * RIB_SC * h).toFixed(1)}px`;
       g2.viewport(0, 0, W2, H2); g2.useProgram(pr);
       const lp = g2.getAttribLocation(pr, "p"); g2.enableVertexAttribArray(lp); g2.vertexAttribPointer(lp, 2, g2.FLOAT, false, 0, 0);
-      g2.uniform2f(g2.getUniformLocation(pr, "uRes"), W2, H2); g2.uniform1f(g2.getUniformLocation(pr, "uSC"), RIB_SC);
+      g2.uniform2f(g2.getUniformLocation(pr, "uRes"), W2, H2); g2.uniform1f(g2.getUniformLocation(pr, "uSC"), RIB_SC); g2.uniform1f(g2.getUniformLocation(pr, "uDay"), dayNow ? 1 : 0);
       g2.drawArrays(g2.TRIANGLE_STRIP, 0, 4);
     };
     draw(); requestAnimationFrame(() => lc.classList.add("on"));
     let rt = 0;
     addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (innerWidth !== cw || Math.abs(innerHeight - ch) >= 140) draw(); }, 220); });
-    let lastBr = -1;
+    let lastBr = -1, lastMode = "";
     return (jr, pulse, warp, light, end) => {
       const breathe = reduce ? 1 : 1 + 0.06 * Math.sin(performance.now() / 1000 * 0.35);
-      // reading: a calm glow; scrolling on: it slowly grows; near the end of the page it opens up and shines
-      const op = Math.min(1, (1 - light) * (0.55 * breathe + pulse * 0.3 + warp * 0.35 + jr * 0.18 + end * 0.6));
-      const br = 1 + end * 1.5 * (1 - light);
+      const day = light > 0.5;
+      // night: a calm glow that grows as you go and opens up at the end. day: the same light as soft ink in the sky, deepening as you go
+      const op = day ? Math.min(0.9, (light - 0.5) * 2 * (0.32 * breathe + jr * 0.2 + end * 0.38 + pulse * 0.1 + warp * 0.12))
+                     : Math.min(1, (1 - light) * (0.55 * breathe + pulse * 0.3 + warp * 0.35 + jr * 0.18 + end * 0.6));
+      const br = day ? 1 : 1 + end * 1.5 * (1 - light);
       const sc = 1 + jr * 0.16 + end * 0.3 + warp * 0.04;
+      const mode = day ? "day" : "night";
+      if (mode !== lastMode) { lc.classList.toggle("day", day); dayNow = day; if (lastMode || day) draw(); lastMode = mode; lastBr = -1; }
       if (Math.abs(op - lastOp) > 0.004) { lc.style.opacity = op.toFixed(3); lastOp = op; }
-      if (Math.abs(br - lastBr) > 0.006) { lc.style.filter = br > 1.004 ? `brightness(${br.toFixed(3)})` : ""; lastBr = br; }
+      if (!day && Math.abs(br - lastBr) > 0.006) { lc.style.filter = br > 1.004 ? `brightness(${br.toFixed(3)})` : ""; lastBr = br; }
+      if (day && lastBr !== 0) { lc.style.filter = ""; lastBr = 0; }
       if (Math.abs(sc - lastSc) > 0.0008) { lc.style.transform = `scale(${sc.toFixed(4)})`; lastSc = sc; }
     };
   })();
@@ -488,6 +496,12 @@
   // the sky responds to what you do, slowly: touching something (a link, a button) or using the keys
   // brightens it gently over a second and lets it settle over a few; scrolling deeper raises it little by little
   let pulse = 0, pulseT = 0, tapS = 0, tapX = 0, tapY = 0, arrived = false;
+  // the light you reached travels with you: the next page opens at that brightness and only then settles to its own
+  let carry = 0, glowNow = 0;
+  try { const g = JSON.parse(sessionStorage.getItem("bj-glow") || "null"); sessionStorage.removeItem("bj-glow");
+    if (g && Date.now() - g.t < 8000) carry = Math.min(1, Math.max(0, g.v)); } catch {}
+  const keepGlow = () => { try { sessionStorage.setItem("bj-glow", JSON.stringify({ v: glowNow, t: Date.now() })); } catch {} };
+  addEventListener("pagehide", keepGlow); window.BJ_keepGlow = keepGlow;
   window.BJ_pulse = (s = 0.4) => { pulseT = Math.min(1, pulseT + s); };
   addEventListener("pointerdown", (e) => { if (e.target.closest && e.target.closest("a, button, [role=button], summary, input, select, textarea, .os-hero, .igo-card, .wf-line")) pulseT = Math.min(1, pulseT + 0.55); }, { passive: true });
   addEventListener("keydown", (e) => { if (!e.repeat && /^(Enter| )$/.test(e.key)) pulseT = Math.min(1, pulseT + 0.4); });
@@ -540,14 +554,15 @@
     if (Math.abs(wantLight - light) < 0.002) light = wantLight;
 
     warpZ += warp * dt * 6.0;
+    if (carry > 0) { carry *= Math.exp(-dt * 0.45); if (carry < 0.004) carry = 0; }
     gl.disable(gl.BLEND);
     const scr = jr + sm * 0.05;
     glassPass(now, innerWidth || 1, innerHeight || 1);
-    const busy = Math.abs(endS - lastEnd) > 0.0004 || bt >= 0 || ig >= 0 || warp > 0 || pulse > 0.003 || tapS > 0.003 || (light !== wantLight) || reduce || !fbOk;
+    const busy = carry > 0 || Math.abs(endS - lastEnd) > 0.0004 || bt >= 0 || ig >= 0 || warp > 0 || pulse > 0.003 || tapS > 0.003 || (light !== wantLight) || reduce || !fbOk;
     const moved = !vKey || vKey[3] !== gKey || Math.abs(scr - vKey[0]) > 0.0004 || Math.abs(mx - vKey[1]) > 0.002 || Math.abs(my - vKey[2]) > 0.002;
     const fresh = busy || moved || veilAt < 0 || now - veilAt > 32;
     if (fresh) {
-      const endE = endS, glowS = Math.min(1, Math.max(0, jr) * 0.3 + endS * 0.7);
+      const endE = endS, glowS = Math.max(Math.min(1, Math.max(0, jr) * 0.3 + endS * 0.7), reduce ? 0 : carry); glowNow = glowS;
       if (light < 0.999) {   // the volume of gas
         gl.bindFramebuffer(gl.FRAMEBUFFER, volFb); gl.viewport(0, 0, VW, VH);
         gl.useProgram(vol.p); gl.bindBuffer(gl.ARRAY_BUFFER, quad);

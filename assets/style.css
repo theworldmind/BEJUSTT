@@ -1993,7 +1993,7 @@ html.arrive main { animation: arrive 1.1s cubic-bezier(.2,.7,.2,1) both; transfo
 @keyframes oaBreath { 0%, 100% { opacity: .45; } 50% { opacity: .9; } }
 /* the Bejustt light, behind every page, at the screen's real resolution */
 .bj-light { position: fixed; left: 0; top: 0; width: 100vw; z-index: -9; pointer-events: none; mix-blend-mode: screen; opacity: 0; will-change: opacity, transform; }
-html[data-theme="light"] .bj-light { display: none; }
+.bj-light.day { mix-blend-mode: multiply; filter: none !important; }
 
 /* ===== Call for writers: sentences drifting through the sky ===== */
 .wf-sky { position: relative; perspective: 1000px; perspective-origin: 50% 40%; transform-style: preserve-3d; }
@@ -2018,3 +2018,16 @@ html[data-theme="light"] .bj-light { display: none; }
 .grad.fws .fw { background-image: linear-gradient(180deg, #ffffff 38%, #aeb7c9 125%); -webkit-background-clip: text; background-clip: text; color: transparent;
   padding: .1em .04em .12em; margin: -.1em -.04em -.12em; }
 [data-theme="light"] .grad.fws .fw { background-image: linear-gradient(180deg, #0b1426 40%, #4a5670 125%); }
+
+/* the finale: the logo breathes with the light, slowly, without moving */
+.fin-in { position: relative; }
+.fin-glow { position: absolute; left: 50%; top: 0; width: min(120vw, 900px); aspect-ratio: 2.2; translate: -50% -32%; pointer-events: none; z-index: -1;
+  background: radial-gradient(closest-side, rgba(200,214,255,.42), rgba(120,140,255,.16) 45%, rgba(80,100,255,0) 75%); opacity: 0; transform: scale(.9); }
+.finale.in .fin-glow { animation: finBreath 6.5s ease-in-out 1.2s infinite both; }
+@keyframes finBreath { 0%, 100% { opacity: .35; transform: scale(.92); } 50% { opacity: 1; transform: scale(1.06); } }
+.finale.in .fin-logo { animation: finShine 6.5s ease-in-out 1.2s infinite; }
+@keyframes finShine { 0%, 100% { opacity: .9; } 50% { opacity: 1; } }
+[data-theme="light"] .fin-glow { background: radial-gradient(closest-side, rgba(90,110,255,.18), rgba(90,110,255,0) 72%); }
+@media (prefers-reduced-motion: reduce) { .finale.in .fin-glow, .finale.in .fin-logo { animation: none; } .fin-glow { opacity: .6; } }
+/* by day the map rests on a soft blue haze, not a dark pool */
+[data-theme="light"] .map-stage::before { background: radial-gradient(52% 48% at 50% 52%, rgba(120,140,255,.16), rgba(140,160,255,.07) 52%, transparent 76%); }
