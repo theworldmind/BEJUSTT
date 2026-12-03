@@ -78,6 +78,96 @@
   };
   if (dq) { const q0 = new URLSearchParams(location.search).get("q"); if (q0) dq.value = q0; dq.addEventListener("input", drawDict); }
 
+  /* ---------- Paths of light: tap a step, its words appear beneath ---------- */
+  $$("[data-lpath]").forEach((lp) => {
+    const nodes = $$(".lp-node", lp), texts = $$(".lp-panel p", lp);
+    const pick = (i) => { nodes.forEach((n, j) => n.setAttribute("aria-selected", j === i)); texts.forEach((p, j) => (p.hidden = j !== i)); lp.style.setProperty("--k", (i / Math.max(1, nodes.length - 1)).toFixed(3)); snd().sel?.(); };
+    nodes.forEach((n, i) => n.addEventListener("click", () => pick(i)));
+    lp.addEventListener("keydown", (e) => { const i = nodes.findIndex((n) => n.getAttribute("aria-selected") === "true");
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); const j = Math.min(nodes.length - 1, i + 1); pick(j); nodes[j].focus(); }
+      if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); const j = Math.max(0, i - 1); pick(j); nodes[j].focus(); } });
+    lp.style.setProperty("--k", "0");
+  });
+
+  /* ---------- About: a scene inside the light. It answers your pointer or the tilt of your phone;
+     tap a star and what we believe in opens beneath it ---------- */
+  const stage = $("[data-stage]");
+  if (stage) {
+    const stars = $$(".abs-star", stage), txts = $$(".abs-txt");
+    const pick = (i) => { stars.forEach((b, j) => b.setAttribute("aria-pressed", j === i)); txts.forEach((t, j) => (t.hidden = j !== i)); snd().sel?.(); };
+    stars.forEach((b, i) => b.addEventListener("click", () => pick(i)));
+    let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+    const step = () => { x += (tx - x) * 0.08; y += (ty - y) * 0.08; stage.style.setProperty("--px", x.toFixed(3)); stage.style.setProperty("--py", y.toFixed(3));
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.002 ? requestAnimationFrame(step) : 0; };
+    const aim = (a, b) => { tx = Math.max(-1, Math.min(1, a)); ty = Math.max(-1, Math.min(1, b)); if (!raf && !reduceM) raf = requestAnimationFrame(step); };
+    addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") aim(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1); }, { passive: true });
+    addEventListener("deviceorientation", (e) => { if (e.gamma != null) aim(e.gamma / 25, (e.beta - 45) / 25); }, { passive: true });
+  }
+
+  /* ---------- Dictionary: a slowly turning sphere of legal words; tap one to look it up ---------- */
+  const sph = $("[data-sphere]");
+  if (sph) {
+    const inner = $(".ws-in", sph);
+    let words = [], rx = -0.25, ry = 0, vy = 0.0025, vx = 0, drag = null, raf = 0, seen = false;
+    const build = () => {
+      const li = Math.max(0, LS.indexOf(lang())), pick = D.slice(0, 40), n = pick.length;
+      inner.innerHTML = pick.map((r) => `<button type="button" class="ws-w" tabindex="-1">${esc(r[li])}</button>`).join("");
+      words = $$(".ws-w", inner).map((el, i) => { const k = 1 - (2 * (i + 0.5)) / n, rr = Math.sqrt(1 - k * k), th = i * 2.39996;
+        return { el, x: Math.cos(th) * rr, y: k, z: Math.sin(th) * rr }; });
+      words.forEach((w) => w.el.addEventListener("click", () => { if (drag && drag.moved) return; if (dq) { dq.value = w.el.textContent; drawDict(); dict?.scrollIntoView({ behavior: reduceM ? "auto" : "smooth", block: "start" }); } }));
+      draw();
+    };
+    const draw = () => {
+      const R = Math.min(sph.clientWidth, 520) * 0.42, cx = Math.cos(rx), sx = Math.sin(rx), cy = Math.cos(ry), sy = Math.sin(ry);
+      words.forEach((w) => {
+        const x1 = w.x * cy + w.z * sy, z1 = -w.x * sy + w.z * cy, y2 = w.y * cx - z1 * sx, z2 = w.y * sx + z1 * cx;
+        const s = 0.62 + 0.38 * (z2 + 1) / 2;
+        w.el.style.transform = `translate(-50%, -50%) translate3d(${(x1 * R).toFixed(1)}px, ${(y2 * R).toFixed(1)}px, 0) scale(${s.toFixed(3)})`;
+        w.el.style.opacity = (0.18 + 0.82 * Math.pow((z2 + 1) / 2, 1.6)).toFixed(3); w.el.style.zIndex = String(Math.round(z2 * 100) + 100);
+      });
+    };
+    const loop = () => { raf = 0; if (!drag) { ry += vy; rx += vx; vx *= 0.95; vy += (0.0025 - vy) * 0.02; } draw(); if (seen && !reduceM) raf = requestAnimationFrame(loop); };
+    sph.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, moved: false }; sph.setPointerCapture(e.pointerId); });
+    sph.addEventListener("pointermove", (e) => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+      ry += dx * 0.006; rx = Math.max(-1.2, Math.min(1.2, rx + dy * 0.006)); vy = dx * 0.002; vx = dy * 0.001; drag.x = e.clientX; drag.y = e.clientY; draw(); });
+    const up = () => setTimeout(() => (drag = null), 0); sph.addEventListener("pointerup", up); sph.addEventListener("pointercancel", up);
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && !raf) raf = requestAnimationFrame(loop); }).observe(sph);
+    build(); document.addEventListener("bj:lang", build); addEventListener("resize", draw);
+  }
+
+  /* ---------- Law Atlas: countries side by side (general, stable facts; native names left untranslated) ---------- */
+  const C = {
+    TR: { con: 1982, deg: "4", cap: "Ankara", lng: "Türkçe", courts: ["Anayasa Mahkemesi", "Yargıtay", "Danıştay"], bar: "Avukatlık stajı" },
+    FR: { con: 1958, deg: "3 + 2", cap: "Paris", lng: "Français", courts: ["Conseil constitutionnel", "Cour de cassation", "Conseil d’État"], bar: "CRFPA · École d’avocats" },
+    IT: { con: 1948, deg: "5", cap: "Roma", lng: "Italiano", courts: ["Corte costituzionale", "Corte suprema di cassazione", "Consiglio di Stato"], bar: "Pratica forense · Esame di Stato" },
+    ES: { con: 1978, deg: "4", cap: "Madrid", lng: "Español", courts: ["Tribunal Constitucional", "Tribunal Supremo"], bar: "Máster de Acceso · Examen de acceso" },
+    DE: { con: 1949, deg: "4–5", cap: "Berlin", lng: "Deutsch", courts: ["Bundesverfassungsgericht", "Bundesgerichtshof"], bar: "Erstes Staatsexamen · Referendariat · Zweites Staatsexamen" },
+    UA: { con: 1996, deg: "4", cap: "Київ", lng: "Українська", courts: ["Конституційний Суд України", "Верховний Суд"], bar: "Кваліфікаційний іспит · Стажування" },
+    RO: { con: 1991, deg: "4", cap: "București", lng: "Română", courts: ["Curtea Constituțională", "Înalta Curte de Casație și Justiție"], bar: "Examen INPPA · Stagiu" },
+    MD: { con: 1994, deg: "4", cap: "Chișinău", lng: "Română", courts: ["Curtea Constituțională", "Curtea Supremă de Justiție"], bar: "Examen de admitere în profesie · Stagiu" },
+  };
+
+  const ORDER = Object.keys(C);
+  const atlas = $("[data-atlas]"), achips = $("[data-atlas-chips]");
+  if (atlas && achips) {
+    const region = (code) => { try { return new Intl.DisplayNames([lang()], { type: "region" }).of(code); } catch { return code; } };
+    let pair = [new URLSearchParams(location.search).get("c") || "TR", ""];
+    if (!C[pair[0]]) pair[0] = "TR";
+    const rows = (c) => { const d = C[c]; return [["at.f1", esc(t("at.civil"))], ["at.f2", d.con], ["at.f3", d.courts.map(esc).join("<br>")], ["at.f4", esc(t("at.yrs").replace("{n}", d.deg))], ["at.f5", esc(d.bar)], ["at.f6", esc(d.lng)], ["at.f7", esc(d.cap)]]; };
+    const card = (c) => `<article class="at-card"><header><canvas class="lumen" data-ic="globe"></canvas><div><span class="at-iso">${c}</span><h3>${esc(region(c))}</h3></div></header>
+      <dl>${rows(c).map(([k, v]) => `<div><dt>${esc(t(k))}</dt><dd>${v}</dd></div>`).join("")}</dl></article>`;
+    const drawAtlas = () => {
+      achips.innerHTML = ORDER.map((c) => `<button type="button" role="tab" class="at-chip" aria-selected="${c === pair[0]}" data-c="${c}">${esc(region(c))}</button>`).join("");
+      atlas.innerHTML = `<div class="at-pair${pair[1] ? " two" : ""}">${card(pair[0])}${pair[1] ? card(pair[1]) : ""}</div>
+        <label class="at-cmp"><span>${esc(t("atl.vs"))}</span><select><option value="">—</option>${ORDER.filter((c) => c !== pair[0]).map((c) => `<option value="${c}"${c === pair[1] ? " selected" : ""}>${esc(region(c))}</option>`).join("")}</select></label>`;
+      $("select", atlas).addEventListener("change", (e) => { pair[1] = e.target.value; drawAtlas(); snd().sel?.(); });
+      window.BJ_lumen?.all();
+      $$("canvas.lumen", atlas).forEach((cv) => window.BJ_lumen?.draw(cv));
+    };
+    achips.addEventListener("click", (e) => { const b = e.target.closest(".at-chip"); if (!b) return; pair[0] = b.dataset.c; if (pair[1] === pair[0]) pair[1] = ""; drawAtlas(); snd().sel?.(); });
+    drawAtlas(); document.addEventListener("bj:lang", drawAtlas);
+  }
+
   /* ---------- The word "Bejustt" in brand labels becomes the logo itself ---------- */
   const logoize = () => $$(".eyebrow, .pf-brand").forEach((el) => {
     if (el.querySelector(".bj-word")) return;
@@ -93,7 +183,7 @@
 
   /* ---------- Menu (phones): a full sheet of deep glass; the two lines melt into one, never a cross ---------- */
   const MENU = [["about/", "nav.about", "about.sub"], ["magazine/", "nav.mag", "pb.c1d"], ["voices/", "nav.int", "vo.sub"], ["join/", "nav.team", "cm.sub"]];
-  const MORE = [["app/", "nav.app"], ["dictionary/", "nav.dict"], ["principles/", "nav.princ"], ["privacy/", "foot.privacy"]];
+  const MORE = [["app/", "nav.app"], ["atlas/", "at.e"], ["dictionary/", "nav.dict"], ["principles/", "nav.princ"], ["privacy/", "foot.privacy"]];
   let menu = null;
   const here = location.pathname.replace(/index\.html$/, "");
   const fillMenu = () => { if (!menu) return; $$("[data-k]", menu).forEach((el) => (el.textContent = t(el.dataset.k))); };

@@ -290,8 +290,8 @@
     // far behind the near formations: a vast, faint nebula that keeps the whole sky glowing softly
     { vec3 bd = rd * 2.2 + vec3(0.0, 0.0, uCam * 0.02);
       float bn = fbm3(bd + 4.0); float bn2 = fbm3(bd * 2.1 + 9.0);
-      float glow = smoothstep(0.42, 0.78, bn) * (0.55 + 0.45 * bn2);
-      acc += tr * (mix(vec3(0.02, 0.06, 0.20), vec3(0.10, 0.22, 0.55), glow) * glow * mix(0.4, 0.8, pg) + vec3(0.02, 0.03, 0.10) * mix(0.2, 0.5, pg)); }
+      float glow = smoothstep(0.32, 0.74, bn) * (0.6 + 0.4 * bn2);
+      acc += tr * (mix(vec3(0.03, 0.06, 0.22), vec3(0.13, 0.20, 0.58), glow) * glow * mix(0.95, 1.1, pg) + vec3(0.025, 0.035, 0.12) * mix(0.45, 0.6, pg)); }   // the nebula is the sky of every page, from the first screen on
     // light of the core, seen through the gas
     vec3 cd = normalize(core - ro); float cs = max(0.0, dot(rd, cd)), cdist = length(core - ro);
     // (the heart of the light is drawn by the Bejustt light layer, so the gas has no star of its own)
@@ -305,87 +305,11 @@
   }`;
 
   // the Bejustt light, always there behind the page: the same ribbons as the opening, drawn once into a texture
-  const RIB_SC = 0.24;
-  const RIB_FS = `precision highp float;
-  uniform vec2 uRes; uniform float uDay; uniform float uSC;
-  float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-  float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
-    return mix(mix(h1(i), h1(i+vec2(1,0)), f.x), mix(h1(i+vec2(0,1)), h1(i+vec2(1,1)), f.x), f.y); }
-  float fbm(vec2 p){ float v = 0., a = .5; for (int i = 0; i < 5; i++){ v += a*n2(p); p = p*2.07 + vec2(3.1, 7.7); a *= .5; } return v; }
-  float ribbon(vec2 p, float ang, float k2, float k3, float w0, float spread, float len, float soft, float seed){
-    vec2 d = vec2(cos(ang), sin(ang)), n = vec2(-d.y, d.x);
-    float s = dot(p, d); if (s < -.02) return 0.;
-    float e3 = exp(-s*2.), dn = 1. + s*.9, cq = k2*s*s/dn + k3*s*s*s*e3, sl = k2*(2.*s + .9*s*s)/(dn*dn) + k3*e3*(3.*s*s - 2.*s*s*s);
-    float q = (dot(p, n) - cq)/sqrt(1. + sl*sl);
-    float w = max(w0 + s*spread, w0*.6);
-    float fall = exp(-s/len)*smoothstep(-.02, .03, s);
-    float body = exp(-pow(max(q, 0.)/(w*soft), 2.))*exp(-pow(min(q, 0.)/w, 2.));
-    float rim = exp(-pow(q/(w*.22 + .004), 2.));
-    float st = fbm(vec2(q/w*1.6 + seed, s*1.4 + seed)), fib = fbm(vec2(q/w*9. + seed*2., s*2.2));
-    return (body*(.35 + .55*st)*(.55 + .7*fib) + rim*.55)*pow(w0/w, .3)*fall*(1. + exp(-s*6.)*.35);
-  }
-  void main(){
-    vec2 uv = (gl_FragCoord.xy - .5*uRes)/uRes.y, c = uv/uSC - vec2(-.04, -.07);
-    float I = 0.;
-    I += ribbon(c, 1.20, -.55, .25, .006, .27, 4.0, .40, 1.)*1.7;
-    I += ribbon(c, .62, -.38, .0, .007, .17, 3.0, .45, 4.)*1.0;
-    I += ribbon(c, 3.55, .95, -.3, .007, .22, 2.9, .5, 9.)*1.35;
-    I += ribbon(c, 1.85, .55, .0, .010, .50, 2.4, .8, 13.)*.55;
-    I += ribbon(c, -.95, -.6, .0, .010, .30, 1.08, .7, 17.)*.35;
-    I *= 2.1;
-    float r = length(c); I += exp(-r*26.)*2.2 + exp(-r*8.)*.6 + exp(-r*3.)*.18;
-    vec3 col = 1. - exp(-I*vec3(.24, .30, 1.25));
-    col = mix(col, vec3(1.), smoothstep(.9, 3.2, I)*.75);
-    col += vec3(.86, .89, 1.)*exp(-length(c)*16.)*.22;   // a silver heart
-    // by day the same light is a soft blue tint in the sky (laid on with multiply): it never turns dark, the heart is the bluest
-    if (uDay > .5) { float k = clamp(dot(col, vec3(.3, .4, .3))*1.15, 0., 1.); col = mix(vec3(1.), vec3(.56, .64, 1.), k); }
-    gl_FragColor = vec4(col, 1.);
-  }`;
+
   // the light layer: a second canvas at the screen's real resolution (up to 3x), drawn once; afterwards it is only
   // faded and gently scaled by the browser, so it stays razor sharp and costs nothing while you read
-  const bjLight = (() => {
-    const lc = document.createElement("canvas"); lc.className = "bj-light"; lc.setAttribute("aria-hidden", "true");
-    canvas.after(lc);
-    const g2 = lc.getContext("webgl", { alpha: false, antialias: false, preserveDrawingBuffer: true, powerPreference: "high-performance" });
-    if (!g2) { lc.remove(); return () => {}; }
-    const mk = (t, src) => { const sh = g2.createShader(t); g2.shaderSource(sh, src); g2.compileShader(sh); return sh; };
-    const pr = g2.createProgram(); g2.attachShader(pr, mk(g2.VERTEX_SHADER, VEIL_VS)); g2.attachShader(pr, mk(g2.FRAGMENT_SHADER, RIB_FS)); g2.linkProgram(pr);
-    if (!g2.getProgramParameter(pr, g2.LINK_STATUS)) { lc.remove(); return () => {}; }
-    const qb = g2.createBuffer(); g2.bindBuffer(g2.ARRAY_BUFFER, qb); g2.bufferData(g2.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), g2.STATIC_DRAW);
-    let cw = 0, ch = 0, lastOp = -1, lastSc = -1, dayNow = false; const coarse = matchMedia("(pointer: coarse)").matches;
-    const draw = () => {
-      const r = Math.min(window.devicePixelRatio || 1, 3), mx = g2.getParameter(g2.MAX_VIEWPORT_DIMS);
-      const w = innerWidth, th = window.BJ_tallH ? window.BJ_tallH() : innerHeight, h = coarse ? Math.max(th, ch && Math.abs(th - ch) < 160 ? ch : 0) : th;
-      cw = w; ch = h;
-      const W2 = Math.min(Math.round(w * r), mx[0]), H2 = Math.min(Math.round(h * r), mx[1]);
-      lc.width = W2; lc.height = H2;   // its size on screen comes from CSS, so it always covers the whole window
-      // the heart sits where the opening leaves it: just below the centre
-      lc.style.transformOrigin = `${(50 - 4 * RIB_SC * h / w).toFixed(3)}% ${(50 + 7 * RIB_SC).toFixed(3)}%`;
-      g2.viewport(0, 0, W2, H2); g2.useProgram(pr);
-      const lp = g2.getAttribLocation(pr, "p"); g2.enableVertexAttribArray(lp); g2.vertexAttribPointer(lp, 2, g2.FLOAT, false, 0, 0);
-      g2.uniform2f(g2.getUniformLocation(pr, "uRes"), W2, H2); g2.uniform1f(g2.getUniformLocation(pr, "uSC"), RIB_SC); g2.uniform1f(g2.getUniformLocation(pr, "uDay"), dayNow ? 1 : 0);
-      g2.drawArrays(g2.TRIANGLE_STRIP, 0, 4);
-    };
-    draw(); requestAnimationFrame(() => lc.classList.add("on"));
-    let rt = 0;
-    addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { const th = window.BJ_tallH ? window.BJ_tallH() : innerHeight; if (innerWidth !== cw || th !== ch && (!coarse || Math.abs(th - ch) >= 160)) draw(); }, 220); });
-    let lastBr = -1, lastMode = "";
-    return (jr, pulse, warp, light, end) => {
-      const breathe = reduce ? 1 : 1 + 0.06 * Math.sin(performance.now() / 1000 * 0.35);
-      const day = light > 0.5;
-      // night: a calm glow that grows as you go and opens up at the end. day: the same light as soft ink in the sky, deepening as you go
-      const op = day ? Math.min(0.9, (light - 0.5) * 2 * (0.32 * breathe + jr * 0.2 + end * 0.38 + pulse * 0.1 + warp * 0.12))
-                     : Math.min(1, (1 - light) * (0.55 * breathe + pulse * 0.3 + warp * 0.35 + jr * 0.18 + end * 0.6));
-      const br = day ? 1 : 1 + end * 1.5 * (1 - light);
-      const sc = 1 + jr * 0.16 + end * 0.3 + warp * 0.04;
-      const mode = day ? "day" : "night";
-      if (mode !== lastMode) { lc.classList.toggle("day", day); dayNow = day; if (lastMode || day) draw(); lastMode = mode; lastBr = -1; }
-      if (Math.abs(op - lastOp) > 0.004) { lc.style.opacity = op.toFixed(3); lastOp = op; }
-      if (!day && Math.abs(br - lastBr) > 0.006) { lc.style.filter = br > 1.004 ? `brightness(${br.toFixed(3)})` : ""; lastBr = br; }
-      if (day && lastBr !== 0) { lc.style.filter = ""; lastBr = 0; }
-      if (Math.abs(sc - lastSc) > 0.0008) { lc.style.transform = `scale(${sc.toFixed(4)})`; lastSc = sc; }
-    };
-  })();
+  // the pages rest on the nebula alone; the Bejustt light belongs to the opening
+  const bjLight = () => {};
   const BLIT_VS = `attribute vec2 p; varying vec2 v; void main(){ v = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`;
   const BLIT_FS = `precision mediump float; varying vec2 v; uniform sampler2D t, t2; uniform float m; void main(){ gl_FragColor = mix(texture2D(t, v), texture2D(t2, v), m); }`;
   let veil, dust, blit;
@@ -512,7 +436,15 @@
   const t0 = performance.now();
   const docH = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
 
+  let introAt = -1;
   function frame(now) {
+    // while the opening plays above it, the sky keeps still: one quiet frame now and then, so the opening has the
+    // whole device to itself and the hand-over at its end is perfectly smooth
+    { const R = document.documentElement.classList;
+      if (R.contains("open-on") && !R.contains("open-out") && document.querySelector(".opening")) {
+        if (introAt >= 0 && now - introAt < 700) { lastNow = now; return; }
+        introAt = now;
+      } }
     if (innerWidth !== lastVW) resize();
     // in-app browsers (Instagram, etc.) can report a 0×0 viewport at first: keep checking until real
     if (W <= 2 || H <= 2 || Math.abs(canvas.width / Math.max(1, innerWidth) - dpr * (mobile ? 0.8 : 0.85)) > 0.2) resize();

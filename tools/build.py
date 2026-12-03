@@ -32,7 +32,7 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(caches.match(r).then((m) => { const f = fetch(r, { cache: "no-cache" }).then(put).catch(() => m); return m || f; }));
 });
 """
-V = "73"  # bump to refresh browser caches after a change
+V = "75"  # bump to refresh browser caches after a change
 ROOT = Path(__file__).resolve().parent.parent
 LANGS = ["en", "tr", "fr", "it", "es", "de", "uk", "ro"]
 
@@ -52,6 +52,8 @@ PAGES = [
      "Interviews, podcast and video talks with young lawyers, academics and researchers.", "voices"),
     ("about.html", "about/index.html", "../", "title.about", "About — Bejustt",
      "Bejustt is a legal community of law students from different countries: a magazine, interviews and a community without borders.", "about"),
+    ("atlas.html", "atlas/index.html", "../", "title.atlas", "Law Atlas — Bejustt",
+     "Europe’s legal systems side by side, and the journey of a case from the first hearing to Strasbourg.", "atlas"),
     ("dictionary.html", "dictionary/index.html", "../", "title.dict", "Legal dictionary — Bejustt",
      "Key legal terms in English, Turkish, French, Italian, Spanish, German, Ukrainian and Romanian.", "dict"),
     ("principles.html", "principles/index.html", "../", "title.princ", "Editorial principles — Bejustt",
@@ -157,7 +159,7 @@ def footer(R):
     <div class="f-side">
       <nav aria-label="Footer" class="f-cols">
         <div class="f-col"><b>Bejustt</b><a href="{R}about/" data-i18n="nav.about">About</a><a href="{R}magazine/" data-i18n="nav.mag">Magazine</a><a href="{R}voices/" data-i18n="nav.int">Interviews</a><a href="{R}join/" data-i18n="nav.team">Team</a></div>
-        <div class="f-col"><b data-i18n="nav.more">More</b><a href="{R}app/" data-i18n="nav.app">App</a><a href="{R}dictionary/" data-i18n="nav.dict">Dictionary</a><a href="{R}principles/" data-i18n="nav.princ">Editorial principles</a><a href="{R}privacy/" data-i18n="foot.privacy">Privacy</a><a href="https://instagram.com/bejustt.law" target="_blank" rel="noopener">Instagram</a></div>
+        <div class="f-col"><b data-i18n="nav.more">More</b><a href="{R}app/" data-i18n="nav.app">App</a><a href="{R}atlas/" data-i18n="at.e">Law Atlas</a><a href="{R}dictionary/" data-i18n="nav.dict">Dictionary</a><a href="{R}principles/" data-i18n="nav.princ">Editorial principles</a><a href="{R}privacy/" data-i18n="foot.privacy">Privacy</a><a href="https://instagram.com/bejustt.law" target="_blank" rel="noopener">Instagram</a></div>
       </nav>     <div class="f-controls">
         <div class="seg" role="radiogroup" aria-label="Appearance">
           <span class="seg-thumb" aria-hidden="true"></span>
@@ -199,6 +201,7 @@ def footer(R):
 <script src="{R}assets/site.js?v={V}"></script>
 <script src="{R}assets/platform.js?v={V}"></script>
 <script src="{R}assets/journey.js?v={V}"></script>
+<script src="{R}assets/lumen.js?v={V}"></script>
 {{GLOBE}}</body>
 </html>
 """
@@ -366,7 +369,20 @@ def build_articles(arts):
         out = ROOT / path; out.parent.mkdir(parents=True, exist_ok=True); out.write_text(headlines(html))
         print("built", path)
 
+def english():
+    """The English texts (default language of the static pages), read from the translation files."""
+    import json as _jj, subprocess as _sp
+    js = "global.window=global;global.document={documentElement:{},addEventListener(){},querySelectorAll(){return[]}};" \
+         "require('./assets/i18n.js');require('./assets/i18n-p.js');process.stdout.write(JSON.stringify(BJ_I18N.en))"
+    try: return _jj.loads(_sp.run(["node", "-e", js], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
+    except Exception as e: print("english texts unavailable:", e); return {}
+
+def fill(html, EN):
+    """Elements written as data-i18n="key">.< get their English text, so the page reads well before any script runs."""
+    return re.sub(r'data-i18n="([^"]+)"([^>]*)>\.<', lambda m: f'data-i18n="{m.group(1)}"{m.group(2)}>{EN.get(m.group(1), "")}<', html)
+
 def build():
+    EN = english()
     arts = load_articles()
     for src, out, R, tkey, title, desc, key in PAGES:
         body = (ROOT / "src" / src).read_text().replace("<!--ARTICLES-->", article_list(arts, R)).replace("{R}", R).replace("{V}", V)
@@ -381,7 +397,7 @@ def build():
         html += nav(R, key) + "\n" + body + footer(R).replace("{GLOBE}", g)
         p = ROOT / out
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(headlines(html))
+        p.write_text(headlines(fill(html, EN)))
         print("built", out)
 
     build_articles(arts)
@@ -402,7 +418,7 @@ def build():
     (ROOT / "404.html").write_text(headlines(html))
     print("built 404.html")
 
-    urls = "".join(f"  <url><loc>{SITE}{p}</loc></url>\n" for p in ["", "about/", "magazine/", "voices/", "join/", "app/", "dictionary/", "principles/", "privacy/"] + [f"magazine/{a['slug']}/" for a in arts])
+    urls = "".join(f"  <url><loc>{SITE}{p}</loc></url>\n" for p in ["", "about/", "magazine/", "voices/", "join/", "app/", "atlas/", "dictionary/", "principles/", "privacy/"] + [f"magazine/{a['slug']}/" for a in arts])
     (ROOT / "sitemap.xml").write_text(
         f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
     # the app's icons carry a fingerprint of their own pixels: whenever an icon changes, its address changes,
