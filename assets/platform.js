@@ -232,7 +232,8 @@
 
   const reduceM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ---------- Opening: in the dark, fans of blue light reach for each other; where they cross, a warm white light is born and opens into the sky ---------- */
+  /* ---------- Opening: it begins exactly where the app icon was. The icon's light wakes, its ribbons of light pour
+     out past its edges and fill the screen, the heart flares, and the site is born from that light. ---------- */
   const intro = $(".opening");
   if (document.documentElement.classList.contains("open-on") && intro) {
     try { sessionStorage.setItem("bj-open", "1"); } catch {}
@@ -245,65 +246,61 @@
       cv.width = W; cv.height = H; gl.viewport(0, 0, W, H);
       const VS = "attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }";
       const FS = `precision highp float;
-      uniform vec2 R; uniform float T, L;
-      float hs(vec2 p){ p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }
-      float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-        return mix(mix(hs(i), hs(i + vec2(1, 0)), f.x), mix(hs(i + vec2(0, 1)), hs(i + vec2(1, 1)), f.x), f.y); }
-      // far stars: tiny, soft, most of them barely there
-      float stars(vec2 px, float cell, float seed){
-        vec2 g = floor(px / cell), f = px - (g + 0.5) * cell;
-        float r = hs(g + seed); if (r < 0.55) return 0.0;
-        vec2 o = (vec2(hs(g + seed + 3.1), hs(g + seed + 7.7)) - 0.5) * cell * 0.8;
-        float b = pow(hs(g + seed + 1.3), 6.0);
-        float sz = 0.45 + 0.9 * b;
-        return exp(-dot(f - o, f - o) / (sz * sz)) * (0.12 + 0.88 * b);
+      uniform vec2 R; uniform float T, S;
+      float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+        return mix(mix(h1(i), h1(i+vec2(1,0)), f.x), mix(h1(i+vec2(0,1)), h1(i+vec2(1,1)), f.x), f.y); }
+      float fbm(vec2 p){ float v = 0., a = .5; for (int i = 0; i < 5; i++){ v += a*n2(p); p = p*2.07 + vec2(3.1, 7.7); a *= .5; } return v; }
+      // the same ribbons of light as the app icon: they leave the heart and bend like silk
+      float ribbon(vec2 p, float ang, float k2, float k3, float w0, float spread, float len, float soft, float seed){
+        vec2 d = vec2(cos(ang), sin(ang)), n = vec2(-d.y, d.x);
+        float s = dot(p, d); if (s < -.02) return 0.;
+        float e3 = exp(-s*2.);                                               // a little twist near the heart; further out, one long graceful curve
+        float dn = 1. + s*.9, cq = k2*s*s/dn + k3*s*s*s*e3, sl = k2*(2.*s + .9*s*s)/(dn*dn) + k3*e3*(3.*s*s - 2.*s*s*s);
+        float q = (dot(p, n) - cq)/sqrt(1. + sl*sl);
+        float w = w0 + s*spread;
+        float fall = exp(-s/len)*smoothstep(-.02, .03, s);
+        float body = exp(-pow(max(q, 0.)/(w*soft), 2.))*exp(-pow(min(q, 0.)/w, 2.));
+        float rim = exp(-pow(q/(w*.22 + .004), 2.));
+        float st = fbm(vec2(q/w*1.6 + seed, s*1.4 + seed)), fib = fbm(vec2(q/w*9. + seed*2., s*2.2));
+        return (body*(.35 + .55*st)*(.55 + .7*fib) + rim*.55)*pow(w0/w, .3)*fall*(1. + exp(-s*6.)*.35);
       }
+      float sdRB(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
       void main(){
-        float dpr = R.y / 900.0;
-        vec2 uv = (gl_FragCoord.xy - 0.5 * R) / R.y;
-        float asp = R.x / R.y;
-        float ease = T * T * (3.0 - 2.0 * T);
-        // the camera drifts slowly up and toward the planet
-        float Rp = mix(1.6, 2.6, smoothstep(0.6, 1.6, asp)) * (1.0 + 0.05 * ease);
-        float hy = -0.30 - 0.035 * ease;
-        vec2 C = vec2(0.0, hy - Rp);
-        float d = length(uv - C) - Rp;
-        float rise = smoothstep(0.08, 0.45, T), dawn = smoothstep(0.38, 0.72, T), flood = smoothstep(0.70, 0.97, T);
-        vec2 sun = vec2(0.0, hy + 0.004);
-        float x = uv.x;
-        float spot = exp(-x * x * mix(26.0, 4.0, dawn));
-        vec3 col = vec3(0.0);
-        // deep field: two layers of distant stars, fading as the light comes
-        vec2 px = gl_FragCoord.xy / max(dpr, 0.6);
-        float sf = stars(px + vec2(0.0, T * 6.0), 22.0, 1.0) * 0.55 + stars(px + vec2(0.0, T * 10.0), 48.0, 9.0);
-        sf *= (0.75 + 0.25 * sin(T * 30.0 + hs(floor(px / 22.0)) * 40.0));
-        col += vec3(0.80, 0.87, 1.0) * sf * smoothstep(0.0, 0.18, T) * (1.0 - 0.85 * dawn) * smoothstep(-0.01, 0.06, d);
-        // atmospheric scattering, layer by layer: indigo far out, blue, cyan, then the white skin of air
-        float up = max(d, 0.0);
-        vec3 atm = vec3(0.02, 0.05, 0.22) * exp(-up * 2.4) + vec3(0.05, 0.22, 0.70) * exp(-up * 7.0) + vec3(0.25, 0.60, 1.0) * exp(-up * 26.0) + vec3(0.85, 0.94, 1.0) * exp(-up * 90.0);
-        col += atm * (0.15 + 0.85 * spot) * rise * (0.55 + 1.3 * dawn) * step(0.0, d);
-        // the rim of the planet: a hair of light
-        float rim = exp(-abs(d) * mix(320.0, 170.0, dawn)) * (0.25 + 0.75 * spot) * rise;
-        col += mix(vec3(0.35, 0.65, 1.0), vec3(1.0, 0.98, 0.95), spot * dawn) * rim * (1.0 + 1.8 * dawn);
-        // the night side: almost black, a breath of blue at the limb
-        if (d < 0.0) col = col * 0.0 + vec3(0.004, 0.008, 0.022) + vec3(0.02, 0.06, 0.16) * exp(d * 22.0) * (0.3 + 0.7 * spot) * rise + vec3(0.6, 0.8, 1.0) * rim * 0.6;
-        // the sun breaking the edge: a white core, soft glow, faint diffraction spikes and a long horizontal flare
-        vec2 sd = uv - sun; float r = length(sd);
-        col += vec3(1.0, 0.98, 0.94) * exp(-r * mix(90.0, 26.0, dawn)) * dawn * 1.6;
-        col += vec3(0.55, 0.72, 1.0) * exp(-r * 6.0) * dawn * 0.35;
-        // the glow rises above the curve like a dome of light, widest at the centre
-        float dome = exp(-pow(sd.x / mix(0.18, 0.55, dawn), 2.0)) * exp(-max(sd.y, 0.0) * mix(9.0, 3.2, dawn)) * step(0.0, d);
-        col += vec3(0.22, 0.52, 1.0) * dome * dawn * 0.75 + vec3(0.85, 0.93, 1.0) * dome * dome * dawn * 0.35;
-        col = 1.0 - exp(-col * 1.25);                                         // filmic: highlights roll off, nothing clips harshly
-        // the flood: the light rolls out of the sun until it fills everything, white at the heart, luminous blue at the edge
-        float ds = length((uv - sun) * vec2(0.72, 1.0));
-        float fr = mix(0.0, 3.0, flood * flood * (3.0 - 2.0 * flood));
-        float glare = smoothstep(fr, fr * 0.08, ds) * smoothstep(0.0, 0.1, flood);
-        vec3 lightc = L > 0.5 ? vec3(0.95, 0.97, 1.0) : mix(vec3(0.97, 0.985, 1.0), vec3(0.38, 0.60, 1.0), smoothstep(0.1, 1.8, ds) * (1.0 - flood * 0.6));
-        col = mix(col, lightc, glare);
-        col += vec3(0.4, 0.6, 1.0) * smoothstep(fr * 1.5, fr * 0.7, ds) * flood * 0.25 * (1.0 - glare);
-        col += (hs(gl_FragCoord.xy + T * 61.0) - 0.5) * 0.022 * (1.0 - glare);
-        gl_FragColor = vec4(col, 1.0);
+        vec2 px = gl_FragCoord.xy - .5*R;
+        float open = smoothstep(.10, .62, T); open = open*open*(3. - 2.*open);
+        float grow = smoothstep(.30, .85, T), flare = smoothstep(.50, .82, T), flood = smoothstep(.74, .99, T);
+        float k = S*(1. + .9*smoothstep(.12, .9, T));                       // you move into the light
+        vec2 p = px/k, c = p - vec2(-.04, -.07);
+        float g = 1. + 1.1*grow;
+        float I = 0.;
+        I += ribbon(c, 1.20, -.55, .25, .006, .27, 1.5 + 2.5*grow, .40, 1.)*1.7*g;
+        I += ribbon(c, .62, -.38, .0, .007, .17, 1.0 + 2.*grow, .45, 4.)*1.0*g;
+        I += ribbon(c, 3.55, .95, -.3, .007, .22, .9 + 2.*grow, .5, 9.)*1.35*g;
+        I += ribbon(c, 1.85, .55, .0, .010, .50, .9 + 1.5*grow, .8, 13.)*.55*g;
+        I += ribbon(c, -.95, -.6, .0, .010, .30, .28 + .8*grow, .7, 17.)*.35*g;
+        float r = length(c);
+        I += (exp(-r*26.)*2.2 + exp(-r*8.)*.6 + exp(-r*3.)*.18)*(1. + flare*3.) + exp(-r*1.4)*flare*.9;
+        float hz = fbm(p*2.2 + 5.);
+        vec3 bg = mix(vec3(.002, .006, .020), vec3(.008, .022, .070), smoothstep(.9, -.2, p.y - p.x*.6))*(.75 + .5*hz);
+        bg += vec3(.02, .05, .17)*exp(-length(c*vec2(.8, 1.2))*2.6)*.7;
+        vec3 col = 1. - exp(-I*vec3(.26, .55, 1.6));
+        col = mix(col, vec3(1.), smoothstep(.9, 3.2, I)*.75);
+        col += vec3(1., .80, .62)*exp(-r*16.)*.38*(1. + flare);
+        col = bg*(1. - col) + col;
+        // while it is still the icon, it carries the icon's own vignette; it fades as the window opens
+        col *= mix(1. - .62*smoothstep(.35, .95, length(px/S)), 1. - .45*smoothstep(.5, 1.3, length(px/R.y)), open);
+        // the icon's window: a rounded square that opens until there is no edge left
+        float hw = mix(S*.5, max(R.x, R.y)*.8, open);
+        float d = sdRB(px, vec2(hw), hw*2.*.225*(1. - open));
+        col = mix(vec3(.008, .02, .059), col, smoothstep(1., -1., d));
+        // the flood: the heart opens until its light fills everything, silver at the centre, deep blue at the edge
+        float fr = 2.6*flood*flood*(3. - 2.*flood), ds = length(px/R.y - c*0. - (vec2(-.04, -.07)*k)/R.y);
+        float glare = smoothstep(fr, fr*.1, ds)*smoothstep(0., .08, flood);
+        vec3 lc = mix(vec3(.94, .95, 1.), vec3(.10, .16, .52), smoothstep(.02, .75, ds));
+        col = mix(col, lc, glare);
+        col += (h1(gl_FragCoord.xy + T*61.) - .5)*.02*(1. - glare);
+        gl_FragColor = vec4(col, 1.);
       }`;
       const mk = (t, src) => { const sh = gl.createShader(t); gl.shaderSource(sh, src); gl.compileShader(sh); return sh; };
       const pr = gl.createProgram(); gl.attachShader(pr, mk(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
@@ -312,14 +309,15 @@
         gl.useProgram(pr);
         const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
         const lp = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
-        const uR = gl.getUniformLocation(pr, "R"), uT = gl.getUniformLocation(pr, "T"), uL = gl.getUniformLocation(pr, "L");
-        gl.uniform2f(uR, W, H); gl.uniform1f(uL, document.documentElement.dataset.theme === "light" ? 1 : 0);
-        const DUR = 2800, t0 = performance.now(); let ended = false;
+        const uR = gl.getUniformLocation(pr, "R"), uT = gl.getUniformLocation(pr, "T"), uS = gl.getUniformLocation(pr, "S");
+        gl.uniform2f(uR, W, H); gl.uniform1f(uS, 104 * dpr);   // 104 px: the size of the icon on the launch screen
+        const DUR = 3300, t0 = performance.now(); let ended = false;
         const step = (now) => { const T = Math.min(1, (now - t0) / DUR);
           gl.uniform1f(uT, T); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
           if (T >= 0.995 && !ended) { ended = true; end(); }
           if (T < 1) requestAnimationFrame(step); };
-        requestAnimationFrame(step);
+        if (window.BJ_introAt != null) { const T = window.BJ_introAt; gl.uniform1f(uT, T); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+        else requestAnimationFrame(step);
       }
     }
   } else intro?.remove();
