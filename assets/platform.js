@@ -298,7 +298,7 @@
         float ds = length((px - vec2(-.04, -.07)*k)/R.y), glow = smoothstep(.60, .86, T), glare = 0.;
         col += vec3(.16, .20, .58)*exp(-ds*2.4)*glow*.5 + vec3(.80, .83, 1.)*exp(-ds*10.)*glow*.45;
         // the end: the light never fades back; it keeps rising until it floods the whole screen
-        float bl = smoothstep(.70, 1., T); bl = bl*bl*(3. - 2.*bl);
+        float bl = smoothstep(.62, 1., T); bl = bl*bl*(3. - 2.*bl);
         col += (vec3(.10, .09, .42)*(.45 + 1.1*exp(-ds*1.2)) + vec3(.62, .64, 1.)*exp(-ds*3.2)*.55 + vec3(1.)*exp(-ds*8.)*.75)*bl*(1. - M*.25);
         col = mix(col, 1. - exp(-col*vec3(1.5, 1.4, 1.25)), bl*.6);
         col += (h1(gl_FragCoord.xy + T*61.) - .5)*.02*(1. - glare);
@@ -321,7 +321,7 @@
     const uT = u("T"), uA = u("A"), uP = u("P"), uM = u("M"); gl.uniform1f(uM, 0);
     return (T, A = 1, P = 0, M = 0) => { gl.uniform1f(uT, T); gl.uniform1f(uA, A); gl.uniform1f(uP, P); gl.uniform1f(uM, M); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
   };
-  const playOpening = (draw, onEnd, DUR = 3300) => {
+  const playOpening = (draw, onEnd, DUR = 5600) => {
     const t0 = performance.now(); let ended = false;
     const step = (now) => { const T = Math.min(1, (now - t0) / DUR); draw(T);
       if (T >= 0.995 && !ended) { ended = true; onEnd(); }
@@ -334,7 +334,7 @@
   const intro = $(".opening");
   if (document.documentElement.classList.contains("open-on") && intro) {
     try { sessionStorage.setItem("bj-open", "1"); } catch {}
-    const end = () => { intro.classList.add("out"); document.documentElement.classList.add("open-out"); setTimeout(() => intro.remove(), 1800); };
+    const end = () => { intro.classList.add("out"); document.documentElement.classList.add("open-out"); setTimeout(() => intro.remove(), 2700); };
     const cv = document.createElement("canvas"); intro.appendChild(cv);
     const draw = makeOpening(cv);
     if (!draw) setTimeout(end, 300);
