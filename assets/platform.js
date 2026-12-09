@@ -295,8 +295,12 @@
         float rr = length(px/S - vec2(-.04, -.07));
         col += (vec3(.52, .58, 1.)*exp(-rr*7.)*.5*(1. - M*.6) + vec3(1., .98, .95)*exp(-rr*30.)*.9*(1. - M*.45))*smoothstep(0., .35, A)*(1. - smoothstep(.55, 1., A))*(1. + P*.35);
         // no white flood: the heart swells and glows, the gas around it brightens, and the page appears in the same light
-        float ds = length((px - vec2(-.04, -.07)*k)/R.y), glow = smoothstep(.60, .86, T)*(1. - .45*smoothstep(.88, 1., T)), glare = 0.;
+        float ds = length((px - vec2(-.04, -.07)*k)/R.y), glow = smoothstep(.60, .86, T), glare = 0.;
         col += vec3(.16, .20, .58)*exp(-ds*2.4)*glow*.5 + vec3(.80, .83, 1.)*exp(-ds*10.)*glow*.45;
+        // the end: the light never fades back; it keeps rising until it floods the whole screen
+        float bl = smoothstep(.70, 1., T); bl = bl*bl*(3. - 2.*bl);
+        col += (vec3(.10, .09, .42)*(.45 + 1.1*exp(-ds*1.2)) + vec3(.62, .64, 1.)*exp(-ds*3.2)*.55 + vec3(1.)*exp(-ds*8.)*.75)*bl*(1. - M*.25);
+        col = mix(col, 1. - exp(-col*vec3(1.5, 1.4, 1.25)), bl*.6);
         col += (h1(gl_FragCoord.xy + T*61.) - .5)*.02*(1. - glare);
         gl_FragColor = vec4(col, 1.);
       }`;
@@ -330,7 +334,7 @@
   const intro = $(".opening");
   if (document.documentElement.classList.contains("open-on") && intro) {
     try { sessionStorage.setItem("bj-open", "1"); } catch {}
-    const end = () => { intro.classList.add("out"); document.documentElement.classList.add("open-out"); setTimeout(() => intro.remove(), 1300); };
+    const end = () => { intro.classList.add("out"); document.documentElement.classList.add("open-out"); setTimeout(() => intro.remove(), 1800); };
     const cv = document.createElement("canvas"); intro.appendChild(cv);
     const draw = makeOpening(cv);
     if (!draw) setTimeout(end, 300);

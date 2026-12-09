@@ -68,7 +68,7 @@
   /* ---------- state ---------- */
   const S = {
     tpl: "free", fmt: "story", lang: "tr", n: 4, slide: 0,
-    scene: "night", haze: 1, shape: 0, tscale: 1, size: 1.1, gain: 1, ang: 0, hx: 0, hy: 0.2, stars: true, logo: true, seed: 0,
+    scene: "night", haze: 1, shape: 0, tscale: 1, fromTR: true, handle: false, size: 1.1, gain: 1, ang: 0, hx: 0, hy: 0.2, stars: true, logo: true, seed: 0,
     pos: "bottom", align: "center", txt: {}, slides: [], photo: null, cut: false,
   };
   let photoImg = null, cutMask = null, articles = [];
@@ -186,21 +186,34 @@
   };
 
   /* ---------- Europe, in points of light ---------- */
+  const ANKARA = [9.937, -10.07];
+  const mapFrame = (x0, y0, w, h) => { const sc = Math.min(w / 56, h / 46); return { sc, cx: x0 + w / 2 - 0.5 * sc, cy: y0 + h / 2 - 1.2 * sc }; };
   const drawMap = (c, x0, y0, w, h, u) => {
     const M = window.BJ_MAP; if (!M) return;
-    const d = M.dots, sc = Math.min(w / 56, h / 48), cx = x0 + w / 2 - 1 * sc, cy = y0 + h / 2;
-    const day = S.scene === "day";
-    c.save(); c.fillStyle = day ? "rgba(11,20,38,.42)" : "rgba(205,214,255,.55)";
-    const r = Math.max(1, 0.11 * sc);
-    for (let i = 0; i < d.length; i += 2) { c.beginPath(); c.arc(cx + d[i] * sc, cy - d[i + 1] * sc, r, 0, 6.2832); c.fill(); }
-    (M.caps || []).forEach(([, x, y, big]) => {
-      const px = cx + x * sc, py = cy - y * sc, R = (big ? 1.3 : 0.9) * sc;
+    const d = M.dots, { sc, cx, cy } = mapFrame(x0, y0, w, h), day = S.scene === "day";
+    const lit = S.fromTR, lx = ANKARA[0], ly = ANKARA[1];
+    const r = Math.max(1.2, 0.13 * sc);
+    c.save();
+    // the land, point by point; when the light rises from Türkiye, the land near it is lit and the light fades westward
+    for (let i = 0; i < d.length; i += 2) {
+      const x = d[i], y = d[i + 1], px = cx + x * sc, py = cy - y * sc;
+      let a = 0.42, k = 0;
+      if (lit) { const dd = Math.hypot(x - lx, (y - ly) * 1.25); k = Math.exp(-dd / 5.5); a = 0.24 + 0.7 * k; }
+      c.fillStyle = day ? `rgba(11,20,38,${(a * 0.9).toFixed(3)})` : `rgba(${Math.round(190 + 65 * k)},${Math.round(200 + 55 * k)},255,${a.toFixed(3)})`;
+      c.beginPath(); c.arc(px, py, r * (1 + 0.45 * k), 0, 6.2832); c.fill();
+    }
+    // capitals: small soft lights
+    (M.caps || []).forEach(([, x, y]) => {
+      const px = cx + x * sc, py = cy - y * sc, R = 0.75 * sc;
       const g = c.createRadialGradient(px, py, 0, px, py, R);
-      g.addColorStop(0, day ? "rgba(40,60,200,.55)" : "rgba(230,236,255,.95)"); g.addColorStop(0.25, day ? "rgba(40,60,200,.15)" : "rgba(160,180,255,.35)"); g.addColorStop(1, "rgba(160,180,255,0)");
+      g.addColorStop(0, day ? "rgba(40,60,200,.45)" : "rgba(230,236,255,.85)"); g.addColorStop(0.3, day ? "rgba(40,60,200,.1)" : "rgba(160,180,255,.22)"); g.addColorStop(1, "rgba(160,180,255,0)");
       c.fillStyle = g; c.beginPath(); c.arc(px, py, R, 0, 6.2832); c.fill();
     });
     c.restore();
   };
+  // where Ankara falls on the map for this format (the light rises there)
+  const mapRect = (W, H, nSl, f) => f.wide ? [W * 0.45, 0, W * 0.55, H] : [-W / nSl * 0.04, H * 0.03, W / nSl * 1.08, H * 0.64];
+  const ankaraAt = (W, H, nSl, f) => { const m = mapRect(W, H, nSl, f), q = mapFrame(m[0], m[1], m[2], m[3]); return [q.cx + ANKARA[0] * q.sc, q.cy - ANKARA[1] * q.sc]; };
 
   /* ---------- the photo, toned into the night ---------- */
   const tone = (img, w, h, mask) => {
@@ -293,11 +306,11 @@
   const logo = new Image(); logo.src = "../assets/logo.png";
   const drawSign = (c, W, H, bottomPad, u, day) => {
     if (!S.logo || !logo.complete || !logo.naturalWidth) return 0;
-    const lw = 300 * u, lh = lw * logo.naturalHeight / logo.naturalWidth, ly = H - bottomPad - lh - 44 * u;
+    const lw = 300 * u, lh = lw * logo.naturalHeight / logo.naturalWidth, ly = H - bottomPad - lh - (S.handle ? 44 : 8) * u;
     c.save(); if (day) c.filter = "invert(1) brightness(.15)";
     c.globalAlpha = 0.95; c.drawImage(logo, (W - lw) / 2, ly, lw, lh); c.restore();
-    c.font = `600 ${24 * u}px Inter, sans-serif`; setLS(c, `${(1.5 * u).toFixed(1)}px`); c.textAlign = "center";
-    c.fillStyle = day ? "rgba(30,40,70,.7)" : "rgba(205,214,245,.72)"; c.fillText("@bejustt.law", W / 2, ly + lh + 46 * u);
+    if (S.handle) { c.font = `600 ${24 * u}px Inter, sans-serif`; setLS(c, `${(1.5 * u).toFixed(1)}px`); c.textAlign = "center";
+      c.fillStyle = day ? "rgba(30,40,70,.7)" : "rgba(205,214,245,.72)"; c.fillText("@bejustt.law", W / 2, ly + lh + 46 * u); }
     return lh + 90 * u;
   };
   const drawIcon = (c, key, x, y, size, day) => {
@@ -317,13 +330,16 @@
     const cv = opts.canvas || document.createElement("canvas"); cv.width = W; cv.height = H;
     const c = cv.getContext("2d");
     const layers = opts.layers;   // video: separate sky and light
+    const keepH = [S.hx, S.hy];
+    if (S.scene === "map" && S.fromTR) { const [ax, ay] = ankaraAt(W, H, nSl, f); S.hx = (ax - (f.multi ? W / nSl / 2 : W / 2)) / H; S.hy = (H / 2 - ay) / H; }
     if (!layers) c.drawImage(sky(W, H, 0), 0, 0);
+    opts._skyH = [S.hx, S.hy]; [S.hx, S.hy] = keepH;
     const ops = [];
     const add = (fn) => { ops.push(fn); if (!opts.split) fn(c); };
-    if (S.scene === "map") add((cc) => { const m = f.wide ? [W * 0.45, 0, W * 0.55, H] : [0, H * 0.04, W / nSl, H * 0.62];
+    if (S.scene === "map") add((cc) => { const m = mapRect(W, H, nSl, f);
       const mc = document.createElement("canvas"); mc.width = W; mc.height = H; const mx = mc.getContext("2d"); drawMap(mx, m[0], m[1], m[2], m[3], u);
       const g = mx.createRadialGradient(m[0] + m[2] / 2, m[1] + m[3] / 2, 0, m[0] + m[2] / 2, m[1] + m[3] / 2, Math.max(m[2], m[3]) * 0.55);
-      g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(0.42, "rgba(0,0,0,.85)"); g.addColorStop(0.78, "rgba(0,0,0,0)");
+      g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(0.5, "rgba(0,0,0,.9)"); g.addColorStop(0.82, "rgba(0,0,0,0)");
       mx.globalCompositeOperation = "destination-in"; mx.fillStyle = g; mx.fillRect(0, 0, W, H); cc.drawImage(mc, 0, 0); });
     const [sT, sB, sS] = f.safe.map((v) => v * u);
     // photo
@@ -417,6 +433,7 @@
     $$("#poss button").forEach((b) => { b.setAttribute("aria-checked", b.dataset.v === S.pos); b.disabled = !!TPL[S.tpl].noPos; });
     $$("#aligns button").forEach((b) => b.setAttribute("aria-checked", b.dataset.v === S.align));
     ["haze", "size", "gain", "ang", "hx", "hy", "tscale"].forEach((k) => ($("#" + k).value = S[k] ?? 1));
+    $("#handle").checked = !!S.handle; $("#fromTR").checked = S.fromTR !== false; $("#trRow").hidden = S.scene !== "map";
     $("#stars").checked = S.stars; $("#logo").checked = S.logo; $("#lang").value = S.lang; $("#cut").checked = S.cut;
     const f = FMT[S.fmt];
     $("#nSlidesRow").hidden = !f.multi || S.tpl === "article"; $("#nSlides").value = S.n; $("#nSlidesOut").textContent = S.n;
@@ -499,6 +516,8 @@
   chips($("#aligns"), ALIGN, "align");
   ["haze", "size", "gain", "ang", "hx", "hy", "tscale"].forEach((k) => $("#" + k).addEventListener("input", (e) => { S[k] = +e.target.value; later(); }));
   $("#stars").addEventListener("change", (e) => { S.stars = e.target.checked; later(); });
+  $("#fromTR").addEventListener("change", (e) => { S.fromTR = e.target.checked; later(); });
+  $("#handle").addEventListener("change", (e) => { S.handle = e.target.checked; later(); });
   $("#logo").addEventListener("change", (e) => { S.logo = e.target.checked; later(); });
   $("#nSlides").addEventListener("input", (e) => { S.n = +e.target.value; S.slide = Math.min(S.slide, S.n - 1); seedSlides(); sync(); later(); });
   $("#lang").addEventListener("change", (e) => {
