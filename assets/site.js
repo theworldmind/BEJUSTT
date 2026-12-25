@@ -781,7 +781,7 @@
         if (st === "on") { litAt = performance.now(); litT = setTimeout(async () => { if (navigator.getInstalledRelatedApps && !(await installed())) await new Promise((ok) => setTimeout(ok, 15000)); if (!dk.classList.contains("lit")) light("done"); }, 25000); dk.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" }); }
     dk.classList.toggle("lighting", st === "on"); dk.classList.toggle("lit", st === "done"); window.BJ_power?.(st);
     document.documentElement.classList.toggle("arriving", st === "on" || st === "done"); if (st === "done") setTimeout(() => document.documentElement.classList.remove("arriving"), 24000);
-    if (st === "on") say("app.installing"); else if (st === "done") say("app.got"); else if (st !== "half") say("");
+    if (st === "on") say("app.installing"); else if (st === "done") say(""); else if (st !== "half") say("");
   };
   const openIOS = () => { sheetEl.hidden = false; sheetEl.classList.toggle("ipad", /iPad/.test(UA) || navigator.maxTouchPoints > 1 && !/iPhone/.test(UA)); snd.open(); light("half"); $(".ios-close", sheetEl).focus(); };
   sheetEl?.addEventListener("click", (e) => { if (e.target === sheetEl || e.target.closest(".ios-close")) { sheetEl.hidden = true; snd.tap(); light(""); } });

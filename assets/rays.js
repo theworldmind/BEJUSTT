@@ -32,7 +32,7 @@
     gl.uniform2f(U.R, cv.width, cv.height); gl.uniform2f(U.C, (L.x - r.left) * d, (L.y - r.top) * d); gl.uniform1f(U.Q, L.r * d); gl.uniform4f(U.B, (x - r.left) * d, (y - r.top) * d, lw * d, lh * d);
     gl.uniform1f(U.H, lh * d); gl.uniform1f(U.F, sm((T / RISE - .55) / .4)); gl.uniform1f(U.V, v); gl.drawArrays(gl.TRIANGLES, 0, 3);
     dk.style.setProperty("--v", v.toFixed(3)); dk.style.setProperty("--ly", (top + h * .022 - q.top).toFixed(1) + "px");
-    const here = T > RISE * .84; if (here !== dk.classList.contains("here")) { dk.classList.toggle("here", here); if (here) document.dispatchEvent(new Event("bj:landed")); }
+    const here = T > RISE * .9; if (here !== dk.classList.contains("here")) { dk.classList.toggle("here", here); if (here) document.dispatchEvent(new Event("bj:landed")); }
   };
   requestAnimationFrame(loop);
 })();

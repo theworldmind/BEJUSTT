@@ -431,7 +431,7 @@ html.in-one, html.in-one body { background-color: #080c20 !important; }
 .dk-rays { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 3; pointer-events: none; }
 .dk-ld { position: absolute; z-index: 4; left: 0; right: 0; top: calc(var(--ly, 50%) + 6px); display: flex; flex-direction: column; align-items: center; opacity: 0; visibility: hidden; transform: translateY(12px); transition: opacity 1.8s ease, transform 2s cubic-bezier(.2,.6,.2,1), visibility 0s; } .dk-ld img { display: none; width: min(82vw, 760px); height: auto; }
 .dk.here .dk-ld { opacity: var(--v, 1); visibility: visible; transform: none; } .dk-ld i { font: italic 400 clamp(38px, 3.6vw, 54px)/1.2 var(--display); color: #fff; text-shadow: 0 0 20px rgba(4,6,12,.9); }
-.dk-ld .btn { margin-top: 30px; min-width: 200px; opacity: 0; transition: opacity 1.4s ease 1.3s; } .dk.here .dk-ld .btn { opacity: 1; } .dk.here .dk-say, .dk.plain.lit .dk-say { opacity: 0; } .dk.lit .dk-say { font-size: clamp(26px, 2.2vw, 32px); }
+.dk-ld .btn { margin-top: 30px; min-width: 200px; opacity: 0; transition: opacity 1.4s ease 1.3s; } .dk.here .dk-ld .btn { opacity: 1; } .dk.here .dk-say, .dk.plain.lit .dk-say { opacity: 0; } .dk.lit .dk-say { opacity: 0; }
 .dk.plain.lit .dk-ld { opacity: 1; visibility: visible; transform: none; top: 34%; } .dk.plain.lit .dk-ld img { display: block; } .dk.plain.lit .dk-ld .btn { opacity: 1; }
 .nav { transition: opacity 1.6s ease, background .3s; } html.arriving :is(.nav, .join-dock) { opacity: 0 !important; pointer-events: none; } @media (display-mode: standalone) { .dk-open { display: none !important; } }
 .dk.here .dk-ld { pointer-events: auto; }
