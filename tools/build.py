@@ -33,7 +33,7 @@ self.addEventListener("fetch", (e) => {
 });
 """
 import re as _re
-V = "127"  # bump to refresh browser caches after a change
+V = "128"  # bump to refresh browser caches after a change
 ROOT = Path(__file__).resolve().parent.parent
 LANGS = ["en", "tr", "fr", "it", "es", "de", "uk", "ro"]
 
@@ -44,7 +44,7 @@ PAGES = [
     ("magazine.html", "magazine/index.html", "../", "title.mag", "Magazine — Bejustt",
      "The Bejustt Magazine: writing by law students from different countries. Issue 01 is in preparation.", "mag"),
     ("join.html", "join/index.html", "../", "title.join", "Team — Bejustt",
-     "The Bejustt team, and how to join it as a country representative, student writer, interviewer or member of the academic team.", "join"),
+     "Bejustt was founded by Berkay Torun, a law student in Ankara. Meet the team and join it as a country representative, student writer or interviewer.", "join"),
     ("app.html", "app/index.html", "../", "title.app", "App — Bejustt",
      "Install the Bejustt app on iPhone, Android, Mac and PC.", "app"),
     ("privacy.html", "privacy/index.html", "../", "title.privacy", "Privacy — Bejustt",
@@ -52,7 +52,7 @@ PAGES = [
     ("voices.html", "voices/index.html", "../", "title.int", "Interviews — Bejustt",
      "Interviews, podcast and video talks with young lawyers, academics and researchers.", "voices"),
     ("about.html", "about/index.html", "../", "title.about", "About — Bejustt",
-     "Bejustt is a legal community of law students from different countries: a magazine, interviews and a community without borders.", "about"),
+     "Bejustt, founded by Berkay Torun, is a legal community of law students from different countries: a magazine, interviews and a community without borders.", "about"),
     ("atlas.html", "atlas/index.html", "../", "title.atlas", "Law Atlas — Bejustt",
      "Europe’s legal systems side by side, and the journey of a case from the first hearing to Strasbourg.", "atlas"),
     ("dictionary.html", "dictionary/index.html", "../", "title.dict", "Legal dictionary — Bejustt",
@@ -237,7 +237,12 @@ def footer(R, key=""):
 JSONLD = """<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Bejustt",
 "url":"%s","logo":"%sassets/icon-512.png","description":"A legal community founded by law students, for law students.",
 "@id":"%s#organization","email":"bejustt@gmail.com","sameAs":["https://instagram.com/bejustt.law","https://www.linkedin.com/in/bejustt"],
-"founder":{"@type":"Person","@id":"https://berkaytorun.nevarneyok.net.tr/#person","name":"Berkay Torun","url":"https://berkaytorun.nevarneyok.net.tr/","image":"%sassets/berkay.webp","jobTitle":"Founder of Bejustt",
+"founder":{"@type":"Person","@id":"https://berkaytorun.nevarneyok.net.tr/#person","name":"Berkay Torun","url":"https://berkaytorun.nevarneyok.net.tr/","image":"%sassets/berkay-torun.webp","jobTitle":"Founder of Bejustt",
+"sameAs":["https://www.linkedin.com/in/berkaytorun55","https://www.instagram.com/berkaytorun55","https://x.com/berkaytorun55"]}}</script>""" % (SITE, SITE, SITE, SITE)
+
+PROFILE = """<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","url":"%sjoin/","about":{"@id":"%s#organization"},
+"mainEntity":{"@type":"Person","@id":"https://berkaytorun.nevarneyok.net.tr/#person","name":"Berkay Torun","jobTitle":"Founder of Bejustt","description":"Law student in Ankara and the founder of Bejustt.",
+"url":"https://berkaytorun.nevarneyok.net.tr/","image":"%sassets/berkay-torun.webp","worksFor":{"@id":"%s#organization"},
 "sameAs":["https://www.linkedin.com/in/berkaytorun55","https://www.instagram.com/berkaytorun55","https://x.com/berkaytorun55"]}}</script>""" % (SITE, SITE, SITE, SITE)
 
 INTRO = ""  # no opening: the page is there at once
@@ -418,7 +423,7 @@ def build():
         noindex = out.endswith("_template.html")
         html = head(R, tkey, title, desc, out, noindex)
         if key in ("home", "join", "about"):
-            html = html.replace("</head>", JSONLD + "\n</head>")
+            html = html.replace("</head>", JSONLD + ("\n" + PROFILE if key == "join" else "") + "\n</head>")
         html += f'\n<body data-title="{tkey}" data-page="{key}">\n<script>{STILL}</script>\n'
         g = (f'<script src="{R}assets/map-data.js?v={V}"></script>\n<script src="{R}assets/europe-map.js?v={V}"></script>\n'
              if "map-stage" in body else "")
