@@ -129,6 +129,7 @@
     night:  [P(.32, -2.30, 1.32, -14, 0, 64, -83, .8, .6),                 P(0, -1.60, .66, -10, 0, 68, -83, .8, .6)],   // below the edge: only the stars
     orb:    [P(.42, -.10, .46, 26, 0, 40, -70, .9, .85),                   P(0, -1.04, .66, -6, 0, 72, -82, .8, .8)],
     out:    [P(0, .02, .375, 34, 0, 52, -84, .02, .95, 0, 0, 0, 0),   P(0, .01, .30, 34, 0, 60, -84, .02, .95, 0, 0, 0, 0)],   // the world with its lights out
+    land:   [P(0, -1.30, 1.12, -2, 0, 90, -80, 1.15, 1, 0, 0, 0, 0),   P(0, -.70, .60, -2, 0, 90, -80, 1.15, 1, 0, 0, 0, 0)],
     deep:   [P(.32, -1.80, 1.32, -14, 0, 64, -83, .8, .9),                 P(0, -1.13, .66, -10, 0, 68, -83, .8, .9)],
     lit:    [P(.34, -1.56, 1.28, -8, 0, 72, -82, 1, 1),                    P(0, -.99, .63, -6, 0, 74, -82, 1, 1)],
     ink:    [P(.34, -1.86, 1.32, -14, 0, 70, -83, .8, .9, 0, 1),            P(0, -1.20, .66, -10, 0, 70, -83, .8, .9, 0, 1)],
@@ -211,8 +212,8 @@
     addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
     window.BJ_warp = () => { warpT = 1; };
     // downloading: the lights of the dark world come on ("on"), and when it is done the sun rises on it ("done")
-    let pw = 0, sun = 0, pTo = [0, 1.2, 0];
-    window.BJ_power = (st) => { pTo = st === "done" ? [1, 13, 1] : st === "on" ? [.9, 15, 0] : st === "half" ? [.5, 16, 0] : [0, 2, 0]; if (st && st !== "half") pw = Math.max(pw, .1); if (reduce) { pw = pTo[0]; sun = pTo[2]; redraw(); } };
+    let pw = 0, sun = 0, fall = 0, pTo = [0, 1.2, 0];
+    window.BJ_power = (st) => { pTo = st === "done" ? [1, 10, 1] : st === "on" ? [.9, 15, 0] : st === "half" ? [.5, 16, 0] : [0, 2, 0]; if (st && st !== "half") pw = Math.max(pw, .1); if (reduce) { pw = pTo[0]; sun = pTo[2]; redraw(); } };
     // a piece is published: a new light is lit on the planet, in the middle of what you see
     let view = { lat: 0, lon: 0 };
     window.BJ_light = (on) => { spot = on ? { p: [cl(view.lat + Math.asin(cl((-.40 - cur.y) / cur.r, -1, .985)) * 57.3, -60, 78), view.lon - cl(cur.x * 20, -12, 12)], at: performance.now() } : null; };
@@ -244,9 +245,10 @@
         turn = -105 * Math.pow(1 - cl(wt / 5.2), 2.4); sweep = sm((wt - 1.7) / 2.5); rise = .25 * sm(wt / 1.4) + .75 * sm((wt - 2.3) / 2.1); C.dim = cur.dim * sm(wt / 1.3);
         if (wt >= LONG) { wake = false; awake(); }
       }
-      if (!reduce) { const rdt = Math.min(.26, Math.max(0, raw)); pw += cl(pTo[0] - pw, -rdt / pTo[1], rdt / pTo[1]); sun += ((pw > .985 ? pTo[2] : 0) - sun) * (1 - Math.exp(-rdt / 2));   // steady: city after city, and the sun only when the last one is lit
+      if (!reduce) { const rdt = Math.min(.26, Math.max(0, raw)); pw += cl(pTo[0] - pw, -rdt / pTo[1], rdt / pTo[1]); fall = cl(fall + (pTo[2] ? rdt / 8.5 : -rdt / 1.5)); sun = sm((fall - .5) / .5);   // steady: city after city, and the sun only when the last one is lit
         }
-      const dark = 1 - C.l, on = C.l + dark * (.56 * pw + .44 * Math.pow(pw, 9)); C.i += (1.05 - C.i) * sun * dark;
+      const dark = 1 - C.l; if (fall > 0 && dark > .01) { const T = V.land[narrow ? 1 : 0], f = sm(fall) * dark; C.r = C.r * Math.pow(T.r / C.r, f); const tp = (cur.y + cur.r) + ((T.y + T.r) - (cur.y + cur.r)) * f; C.y = tp - C.r; ["x", "lat", "a", "e", "dim"].forEach((q) => (C[q] += (T[q] - C[q]) * f)); }
+      const on = C.l + dark * (.56 * pw + .44 * Math.pow(pw, 9)); C.i += (1.05 - C.i) * sun * dark;
       gl.uniform1f(U.uOn, on);
       // it always turns, slowly and one way; a chosen country brings it round to that country
       const G = word ? cur.g : 0, Q = cur.h, F = Math.max(G, Q), who = Q > G ? land : word;
@@ -263,6 +265,7 @@
       gl.uniform2f(U.uC, cx, cy); gl.uniform1f(U.uR, R); gl.uniform1f(U.uLat, lat * D); gl.uniform1f(U.uLon, lon * D);
       gl.uniform1f(U.uAng, a); gl.uniform3f(U.uS, ...S); gl.uniform1f(U.uInt, Math.pow(rise, 1.4) * C.i); gl.uniform1f(U.uRise, rise);
       gl.uniform1f(U.uLit, 1.25 * lit * (1 + .9 * dark * pw)); gl.uniform1f(U.uDim, day ? .13 + .62 * Math.pow(C.dim, 3) : C.dim * (reduce || wake ? 1 : Math.min(1, .6 + t))); gl.uniform1f(U.uDay, day ? 1 : 0);
+      window.BJ_sun = { x: innerWidth / 2 + (cx + Math.cos(a) * R) * lh, y: lh / 2 - (cy + Math.sin(a) * R) * lh, k: sun * dark, h: lh };
       gl.uniform1f(U.uT, reduce ? 0 : t); gl.uniform1f(U.uDrift, reduce ? 0 : t * .0009 + scrollY / innerHeight * .02); gl.uniform1f(U.uPinA, pa); gl.uniform1f(U.uNeb, day ? 0 : C.n);
       const pv = spot ? vec(spot.p[0], spot.p[1]) : [0, 0, 1]; gl.uniform3f(U.uPin, ...pv);
       // the countries

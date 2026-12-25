@@ -778,9 +778,10 @@
   const say = (k) => { if (!dkSay) return; if (k) { dkSay.dataset.i18n = k; dkSay.textContent = t(k); } else { delete dkSay.dataset.i18n; dkSay.textContent = ""; } };
   const light = (st) => {
     if (!dk) return; clearTimeout(litT);
-        if (st === "on") { litAt = performance.now(); litT = setTimeout(() => light("done"), 20000); }
+        if (st === "on") { litAt = performance.now(); litT = setTimeout(async () => { if (navigator.getInstalledRelatedApps && !(await installed())) await new Promise((ok) => setTimeout(ok, 15000)); if (!dk.classList.contains("lit")) light("done"); }, 25000); dk.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" }); }
     dk.classList.toggle("lighting", st === "on"); dk.classList.toggle("lit", st === "done"); window.BJ_power?.(st);
-    if (st === "on") say("app.installing"); else if (st === "done") { say("app.done"); snd.ok(); } else if (st !== "half") say("");
+    document.documentElement.classList.toggle("arriving", st === "on" || st === "done"); if (st === "done") setTimeout(() => document.documentElement.classList.remove("arriving"), 24000);
+    if (st === "on") say("app.installing"); else if (st === "done") say("app.done"); else if (st !== "half") say("");
   };
   const openIOS = () => { sheetEl.hidden = false; sheetEl.classList.toggle("ipad", /iPad/.test(UA) || navigator.maxTouchPoints > 1 && !/iPhone/.test(UA)); snd.open(); light("half"); $(".ios-close", sheetEl).focus(); };
   sheetEl?.addEventListener("click", (e) => { if (e.target === sheetEl || e.target.closest(".ios-close")) { sheetEl.hidden = true; snd.tap(); light(""); } });
@@ -816,13 +817,17 @@
   async function ask() {
     const ev = deferred; if (!ev) return false;
     try { await ev.prompt(); } catch { return false; }
-    deferred = null; const r = await ev.userChoice.catch(() => null); if (r && r.outcome === "accepted") light("on"); return true;
+    deferred = null; const r = await ev.userChoice.catch(() => null); if (r && r.outcome === "accepted") { if (dk) light("on"); else location.href = appURL.replace("install=1", "on=1"); } return true;
   }
   // the wish was already made: the next touch anywhere opens the install window
   function nextTouch() { addEventListener("click", (c) => { if (deferred) { c.preventDefault(); c.stopImmediatePropagation(); ask(); } }, { capture: true, once: true }); }
   if (handed && onApp && !standalone) promptSoon(60000).then(async (ev) => { if (ev && !(await ask())) nextTouch(); });
   async function installed() { try { return (await navigator.getInstalledRelatedApps()).length > 0; } catch { return false; } }
   addEventListener("appinstalled", () => { if (!litAt) light("on"); light("done"); });
+  // it has landed: a small tremble, a soft sound, and the page comes back
+  document.addEventListener("bj:landed", () => { document.documentElement.classList.remove("arriving"); try { navigator.vibrate?.([22, 70, 34]); } catch {} snd.ok(); });
+  $$(".dk-open").forEach((o) => { if (isAndroid) { const u = new URL("../?source=app", appURL); o.href = `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;S.browser_fallback_url=${encodeURIComponent(u.href)};end`; } });
+  if (onApp && !standalone && new URLSearchParams(location.search).get("on") === "1") { const w = () => (window.BJ_power ? light("on") : setTimeout(w, 200)); w(); }
   if (onApp) {
     if (standalone) { dk.classList.add("lit"); say("app.using"); const w = () => (window.BJ_power ? window.BJ_power("done") : setTimeout(w, 200)); w(); }
     else if (isIOS && !inApp && new URLSearchParams(location.search).get("install") === "1") setTimeout(openIOS, 900);
