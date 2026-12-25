@@ -27,11 +27,11 @@
     if (!T) { if (on) { gl.clear(gl.COLOR_BUFFER_BIT); on = false; dk.classList.remove("here"); } return; } on = true;
     const w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio || 1, 2); if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); gl.viewport(0, 0, cv.width, cv.height); }
     const r = cv.getBoundingClientRect(), top = L.y - L.r, e = slow(T / RISE), lw = Math.min(w * .82, 760) * (.93 + .07 * e), lh = lw * im.height / im.width;
-    const x = (w - lw) / 2, y = top + lh * .5 + (-lh * 1.14 - h * .02 - lh * .5) * e;       // from wholly behind the planet to just above it
+    const x = (w - lw) / 2, y = top + lh * .5 + (-lh * 1.04 - h * .098 - lh * .5) * e;       // from wholly behind the planet to just above it
     const q = dk.getBoundingClientRect(), v = 1 - sm((Math.abs(q.top + q.height / 2 - h / 2) / h - .1) / .22);
     gl.uniform2f(U.R, cv.width, cv.height); gl.uniform2f(U.C, (L.x - r.left) * d, (L.y - r.top) * d); gl.uniform1f(U.Q, L.r * d); gl.uniform4f(U.B, (x - r.left) * d, (y - r.top) * d, lw * d, lh * d);
     gl.uniform1f(U.H, lh * d); gl.uniform1f(U.F, sm((T / RISE - .55) / .4)); gl.uniform1f(U.V, v); gl.drawArrays(gl.TRIANGLES, 0, 3);
-    dk.style.setProperty("--v", v.toFixed(3)); dk.style.setProperty("--ly", (top + h * .022 - q.top).toFixed(1) + "px");
+    dk.style.setProperty("--v", v.toFixed(3)); dk.style.setProperty("--ly", (top - h * .084 - q.top).toFixed(1) + "px");
     const here = T > RISE * .9; if (here !== dk.classList.contains("here")) { dk.classList.toggle("here", here); if (here) document.dispatchEvent(new Event("bj:landed")); }
   };
   requestAnimationFrame(loop);

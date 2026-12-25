@@ -429,9 +429,13 @@ html.in-one, html.in-one body { background-color: #080c20 !important; }
 .ios-card { background: #070b18 !important; padding: 16px 22px 22px !important; } .ios-card .ios-line { margin: 22px 0 !important; font-size: 18px; color: #fff; } .ios-sheet { background: rgba(2,4,10,.62) !important; }
 /* it has landed: the sun rises behind the name (assets/rays.js) */
 .dk-rays { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 3; pointer-events: none; }
-.dk-ld { position: absolute; z-index: 4; left: 0; right: 0; top: calc(var(--ly, 50%) + 6px); display: flex; flex-direction: column; align-items: center; opacity: 0; visibility: hidden; transform: translateY(12px); transition: opacity 1.8s ease, transform 2s cubic-bezier(.2,.6,.2,1), visibility 0s; } .dk-ld img { display: none; width: min(82vw, 760px); height: auto; }
-.dk.here .dk-ld { opacity: var(--v, 1); visibility: visible; transform: none; } .dk-ld i { font: italic 400 clamp(38px, 3.6vw, 54px)/1.2 var(--display); color: #fff; text-shadow: 0 0 20px rgba(4,6,12,.9); }
-.dk-ld .btn { margin-top: 30px; min-width: 200px; opacity: 0; transition: opacity 1.4s ease 1.3s; } .dk.here .dk-ld .btn { opacity: 1; } .dk.here .dk-say, .dk.plain.lit .dk-say { opacity: 0; } .dk.lit .dk-say { opacity: 0; }
-.dk.plain.lit .dk-ld { opacity: 1; visibility: visible; transform: none; top: 34%; } .dk.plain.lit .dk-ld img { display: block; } .dk.plain.lit .dk-ld .btn { opacity: 1; }
+.dk-ld { position: absolute; z-index: 4; left: 0; right: 0; top: var(--ly, 50%); display: flex; flex-direction: column; align-items: center; opacity: 0; visibility: hidden; transform: translateY(12px); transition: opacity 1.8s ease, transform 2s cubic-bezier(.2,.6,.2,1), visibility 0s; } .dk-ld img { display: none; width: min(82vw, 760px); height: auto; }
+.dk.here .dk-ld { opacity: var(--v, 1); visibility: visible; transform: none; } .dk-ld i { font: italic 400 clamp(29px, 2.7vw, 40px)/1.2 var(--display); color: #fff; text-shadow: 0 0 20px rgba(4,6,12,.9); }
+.dk.here .dk-say, .dk.plain.lit .dk-say { opacity: 0; } .dk.lit .dk-say { opacity: 0; }
+.dk.plain.lit .dk-ld { opacity: 1; visibility: visible; transform: none; top: 34%; } .dk.plain.lit .dk-ld img { display: block; }
 .nav { transition: opacity 1.6s ease, background .3s; } html.arriving :is(.nav, .join-dock) { opacity: 0 !important; pointer-events: none; } @media (display-mode: standalone) { .dk-open { display: none !important; } }
 .dk.here .dk-ld { pointer-events: auto; }
+/* the way in: a word and a hairline at the foot of the screen; nothing stands in front of the Earth */
+.dk-open { position: absolute; z-index: 5; left: 50%; bottom: clamp(38px, 7svh, 72px); translate: -50% 0; padding: 16px 30px 14px; color: #fff; text-decoration: none; font: 400 clamp(23px, 1.9vw, 28px)/1.2 var(--display); opacity: 0; visibility: hidden; transition: opacity 1.8s ease 1.4s, visibility 0s 1.4s; text-shadow: 0 0 16px rgba(4,6,12,.9); }
+.dk-open::after { content: ""; position: absolute; left: 30px; right: 30px; bottom: 9px; height: 1px; background: #fff; transform: scaleX(0); transition: transform 1.4s cubic-bezier(.2,.6,.2,1) 2.2s; } .dk.here .dk-open::after, .dk.plain.lit .dk-open::after { transform: none; }
+.dk.here .dk-open { opacity: var(--v, 1); visibility: visible; } .dk.plain.lit .dk-open { opacity: 1; visibility: visible; } #download:not(.app-page *) .dk-open { bottom: calc(9vh + clamp(38px, 7svh, 72px)); } .dk-open:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
