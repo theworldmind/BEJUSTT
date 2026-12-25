@@ -271,6 +271,7 @@
     const sky = window.BJ_sky; if (sky) { cur = { ...V.page[0], ...sky.cur }; spin = sky.spin; born = last - Math.max(3, sky.t) * 1000; }
     document.body.prepend(cv); measure();
     if (root.classList.contains("waking")) { if (reduce || scrollY > 40) awake(); else open(); }
+    if (document.body.dataset.page === "home") addEventListener("hashchange", () => { if (location.hash === "#intro") window.BJ_replay(); });
     draw(); root.classList.add("earth-on");
     if (sky) { cv.style.transition = "none"; cv.classList.add("on"); const st = document.getElementById("bj-still"), t0 = performance.now(), off = () => { if (!st) return; if ((document.querySelector('[data-mag=""]') && !window.BJ_magReady) && performance.now() - t0 < 1800) return requestAnimationFrame(off); st.remove(); }; requestAnimationFrame(() => requestAnimationFrame(off)); setTimeout(() => (cv.style.transition = ""), 60); }
     else requestAnimationFrame(() => { cv.classList.add("on"); });

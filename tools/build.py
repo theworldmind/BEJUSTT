@@ -33,7 +33,7 @@ self.addEventListener("fetch", (e) => {
 });
 """
 import re as _re
-V = "113"  # bump to refresh browser caches after a change
+V = "115"  # bump to refresh browser caches after a change
 ROOT = Path(__file__).resolve().parent.parent
 LANGS = ["en", "tr", "fr", "it", "es", "de", "uk", "ro"]
 
@@ -66,15 +66,14 @@ GLOBE = ('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="cu
          '4.2 5.8 4.2 9.5s-1.4 6.9-4.2 9.5c-2.8-2.6-4.2-5.8-4.2-9.5S9.2 5.1 12 2.5z"/></svg>')
 
 
-# the opening (assets/earth.js): on coming to the home page, at most once a day, never between pages; bejustt.org/#intro shows it again
-WAKE = ('try{var h=document.documentElement,d=new Date().toDateString();if(h.dataset.theme=="dark"&&(location.hash=="#intro"||localStorage.getItem("bj-open")!=d&&!sessionStorage.getItem("bj-sky"))'
-        '&&!matchMedia("(prefers-reduced-motion: reduce)").matches)h.classList.add("waking");localStorage.setItem("bj-open",d)}catch(e){}')
+# the opening (assets/earth.js): on coming to the home page, every time the home page is opened; bejustt.org/#intro shows it again
+WAKE = ('try{var h=document.documentElement;if(h.dataset.theme=="dark"&&!matchMedia("(prefers-reduced-motion: reduce)").matches)h.classList.add("waking")}catch(e){}')
 
 # coming from another page: the sky you left is there from the first moment (assets/earth.js draws on from it)
 STILL = ('try{var R=document.documentElement;if((localStorage.getItem("bj-lang")||"en")!="en"){R.classList.add("lg-wait");setTimeout(function(){R.classList.remove("lg-wait")},2500)}}catch(e){}'
          'try{var s=JSON.parse(sessionStorage.getItem("bj-sky")||"null");sessionStorage.removeItem("bj-sky");'
-         'if(s&&Date.now()-s.at<12000&&Math.abs(s.w-innerWidth)<2&&s.day==(document.documentElement.dataset.theme=="light")){window.BJ_sky=s;document.documentElement.classList.add("arrive");'
-         'var i=document.createElement("img");i.id="bj-still";i.alt="";i.src=s.img;i.className="depth earth on";i.style.cssText="object-fit:fill;height:"+s.h+"px;pointer-events:none;";document.body.prepend(i);setTimeout(function(){i.remove()},4000)}}catch(e){}')
+         'if(s&&Date.now()-s.at<12000&&Math.abs(s.w-innerWidth)<2&&s.day==(document.documentElement.dataset.theme=="light")){var K=document.documentElement,O=K.classList.contains("waking");if(!O){window.BJ_sky=s;K.classList.add("arrive")}'
+         'var i=document.createElement("img");i.id=O?"bj-leave":"bj-still";i.alt="";i.src=s.img;i.className="depth earth on";i.style.cssText="object-fit:fill;height:"+s.h+"px;pointer-events:none;";document.body.prepend(i);setTimeout(function(){i.remove()},4000)}}catch(e){}')
 
 
 def head(R, tkey, title, desc, path, noindex=False):

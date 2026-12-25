@@ -411,3 +411,5 @@ html .prose, html body .prose:not(.glass) { background: none !important; box-sha
 .mz-still img { display: block; width: 100%; height: auto; } .mz-still .ms-mark { position: absolute; left: 7%; top: 7%; width: 86%; filter: brightness(0) invert(1); }
 .mz-still span { position: absolute; left: 7%; bottom: 6%; max-width: 62%; font: italic 400 19px/1.2 Cardo, "BJ Serif", serif; color: #fff; }
 html .mz.still .mz-txt { visibility: visible; max-width: 620px; margin: 0 auto; padding: 0 22px; } .mz.still .mz-txt > * { text-align: left; } .mz.still .mz-txt :is(h2, h3) { font-family: Cardo, "BJ Serif", serif; font-weight: 400; margin: 34px 0 8px; } .mz.still .mz-txt p { margin: 0 0 14px; line-height: 1.6; } .mz.still .mz-txt > span { display: none; }
+/* coming home from another page: its sky dims into the dark in which the opening begins */
+#bj-leave { animation: leave .7s ease-in-out both; } @keyframes leave { to { opacity: 0; visibility: hidden; } }
