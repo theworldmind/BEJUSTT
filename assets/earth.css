@@ -164,8 +164,6 @@ html:not([data-theme="light"]) canvas.lumen { filter: grayscale(1) sepia(.35) br
 .wsphere span, .ws-w { font-weight: 500 !important; }
 /* first visit only: the page waits quietly while the cities wake, then the words come with the sun */
 html.waking .join-dock { visibility: hidden; }
-html.awake :is(.nav, .hero-foot) { animation: quick .9s ease-out both; }
-html.awake .hero-top { animation: wakeLogo 1.3s cubic-bezier(.2,.6,.2,1) both; }
 @keyframes wakeLogo { from { opacity: 0; filter: brightness(.5) blur(5px); } to { opacity: 1; filter: none; } }
 
 /* ---------- text arrives calmly: headlines rise line by line, the rest follows quietly ---------- */
@@ -280,10 +278,10 @@ html:not([data-theme="light"]) .igo-profile { background: none !important; box-s
 /* the opening: darkness, the whole Earth turning; the camera falls towards it, the sun rises, the name comes up with the light,
    and only then the page forms around it (the planet's part is in earth.js, same clock) */
 html.waking :is(.nav, .hero-foot, .hero .hero-title), html.waking .logo-stage { opacity: 0; animation: none; } html.waking :is(.nav, .hero-foot) { pointer-events: none; }
-html.waking.earth-on .logo-stage { -webkit-mask: linear-gradient(0deg, #000 40%, transparent 60%) 0 0 / 100% 300% no-repeat; mask: linear-gradient(0deg, #000 40%, transparent 60%) 0 0 / 100% 300% no-repeat; animation: dawnName 2s cubic-bezier(.3,.1,.2,1) 2.5s both; }
+html.waking.earth-on .logo-stage { animation: dawnName 2.2s cubic-bezier(.33,0,.2,1) 2.3s both; }
 html.waking.earth-on .hero .hero-title { animation: quick 1s ease-out 3.9s both; }
 html.waking.earth-on .hero-foot { animation: settle 1s cubic-bezier(.2,.6,.2,1) 4.3s both; } html.waking.earth-on .nav { animation: quick 1s ease-out 4.3s both; }
-@keyframes dawnName { from { opacity: 0; transform: translateY(26px) scale(1.05); -webkit-mask-position: 0 0; mask-position: 0 0; } 35% { opacity: 1; } to { opacity: 1; transform: none; -webkit-mask-position: 0 100%; mask-position: 0 100%; } }
+@keyframes dawnName { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
 @keyframes settle { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 html.awake :is(.nav, .hero-foot, .hero-top, .logo-stage, .hero .enter) { animation: none !important; opacity: 1; }
 html.awake.skipped :is(.nav, .hero-foot, .logo-stage, .hero .hero-title) { transition: opacity .6s ease; }

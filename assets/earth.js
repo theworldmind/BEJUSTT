@@ -283,5 +283,5 @@
   if (!window.WebGL2RenderingContext) return fail();
   Promise.all([load("lights.jpg"), load("day.jpg"), load("clouds.jpg")]).then((t) => boot(...t)).catch(fail);
   // never keep anyone waiting in the dark: on a slow connection the page appears first and the planet follows
-  setTimeout(() => { if (!root.classList.contains("earth-on")) { root.classList.add("earth-on"); root.classList.remove("waking"); } }, 2500);
+  setTimeout(() => { if (!root.classList.contains("earth-on")) { root.classList.add("earth-on"); root.classList.remove("waking"); } }, root.classList.contains("waking") ? 3500 : 2500);
 })();

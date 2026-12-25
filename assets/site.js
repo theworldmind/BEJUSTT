@@ -745,13 +745,13 @@
       if (reg.waiting) reg.waiting.postMessage("skip");
       reg.addEventListener("updatefound", () => { const w = reg.installing; w && w.addEventListener("statechange", () => { if (w.state === "installed" && navigator.serviceWorker.controller) w.postMessage("skip"); }); });
     }).catch(() => {}));
-    let hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
-    navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (!hadCtl) { hadCtl = true; return; }
-      if (reloaded) return; reloaded = true;
-      const go = () => location.reload();
-      if (document.hidden) go(); else { document.addEventListener("visibilitychange", function v() { if (document.hidden) { document.removeEventListener("visibilitychange", v); go(); } }); setTimeout(() => { if (!document.documentElement.classList.contains("banging")) go(); }, 1500); }
-    });
+    // Pages always come fresh from the network, so a page being looked at is never reloaded. Only a page left open since an
+    // older version is renewed, and only while it is out of sight and nothing has been typed into it.
+    const mine = (document.querySelector('script[src*="site.js?v="]')?.src.match(/v=(\d+)/) || [])[1];
+    let stale = false;
+    const renew = () => { if (stale && document.hidden && ![...document.querySelectorAll("input, textarea")].some((f) => !/checkbox|radio|hidden/.test(f.type) && f.value)) { stale = false; location.reload(); } };
+    navigator.serviceWorker.addEventListener("controllerchange", () => { caches.keys().then((k) => { stale = !!mine && k.some((n) => /^bejustt-\d+$/.test(n) && +n.slice(8) > +mine); renew(); }).catch(() => {}); });
+    document.addEventListener("visibilitychange", renew);
   }
   let deferred = null; const waiters = [];
   addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; document.documentElement.classList.add("can-install"); waiters.splice(0).forEach((f) => f(e)); });
