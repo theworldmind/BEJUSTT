@@ -245,6 +245,8 @@ PROFILE = """<script type="application/ld+json">{"@context":"https://schema.org"
 "url":"https://berkaytorun.nevarneyok.net.tr/","image":"%sassets/berkay-torun.webp","worksFor":{"@id":"%s#organization"},
 "sameAs":["https://www.linkedin.com/in/berkaytorun55","https://www.instagram.com/berkaytorun55","https://x.com/berkaytorun55"]}}</script>""" % (SITE, SITE, SITE, SITE)
 
+JOIN_LOC = f"<loc>{SITE}join/</loc>"
+JOIN_IMG = f"<image:image><image:loc>{SITE}assets/berkay-torun.webp</image:loc></image:image>"
 INTRO = ""  # no opening: the page is there at once
 
 
@@ -459,7 +461,7 @@ def build():
 
     urls = "".join(f"  <url><loc>{SITE}{p}</loc></url>\n" for p in ["", "about/", "magazine/", "voices/", "join/", "app/", "atlas/", "dictionary/", "principles/", "privacy/"] + [f"magazine/{a['slug']}/" for a in arts])
     (ROOT / "sitemap.xml").write_text(
-        f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
+        f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n{urls.replace(JOIN_LOC, JOIN_LOC + JOIN_IMG)}</urlset>\n')
     # the app's icons carry a fingerprint of their own pixels: whenever an icon changes, its address changes,
     # and phones and computers that installed Bejustt pick up the new icon by themselves
     import json as _j, hashlib as _hl
