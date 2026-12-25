@@ -1,0 +1,1 @@
+Bu dal bos, silinebilir.
