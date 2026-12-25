@@ -28,7 +28,7 @@ window.BJ_I18N = {
     "hero.pill": "Founding period",
     "hero.h1": "By law students, for law students.",
     "hero.sub": "A magazine, interviews and a community without borders.",
-    "hero.read": "Read the Magazine", "hero.join": "Join Bejustt",
+    "hero.read": "See Issue 01", "hero.join": "Join Bejustt",
     "scene.e1": "The idea", "scene.h1": "Justice is a matter<br>of balance.",
     "scene.e2": "The voice", "scene.h2": "Every voice<br><span class='grad-red'>adds weight.</span>",
     "scene.e3": "Bejustt", "scene.h3": "This is where future<br>lawyers raise theirs.",
@@ -54,7 +54,7 @@ window.BJ_I18N = {
     "foot.home": "Home", "foot.mag": "Magazine", "foot.join": "Join", "foot.sounds": "Sounds",
     "mp.e": "Bejustt Magazine", "mp.h": "Voices of<br>future lawyers.",
     "mp.sub": "A digital magazine written by law students from different countries. Our first issue is in preparation.",
-    "mp.issue": "Issue 01", "mp.pub": "What we’ll publish.",
+    "mp.issue": "Issue 01", "os.1": "It begins with a single line", "os.2": "Then it doubles", "os.3": "Different people, one light", "mz.you": "This page is waiting for your words.", "mp.pub": "What we’ll publish.",
     "r1.t": "Legal systems", "r1.d": "How law works in your country, explained by the students who study it.",
     "r2.t": "Current debates", "r2.d": "Student perspectives on the legal questions of our time.",
     "r3.t": "Life in law school", "r3.d": "Honest stories from lecture halls, exams and first steps into practice.",
@@ -107,7 +107,7 @@ window.BJ_I18N = {
     "foot.home": "Ana sayfa", "foot.mag": "Dergi", "foot.join": "Katıl", "foot.sounds": "Sesler",
     "mp.e": "Bejustt Dergisi", "mp.h": "Geleceğin<br>hukukçularının sesi.",
     "mp.sub": "Farklı ülkelerden hukuk öğrencilerinin yazdığı dijital bir dergi. İlk sayımız hazırlanıyor.",
-    "mp.issue": "Sayı 01", "mp.pub": "Neler yayınlayacağız.",
+    "mp.issue": "Sayı 01", "os.1": "Her şey tek bir çizgiyle başlar", "os.2": "Sonra ikiye katlanır", "os.3": "Farklı insanlar, tek bir ışık", "mz.you": "Bu sayfa senin yazını bekliyor.", "mp.pub": "Neler yayınlayacağız.",
     "r1.t": "Hukuk sistemleri", "r1.d": "Ülkende hukukun nasıl işlediği, onu okuyan öğrencilerin anlatımıyla.",
     "r2.t": "Güncel tartışmalar", "r2.d": "Çağımızın hukuki sorularına öğrencilerin bakış açıları.",
     "r3.t": "Hukuk fakültesinde hayat", "r3.d": "Amfilerden, sınavlardan ve mesleğe ilk adımlardan samimi hikâyeler.",
@@ -160,7 +160,7 @@ window.BJ_I18N = {
     "foot.home": "Accueil", "foot.mag": "Magazine", "foot.join": "Rejoindre", "foot.sounds": "Sons",
     "mp.e": "Magazine Bejustt", "mp.h": "Les voix des<br>futurs juristes.",
     "mp.sub": "Un magazine numérique écrit par des étudiants en droit de différents pays. Notre premier numéro est en préparation.",
-    "mp.issue": "Numéro 01", "mp.pub": "Ce que nous publierons.",
+    "mp.issue": "Numéro 01", "os.1": "Tout commence par une seule ligne", "os.2": "Puis elle se dédouble", "os.3": "Des gens différents, une même lumière", "mz.you": "Cette page attend votre texte.", "mp.pub": "Ce que nous publierons.",
     "r1.t": "Systèmes juridiques", "r1.d": "Comment fonctionne le droit dans votre pays, expliqué par les étudiants qui l’étudient.",
     "r2.t": "Débats actuels", "r2.d": "Le regard des étudiants sur les questions juridiques de notre temps.",
     "r3.t": "La vie à la fac de droit", "r3.d": "Des récits sincères d’amphithéâtres, d’examens et de premiers pas dans la pratique.",
@@ -213,7 +213,7 @@ window.BJ_I18N = {
     "foot.home": "Home", "foot.mag": "Magazine", "foot.join": "Unisciti", "foot.sounds": "Suoni",
     "mp.e": "Magazine Bejustt", "mp.h": "Le voci dei<br>futuri giuristi.",
     "mp.sub": "Un magazine digitale scritto da studenti di giurisprudenza di diversi paesi. Il nostro primo numero è in preparazione.",
-    "mp.issue": "Numero 01", "mp.pub": "Cosa pubblicheremo.",
+    "mp.issue": "Numero 01", "os.1": "Tutto comincia da una sola linea", "os.2": "Poi raddoppia", "os.3": "Persone diverse, una sola luce", "mz.you": "Questa pagina aspetta le tue parole.", "mp.pub": "Cosa pubblicheremo.",
     "r1.t": "Sistemi giuridici", "r1.d": "Come funziona il diritto nel tuo paese, spiegato dagli studenti che lo studiano.",
     "r2.t": "Dibattiti attuali", "r2.d": "Il punto di vista degli studenti sulle questioni giuridiche del nostro tempo.",
     "r3.t": "La vita a giurisprudenza", "r3.d": "Storie sincere da aule, esami e primi passi nella professione.",
@@ -266,7 +266,7 @@ window.BJ_I18N = {
     "foot.home": "Inicio", "foot.mag": "Revista", "foot.join": "Únete", "foot.sounds": "Sonidos",
     "mp.e": "Revista Bejustt", "mp.h": "Las voces de los<br>futuros juristas.",
     "mp.sub": "Una revista digital escrita por estudiantes de Derecho de distintos países. Nuestro primer número está en preparación.",
-    "mp.issue": "Número 01", "mp.pub": "Lo que publicaremos.",
+    "mp.issue": "Número 01", "os.1": "Todo empieza con una sola línea", "os.2": "Luego se duplica", "os.3": "Personas distintas, una misma luz", "mz.you": "Esta página espera tu texto.", "mp.pub": "Lo que publicaremos.",
     "r1.t": "Sistemas jurídicos", "r1.d": "Cómo funciona el Derecho en tu país, explicado por los estudiantes que lo estudian.",
     "r2.t": "Debates actuales", "r2.d": "La mirada de los estudiantes sobre las cuestiones jurídicas de nuestro tiempo.",
     "r3.t": "La vida en la facultad", "r3.d": "Historias sinceras de aulas, exámenes y primeros pasos en la profesión.",
@@ -319,7 +319,7 @@ window.BJ_I18N = {
     "foot.home": "Start", "foot.mag": "Magazin", "foot.join": "Mitmachen", "foot.sounds": "Töne",
     "mp.e": "Bejustt Magazin", "mp.h": "Stimmen künftiger<br>Juristen.",
     "mp.sub": "Ein digitales Magazin, geschrieben von Jurastudierenden aus verschiedenen Ländern. Unsere erste Ausgabe ist in Vorbereitung.",
-    "mp.issue": "Ausgabe 01", "mp.pub": "Was wir veröffentlichen.",
+    "mp.issue": "Ausgabe 01", "os.1": "Alles beginnt mit einer einzigen Linie", "os.2": "Dann verdoppelt sie sich", "os.3": "Verschiedene Menschen, ein Licht", "mz.you": "Diese Seite wartet auf deinen Text.", "mp.pub": "Was wir veröffentlichen.",
     "r1.t": "Rechtssysteme", "r1.d": "Wie das Recht in deinem Land funktioniert, erklärt von den Studierenden, die es studieren.",
     "r2.t": "Aktuelle Debatten", "r2.d": "Studentische Perspektiven auf die Rechtsfragen unserer Zeit.",
     "r3.t": "Leben im Jurastudium", "r3.d": "Ehrliche Geschichten aus Hörsälen, Prüfungen und ersten Schritten in die Praxis.",
@@ -372,7 +372,7 @@ window.BJ_I18N = {
     "foot.home": "Головна", "foot.mag": "Журнал", "foot.join": "Приєднатися", "foot.sounds": "Звуки",
     "mp.e": "Журнал Bejustt", "mp.h": "Голоси майбутніх<br>правників.",
     "mp.sub": "Цифровий журнал, який пишуть студенти-правники з різних країн. Наш перший випуск готується.",
-    "mp.issue": "Випуск 01", "mp.pub": "Що ми публікуватимемо.",
+    "mp.issue": "Випуск 01", "os.1": "Усе починається з однієї лінії", "os.2": "Потім вона подвоюється", "os.3": "Різні люди, одне світло", "mz.you": "Ця сторінка чекає на твій текст.", "mp.pub": "Що ми публікуватимемо.",
     "r1.t": "Правові системи", "r1.d": "Як працює право у вашій країні, розповідають студенти, які його вивчають.",
     "r2.t": "Актуальні дискусії", "r2.d": "Погляд студентів на правові питання нашого часу.",
     "r3.t": "Життя на юрфаці", "r3.d": "Щирі історії з аудиторій, іспитів і перших кроків у професії.",
@@ -425,7 +425,7 @@ window.BJ_I18N = {
     "foot.home": "Acasă", "foot.mag": "Revista", "foot.join": "Alătură-te", "foot.sounds": "Sunete",
     "mp.e": "Revista Bejustt", "mp.h": "Vocile viitorilor<br>juriști.",
     "mp.sub": "O revistă digitală scrisă de studenți la Drept din diferite țări. Primul nostru număr este în pregătire.",
-    "mp.issue": "Numărul 01", "mp.pub": "Ce vom publica.",
+    "mp.issue": "Numărul 01", "os.1": "Totul începe cu o singură linie", "os.2": "Apoi se dublează", "os.3": "Oameni diferiți, o singură lumină", "mz.you": "Această pagină îți așteaptă textul.", "mp.pub": "Ce vom publica.",
     "r1.t": "Sisteme juridice", "r1.d": "Cum funcționează dreptul în țara ta, explicat de studenții care îl studiază.",
     "r2.t": "Dezbateri actuale", "r2.d": "Perspectivele studenților asupra întrebărilor juridice ale vremurilor noastre.",
     "r3.t": "Viața la Drept", "r3.d": "Povești sincere din amfiteatre, examene și primii pași în profesie.",
@@ -463,6 +463,7 @@ window.BJ_setLang = function (code, opts = {}) {
   const t = document.body.dataset.title;
   if (t && dict[t]) document.title = dict[t];
   try { localStorage.setItem("bj-lang", L); } catch {}
+  document.documentElement.classList.remove("lg-wait");
   if (!opts.silent) document.dispatchEvent(new CustomEvent("bj:lang", { detail: L }));
   return L;
 };
@@ -808,3 +809,9 @@ window.BJ_initialLang = function () {
   };
   Object.keys(V).forEach((l) => ["ice.t", "ice.p", "dock.t", "dock.s"].forEach((k, i) => (window.BJ_I18N[l][k] = V[l][i])));
 })();
+
+/* ---------- Team page ---------- */
+(function () { const T = {"en": {"tm.h": "Our team", "tm.f": "Founder", "tm.bio": "I study law in Ankara. I started Bejustt because I wanted a place where law students from different countries could meet, write and be heard. We are still at the beginning, and I would love to build the rest together.", "tm.look": "We are looking for country representatives, student writers, interviewers and an academic team. If one of them sounds like you, write to us.", "tm.hand": "Click to see our projects", "tm.part": "Bejustt is part of oneside, together with these projects."}, "tr": {"tm.h": "Ekibimiz", "tm.f": "Kurucu", "tm.bio": "Ankara’da hukuk okuyorum. Bejustt’ı, farklı ülkelerden hukuk öğrencilerinin buluşabileceği, yazabileceği ve sesini duyurabileceği bir yer olsun istediğim için başlattım. Henüz yolun başındayız, gerisini birlikte kurmayı çok isterim.", "tm.look": "Ülke temsilcileri, öğrenci yazarlar, röportajcılar ve akademik ekip arıyoruz. Biri sana uyuyorsa bize yaz.", "tm.hand": "Projelerimize göz atmak için tıkla", "tm.part": "Bejustt, bu projelerle birlikte oneside’ın bir parçası."}, "fr": {"tm.h": "Notre équipe", "tm.f": "Fondateur", "tm.bio": "J’étudie le droit à Ankara. J’ai lancé Bejustt parce que je voulais un lieu où des étudiants en droit de différents pays puissent se rencontrer, écrire et se faire entendre. Nous n’en sommes qu’au début, et j’aimerais beaucoup construire la suite ensemble.", "tm.look": "Nous cherchons des représentants par pays, des étudiants rédacteurs, des intervieweurs et une équipe académique. Si l’un de ces rôles vous parle, écrivez-nous.", "tm.hand": "Cliquez pour voir nos projets", "tm.part": "Bejustt fait partie de oneside, avec ces projets."}, "it": {"tm.h": "Il nostro team", "tm.f": "Fondatore", "tm.bio": "Studio giurisprudenza ad Ankara. Ho creato Bejustt perché volevo un luogo dove studenti di giurisprudenza di Paesi diversi potessero incontrarsi, scrivere e farsi ascoltare. Siamo ancora all’inizio, e mi piacerebbe molto costruire il resto insieme.", "tm.look": "Cerchiamo rappresentanti nazionali, studenti autori, intervistatori e un team accademico. Se uno di questi ruoli ti somiglia, scrivici.", "tm.hand": "Clicca per vedere i nostri progetti", "tm.part": "Bejustt fa parte di oneside, insieme a questi progetti."}, "es": {"tm.h": "Nuestro equipo", "tm.f": "Fundador", "tm.bio": "Estudio Derecho en Ankara. Empecé Bejustt porque quería un lugar donde estudiantes de Derecho de distintos países pudieran encontrarse, escribir y hacerse oír. Todavía estamos empezando, y me encantaría construir el resto juntos.", "tm.look": "Buscamos representantes de país, estudiantes que escriban, entrevistadores y un equipo académico. Si alguno de estos papeles va contigo, escríbenos.", "tm.hand": "Haz clic para ver nuestros proyectos", "tm.part": "Bejustt forma parte de oneside, junto con estos proyectos."}, "de": {"tm.h": "Unser Team", "tm.f": "Gründer", "tm.bio": "Ich studiere Jura in Ankara. Bejustt habe ich gestartet, weil ich mir einen Ort gewünscht habe, an dem Jurastudierende aus verschiedenen Ländern sich begegnen, schreiben und gehört werden. Wir stehen noch am Anfang, und den Rest würde ich sehr gern gemeinsam aufbauen.", "tm.look": "Wir suchen Ländervertretungen, studentische Autorinnen und Autoren, Interviewende und ein akademisches Team. Wenn etwas davon zu dir passt, schreib uns.", "tm.hand": "Klick für unsere Projekte", "tm.part": "Bejustt gehört zu oneside, zusammen mit diesen Projekten."}, "uk": {"tm.h": "Наша команда", "tm.f": "Засновник", "tm.bio": "Я вивчаю право в Анкарі. Я започаткував Bejustt, бо хотів, щоб було місце, де студенти-правники з різних країн могли б зустрічатися, писати й бути почутими. Ми ще на самому початку, і я дуже хотів би будувати решту разом.", "tm.look": "Ми шукаємо представників країн, студентів-авторів, інтерв’юерів та академічну команду. Якщо щось із цього про тебе, напиши нам.", "tm.hand": "Натисни, щоб побачити наші проєкти", "tm.part": "Bejustt є частиною oneside разом із цими проєктами."}, "ro": {"tm.h": "Echipa noastră", "tm.f": "Fondator", "tm.bio": "Studiez dreptul la Ankara. Am pornit Bejustt pentru că îmi doream un loc în care studenți la Drept din țări diferite să se poată întâlni, să scrie și să fie auziți. Suntem încă la început și mi-ar plăcea mult să construim restul împreună.", "tm.look": "Căutăm reprezentanți de țară, studenți autori, intervievatori și o echipă academică. Dacă unul dintre roluri ți se potrivește, scrie-ne.", "tm.hand": "Apasă ca să vezi proiectele noastre", "tm.part": "Bejustt face parte din oneside, alături de aceste proiecte."}}; Object.keys(T).forEach((l) => { Object.assign(window.BJ_I18N[l], T[l]); window.BJ_I18N[l]["title.join"] = window.BJ_I18N[l]["nav.team"] + " — Bejustt"; }); })();
+
+/* ---------- E-mail ---------- */
+(function () { const T = {"en": {"f.mail": "Send by email", "f.done.p": "Send it by email, or paste it into our Instagram messages. We have already copied it for you.", "pv.p3": "The application form does not send anything to a server. It prepares a message on your device, and you decide whether to send it to us by email or on Instagram.", "pv.p5": "Questions? Write to bejustt@gmail.com or message us on Instagram at @bejustt.law.", "q5.a": "Fill in the short form on this page, write to bejustt@gmail.com, or message us on Instagram at @bejustt.law."}, "tr": {"f.mail": "E-postayla gönder", "f.done.p": "E-postayla gönder ya da Instagram mesajlarımıza yapıştır. Senin için kopyaladık bile.", "pv.p3": "Başvuru formu hiçbir sunucuya bir şey göndermez. Mesajı cihazında hazırlar, bize e-postayla mı yoksa Instagram’dan mı göndereceğine sen karar verirsin.", "pv.p5": "Sorun mu var? bejustt@gmail.com adresine ya da Instagram’da @bejustt.law hesabına yaz.", "q5.a": "Bu sayfadaki kısa formu doldur, bejustt@gmail.com adresine yaz ya da Instagram’da @bejustt.law hesabına mesaj at."}, "fr": {"f.mail": "Envoyer par e-mail", "f.done.p": "Envoyez-le par e-mail ou collez-le dans nos messages Instagram. Nous l’avons déjà copié pour vous.", "pv.p3": "Le formulaire de candidature n’envoie rien à un serveur. Il prépare un message sur votre appareil, et vous décidez de nous l’envoyer par e-mail ou sur Instagram.", "pv.p5": "Des questions ? Écrivez à bejustt@gmail.com ou sur Instagram à @bejustt.law.", "q5.a": "Remplissez le court formulaire de cette page, écrivez à bejustt@gmail.com ou contactez-nous sur Instagram à @bejustt.law."}, "it": {"f.mail": "Invia per e-mail", "f.done.p": "Invialo per e-mail o incollalo nei nostri messaggi Instagram. L’abbiamo già copiato per te.", "pv.p3": "Il modulo di candidatura non invia nulla a un server. Prepara un messaggio sul tuo dispositivo e sei tu a decidere se inviarcelo per e-mail o su Instagram.", "pv.p5": "Domande? Scrivi a bejustt@gmail.com o su Instagram a @bejustt.law.", "q5.a": "Compila il breve modulo in questa pagina, scrivi a bejustt@gmail.com o contattaci su Instagram a @bejustt.law."}, "es": {"f.mail": "Enviar por correo", "f.done.p": "Envíalo por correo o pégalo en nuestros mensajes de Instagram. Ya lo hemos copiado por ti.", "pv.p3": "El formulario no envía nada a un servidor. Prepara un mensaje en tu dispositivo y tú decides si nos lo envías por correo o por Instagram.", "pv.p5": "¿Preguntas? Escribe a bejustt@gmail.com o en Instagram a @bejustt.law.", "q5.a": "Rellena el breve formulario de esta página, escribe a bejustt@gmail.com o envíanos un mensaje en Instagram a @bejustt.law."}, "de": {"f.mail": "Per E-Mail senden", "f.done.p": "Sende sie per E-Mail oder füge sie in unsere Instagram-Nachrichten ein. Wir haben sie schon für dich kopiert.", "pv.p3": "Das Bewerbungsformular sendet nichts an einen Server. Es bereitet eine Nachricht auf deinem Gerät vor, und du entscheidest, ob du sie uns per E-Mail oder über Instagram schickst.", "pv.p5": "Fragen? Schreib an bejustt@gmail.com oder auf Instagram an @bejustt.law.", "q5.a": "Fülle das kurze Formular auf dieser Seite aus, schreib an bejustt@gmail.com oder auf Instagram an @bejustt.law."}, "uk": {"f.mail": "Надіслати поштою", "f.done.p": "Надішли електронною поштою або встав у наші повідомлення в Instagram. Ми вже скопіювали текст для тебе.", "pv.p3": "Форма заявки нічого не надсилає на сервер. Вона готує повідомлення на твоєму пристрої, а ти вирішуєш, чи надіслати його нам поштою або в Instagram.", "pv.p5": "Є питання? Пиши на bejustt@gmail.com або в Instagram: @bejustt.law.", "q5.a": "Заповни коротку форму на цій сторінці, напиши на bejustt@gmail.com або в Instagram: @bejustt.law."}, "ro": {"f.mail": "Trimite prin e-mail", "f.done.p": "Trimite-l prin e-mail sau lipește-l în mesajele noastre de pe Instagram. L-am copiat deja pentru tine.", "pv.p3": "Formularul de înscriere nu trimite nimic către un server. Pregătește un mesaj pe dispozitivul tău, iar tu decizi dacă ni-l trimiți prin e-mail sau pe Instagram.", "pv.p5": "Ai întrebări? Scrie la bejustt@gmail.com sau pe Instagram la @bejustt.law.", "q5.a": "Completează scurtul formular de pe această pagină, scrie la bejustt@gmail.com sau pe Instagram la @bejustt.law."}}; Object.keys(T).forEach((l) => Object.assign(window.BJ_I18N[l], T[l])); })();

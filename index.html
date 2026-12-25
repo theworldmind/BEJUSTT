@@ -15,20 +15,20 @@
   <link rel="alternate" hreflang="uk" href="https://bejustt.org/?lang=uk">
   <link rel="alternate" hreflang="ro" href="https://bejustt.org/?lang=ro">
   <link rel="alternate" hreflang="x-default" href="https://bejustt.org/">
-  <meta name="theme-color" content="#02050f">
+  <meta name="theme-color" content="#04060c">
   <meta name="color-scheme" content="dark light">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Bejustt">
   <meta property="og:title" content="Bejustt — By law students, for law students">
   <meta property="og:description" content="Bejustt is a legal community founded by law students, for law students. A voice for those at the beginning of their journey in law.">
   <meta property="og:url" content="https://bejustt.org/">
-  <meta property="og:image" content="https://bejustt.org/assets/og.png?v=78">
+  <meta property="og:image" content="https://bejustt.org/assets/og.jpg?v=110">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://bejustt.org/assets/og.png?v=78">
-  <link rel="icon" type="image/png" href="assets/favicon.png?v=78">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=78">
+  <meta name="twitter:image" content="https://bejustt.org/assets/og.jpg?v=110">
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=110">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=110">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -48,16 +48,18 @@
   <link rel="apple-touch-startup-image" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="assets/launch/1668x2388.jpg">
   <link rel="apple-touch-startup-image" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="assets/launch/1640x2360.jpg">
   <link rel="apple-touch-startup-image" media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="assets/launch/1620x2160.jpg">
-  <link rel="preload" href="assets/fonts/InterDisplay-ExtraBold.woff" as="font" type="font/woff" crossorigin>
-  <link rel="preload" href="assets/fonts/Inter-Medium.woff" as="font" type="font/woff" crossorigin>
-  <script>try{var t=localStorage.getItem("bj-theme")||"dark";if(t==="auto")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t;}catch(e){}try{if(!sessionStorage.getItem("bj-open")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("open-on")}catch(e){}if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)document.documentElement.classList.add("is-app");</script>
-  <link rel="stylesheet" href="assets/style.css?v=78">
+  <link rel="preload" href="assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/cardo-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/earth/lights.jpg" as="image">
+  <script>try{var t=localStorage.getItem("bj-theme")||"dark";if(t==="auto")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t;}catch(e){}try{var h=document.documentElement;if(h.dataset.theme=="dark"&&(location.hash=="#intro"||!localStorage.getItem("bj-light1"))&&!matchMedia("(prefers-reduced-motion: reduce)").matches)h.classList.add("waking");localStorage.setItem("bj-light1","1")}catch(e){}if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)document.documentElement.classList.add("is-app");</script>
+  <link rel="stylesheet" href="assets/style.css?v=110">
+  <link rel="stylesheet" href="assets/earth.css?v=110">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Bejustt",
 "url":"https://bejustt.org/","logo":"https://bejustt.org/assets/icon-512.png","description":"A legal community founded by law students, for law students.",
-"sameAs":["https://instagram.com/bejustt.law"]}</script>
+"email":"bejustt@gmail.com","sameAs":["https://instagram.com/bejustt.law","https://www.linkedin.com/in/bejustt"]}</script>
 </head>
 <body data-title="title.home" data-page="home">
-<div class="opening" aria-hidden="true"></div>
+<script>try{var R=document.documentElement;if((localStorage.getItem("bj-lang")||"en")!="en"){R.classList.add("lg-wait");setTimeout(function(){R.classList.remove("lg-wait")},2500)}}catch(e){}try{var s=JSON.parse(sessionStorage.getItem("bj-sky")||"null");sessionStorage.removeItem("bj-sky");if(s&&Date.now()-s.at<12000&&Math.abs(s.w-innerWidth)<2&&s.day==(document.documentElement.dataset.theme=="light")){window.BJ_sky=s;document.documentElement.classList.add("arrive");var i=document.createElement("img");i.id="bj-still";i.alt="";i.src=s.img;i.className="depth earth on";i.style.cssText="object-fit:fill;height:"+s.h+"px;pointer-events:none;";document.body.prepend(i);setTimeout(function(){i.remove()},4000)}}catch(e){}</script>
 
 <a class="skip" href="#main" data-i18n="a11y.skip">Skip to content</a>
 <header class="nav">
@@ -76,26 +78,29 @@
 </header>
 
 <main id="main">
-  <!-- HERO -->
-  <section class="hero center">
+  <!-- HERO: the logo above the horizon, the sun rising behind it -->
+  <section class="hero center" data-earth="hero">
     <div class="wrap">
-      <h1 class="sr-only">Bejustt</h1>
-      <div class="logo-stage">
-        <img class="hero-logo" src="assets/logo.png" alt="" width="1796" height="423">
-        <span class="sheen" aria-hidden="true"></span>
+      <div class="hero-top">
+        <h1 class="sr-only">Bejustt</h1>
+        <div class="logo-stage">
+          <img class="hero-logo" src="assets/logo.png" alt="" width="1796" height="423">
+          <span class="sheen" aria-hidden="true"></span>
+        </div>
+        <p class="h-mid hero-title enter e2" data-i18n="hero.h1">By law students, for law students</p>
       </div>
-      <p class="h-mid grad hero-title enter e2" data-i18n="hero.h1">By law students, for law students</p>
-      <p class="sub enter e3" data-i18n="hero.sub">A magazine, interviews and a community without borders.</p>
-      <div class="ctas enter e4">
-        <a class="btn btn-white magnet" href="magazine/" data-i18n="hero.read">Read the Magazine</a>
-        <a class="btn btn-glass magnet" href="join/"><span data-i18n="hero.join">Join Bejustt</span> <span class="arr">›</span></a>
+      <div class="hero-foot">
+        <p class="sub enter e3" data-i18n="hero.sub">A magazine, interviews and a community without borders.</p>
+        <div class="ctas enter e4">
+          <a class="btn btn-white magnet" href="join/" data-i18n="hero.join">Join Bejustt</a>
+          <a class="btn btn-glass magnet" href="magazine/" data-i18n="hero.read">See Issue 01</a>
+        </div>
       </div>
     </div>
-    <a class="scroll-cue enter e5" href="#about" aria-label="Scroll"><span></span></a>
   </section>
 
   <!-- MANIFESTO: one sentence, lit word by word as you fall through it -->
-  <section class="manifesto" id="about">
+  <section class="manifesto" id="about" data-earth="rise,over">
     <div class="m-sticky">
       <div class="wrap">
         <p class="eyebrow m-eye" data-i18n="about.e">Who we are</p>
@@ -106,71 +111,52 @@
   </section>
 
 
-  <!-- WHAT WE DO -->
-  <section class="section" id="work" style="padding-top:40px">
-    <div class="wrap">
-      <p class="eyebrow reveal" data-i18n="work.e">What we’re building</p>
-      <h2 class="h-big grad reveal d1 gap" data-depth="0.07" data-i18n="work.h">Three ways we bring<br>law students together</h2>
-      <div class="bento">
-        <article class="tile t-wide still reveal" data-depth="0.04">
-          <span class="t-icon glass" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5c-3.5-.5-6.5 0-8.5 1.5zM12 6.5v13"/></svg></span>
-          <span class="chip glass"><i></i><span data-i18n="mag.chip">In preparation</span></span>
-          <h3 data-i18n="mag.h">The Student<br>Magazine</h3>
-          <p data-i18n="mag.p">Short, honest writing by law students from different countries: their legal systems, the debates of our time and life in law school.</p>
-          <div class="poster poster-sm" aria-label="Bejustt Magazine, Issue 01, coming soon">
-    <div class="p-sky" aria-hidden="true"></div>
-    <div class="p-top"><span>Issue 01</span><span>by oneside</span></div>
-    <div class="p-mast"><img src="assets/logo.png" alt="Bejustt"><span class="p-name">MAGAZINE</span></div>
-    <div class="p-star" aria-hidden="true"></div><div class="p-soon">Coming soon</div>
-    <div class="p-foot"><span>By law students, for law students</span><span>N° 01</span></div>
-    <div class="p-glare" aria-hidden="true"></div>
-  </div>
-          <a class="btn btn-glass magnet t-btn" href="magazine/"><span data-i18n="mag.btn">Explore</span> <span class="arr">›</span></a>
-        </article>
-        <article class="tile t-narrow still reveal d1" data-depth="0.06">
-          <span class="t-icon glass" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></span>
-          <span class="chip glass"><i></i><span data-i18n="int.chip">Ongoing</span></span>
+  <!-- WHAT WE DO: the magazine and the interviews -->
+  <section class="section issue-sec" id="work" data-earth="mag">
+    <div class="wrap issue">
+      <a class="poster poster-home" data-mag="closed" href="magazine/" aria-label="Bejustt Magazine, Issue 01, coming soon">
+        <span class="p-sky" aria-hidden="true"></span>
+        <span class="p-mast"><img src="assets/logo.png" alt=""></span>
+        <span class="p-line"><span data-i18n="nav.mag">Magazine</span><span>Issue 01</span></span>
+        <span class="p-soon" data-i18n="talks.chip">Coming soon</span>
+        <span class="p-glare" aria-hidden="true"></span>
+        <span class="sr-only"><span data-t="issue" data-i18n="mp.issue">Issue 01</span><span data-t="soon" data-i18n="talks.chip">Coming soon</span><span data-t="tag" data-i18n="hero.h1">By law students, for law students.</span></span>
+      </a>
+      <div class="issue-txt">
+        <h2 class="h-big reveal d1" data-i18n="mag.h">The Student<br>Magazine</h2>
+        <p class="sub reveal d2" data-i18n="mag.p">Short, honest writing by law students from different countries: their legal systems, the debates of our time and life in law school.</p>
+        <a class="line-link reveal d2" href="magazine/" data-i18n="mag.btn">Explore</a>
+        <div class="talk reveal d3">
           <h3 data-i18n="int.h">Interviews</h3>
           <p data-i18n="int.p">Conversations with young lawyers, researchers and professors about their paths and the future of law.</p>
           <div class="art"><canvas class="voice-field memo" aria-hidden="true"></canvas></div>
-        </article>
+          <a class="line-link" href="voices/" data-i18n="mag.btn">Explore</a>
+        </div>
       </div>
     </div>
   </section>
 
-
-
-  <!-- BORDERS / EUROPE MAP -->
-  <section class="section borders" id="borders">
-    <div class="wrap center">
-      <span class="chip glass muted reveal"><i></i><span data-i18n="talks.chip">Coming soon</span></span>
-      <p class="eyebrow reveal d1" data-i18n="glb.e">Cross-Border Law Talks</p>
-      <h2 class="h-big grad reveal d1 gap" data-depth="0.07" data-i18n="glb.h">One Europe<br>Many legal systems</h2>
+  <!-- BORDERS: the countries we talk with, lit on the planet itself -->
+  <section class="section lands-sec" id="borders" data-earth="europe">
+    <div class="wrap">
+      <p class="eyebrow reveal" data-i18n="glb.e">Cross-Border Law Talks</p>
+      <h2 class="h-big reveal d1" data-i18n="glb.h">One Europe<br>Many legal systems</h2>
       <p class="sub reveal d2" data-i18n="talks.p">Relaxed online conversations with law students across Europe, comparing legal systems and student life. Not one-off meetings, but lasting connections.</p>
-    </div>
-    <div class="map-stage reveal d2" data-depth="-0.04" aria-label="Map of Europe with its capitals">
-      <canvas></canvas>
-      <div class="map-tip" aria-hidden="true"></div>
-    </div>
-    <div class="globe-legend reveal d3">
-      <span><i class="lg-cap"></i><span data-i18n="glb.l1">European capitals</span></span>
-      <span><i class="lg-con"></i><span data-i18n="glb.l2">Where we’re in conversation</span></span>
+      <div class="lands reveal d2">
+        <p data-i18n="glb.l2">Where we’re in conversation</p>
+        <div class="lands-l"><button type="button" data-land="FR">France</button><button type="button" data-land="ES">Spain</button><button type="button" data-land="IT">Italy</button><button type="button" data-land="RO">Romania</button><button type="button" data-land="MD">Moldova</button><button type="button" data-land="UA">Ukraine</button><button type="button" data-land="TR">Türkiye</button></div>
+      </div>
     </div>
   </section>
 
   <!-- WHEEL -->
-  <section class="section wheel-sec">
+  <section class="section wheel-sec" data-earth="globe">
     <div class="wrap">
       <div>
         <p class="eyebrow reveal" data-i18n="wheel.e">Across borders</p>
         <h2 class="h-big grad reveal d1 gap" data-depth="0.07" data-i18n="wheel.h">One word<br>Every language</h2>
-        <p class="sub reveal d2" data-i18n="wheel.p">Bejustt is not tied to a single country. We are in conversation with law students and ELSA communities across Europe, and we grow wherever students share a purpose in law.</p>
-        <span class="sound-hint reveal d3">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
-          <span data-i18n="wheel.hint">Spin the wheel. Sound on.</span>
-        </span>
       </div>
-      <div class="wheel-card glass reveal d2" data-depth="0.05">
+      <div class="wheel-card reveal d2">
         <div class="wheel-lens" aria-hidden="true"></div>
         <div class="wheel jwheel" tabindex="0" role="listbox" aria-label="The word justice in European languages">
           <ul>
@@ -190,12 +176,19 @@
           </ul>
         </div>
       </div>
+      <div class="wheel-note">
+        <p class="sub reveal d2" data-i18n="wheel.p">Bejustt is not tied to a single country. We are in conversation with law students and ELSA communities across Europe, and we grow wherever students share a purpose in law.</p>
+        <span class="sound-hint reveal d3">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+          <span data-i18n="wheel.hint">Spin the wheel. Sound on.</span>
+        </span>
+      </div>
     </div>
   </section>
 
 
   <!-- INSTAGRAM: the account on its own card, every post on its own card, on an orbit (assets/platform.js) -->
-  <section class="section igfeed" id="instagram">
+  <section class="section igfeed" id="instagram" data-earth="still">
     <div class="wrap">
       <div class="igo">
         <aside class="igo-profile reveal">
@@ -215,23 +208,22 @@
   </section>
 
   <!-- JOIN -->
-  <section class="section join center" id="join">
-    <div class="os-hero"><span class="os-rays"></span><i class="os-big"></i></div>
-    <div class="wrap">
-      <p class="eyebrow reveal" data-i18n="join.e">Join our team</p>
-      <h2 class="h-big grad reveal d1 gap" data-depth="0.07" data-i18n="join.h">Be part of it<br>from day one</h2>
-      <p class="sub reveal d2" data-i18n="join.p">We are looking for law students who want to build something meaningful with us, at their own pace and alongside their studies.</p>
-      <div class="roles reveal d3">
-        <span class="glass" data-i18n="role.1">Country representatives</span>
-        <span class="glass" data-i18n="role.2">Student writers</span>
-        <span class="glass" data-i18n="role.3">Interviewers</span>
-        <span class="glass" data-i18n="role.4">Academic team</span>
+  <section class="section join-sec" id="join" data-earth="join">
+    <div class="wrap join-grid">
+      <div>
+        <h2 class="h-big reveal d1" data-i18n="join.h">Be part of it<br>from day one</h2>
+        <p class="sub reveal d2" data-i18n="join.p">We are looking for law students who want to build something meaningful with us, at their own pace and alongside their studies.</p>
+        <div class="ctas reveal d3">
+          <a class="btn btn-white magnet" href="join/#apply" data-i18n="join.apply">Apply now</a>
+          <a class="btn btn-glass magnet" href="https://instagram.com/bejustt.law" target="_blank" rel="noopener" data-i18n="join.btn">Message us on Instagram</a>
+        </div>
       </div>
-      <div class="ctas reveal d4">
-        <a class="btn btn-accent magnet" href="join/#apply"><span data-i18n="join.apply">Apply now</span> <span class="arr">›</span></a>
-        <a class="btn btn-glass magnet" href="https://instagram.com/bejustt.law" target="_blank" rel="noopener" data-i18n="join.btn">Message us on Instagram</a>
+      <div class="role-list reveal d2">
+        <a href="join/#apply" data-i18n="role.1">Country representatives</a>
+        <a href="join/#apply" data-i18n="role.2">Student writers</a>
+        <a href="join/#apply" data-i18n="role.3">Interviewers</a>
+        <a href="join/#apply" data-i18n="role.4">Academic team</a>
       </div>
-      <span class="handle reveal d4">@bejustt.law</span>
     </div>
   </section>
 </main>
@@ -243,18 +235,21 @@
     <a class="btn btn-accent magnet fin-btn" href="join/#apply"><span data-i18n="nav.join">Join us</span> <span class="arr">›</span></a>
   </div>
 </section>
+<section class="one" data-one aria-label="by oneside">
+  <div class="one-st"><canvas data-base="assets/" aria-hidden="true"></canvas>
+  </div>
+  <div class="one-by"><a class="one-t" href="https://berkaytorun.nevarneyok.net.tr/projects/#oneside" data-me="oneside" target="_blank" rel="noopener" aria-label="by oneside"><span>by</span> <img src="assets/os-word.png" alt="oneside" width="191" height="80"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8.500 7H17v8.500"/></svg></a></div>
 <footer class="footer">
   <div class="wrap">
     <div class="f-brand">
       <img src="assets/logo-sm.png" alt="Bejustt" width="113" height="27">
       <div data-i18n="foot.tag">A legal community founded by law students, for law students.</div>
       <div>© <span data-year></span> Bejustt</div>
-      <div class="by-oneside"><span data-i18n="foot.by">by</span> <img class="os-word" src="assets/os-word.png" alt="oneside" width="191" height="80"></div>
     </div>
     <div class="f-side">
       <nav aria-label="Footer" class="f-cols">
         <div class="f-col"><b>Bejustt</b><a href="about/" data-i18n="nav.about">About</a><a href="magazine/" data-i18n="nav.mag">Magazine</a><a href="voices/" data-i18n="nav.int">Interviews</a><a href="join/" data-i18n="nav.team">Team</a></div>
-        <div class="f-col"><b data-i18n="nav.more">More</b><a href="app/" data-i18n="nav.app">App</a><a href="atlas/" data-i18n="at.e">Law Atlas</a><a href="dictionary/" data-i18n="nav.dict">Dictionary</a><a href="principles/" data-i18n="nav.princ">Editorial principles</a><a href="privacy/" data-i18n="foot.privacy">Privacy</a><a href="https://instagram.com/bejustt.law" target="_blank" rel="noopener">Instagram</a></div>
+        <div class="f-col"><b data-i18n="nav.more">More</b><a href="app/" data-i18n="nav.app">App</a><a href="atlas/" data-i18n="at.e">Law Atlas</a><a href="dictionary/" data-i18n="nav.dict">Dictionary</a><a href="principles/" data-i18n="nav.princ">Editorial principles</a><a href="privacy/" data-i18n="foot.privacy">Privacy</a><a href="https://instagram.com/bejustt.law" target="_blank" rel="noopener">Instagram</a><a class="f-mail" href="mailto:bejustt@gmail.com">bejustt@gmail.com</a></div>
       </nav>     <div class="f-controls">
         <div class="seg" role="radiogroup" aria-label="Appearance">
           <span class="seg-thumb" aria-hidden="true"></span>
@@ -267,6 +262,7 @@
     </div>
   </div>
 </footer>
+</section>
 
 <div class="join-dock" role="complementary" aria-label="Join our team">
   <a href="https://ig.me/m/bejustt.law" target="_blank" rel="noopener">
@@ -290,15 +286,14 @@
   </div>
 </div>
 
-<script src="assets/depth.js?v=78"></script>
-<script src="assets/i18n.js?v=78"></script>
-<script src="assets/i18n-p.js?v=78"></script>
-<script src="assets/site.js?v=78"></script>
-<script src="assets/platform.js?v=78"></script>
-<script src="assets/journey.js?v=78"></script>
-<script src="assets/lumen.js?v=78"></script>
-<script src="assets/map-data.js?v=78"></script>
-<script src="assets/europe-map.js?v=78"></script>
-<script src="assets/frost.js?v=78"></script>
+<script src="assets/earth.js?v=110"></script>
+<script src="assets/i18n.js?v=110"></script>
+<script src="assets/i18n-p.js?v=110"></script>
+<script src="assets/site.js?v=110"></script>
+<script src="assets/platform.js?v=110"></script>
+<script src="assets/journey.js?v=110"></script>
+<script src="assets/lumen.js?v=110"></script>
+<script src="assets/oneside.js?v=110"></script>
+<script src="assets/mag.js?v=110"></script>
 </body>
 </html>

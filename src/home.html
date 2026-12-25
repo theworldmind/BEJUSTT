@@ -1,24 +1,27 @@
 <main id="main">
-  <!-- HERO -->
-  <section class="hero center">
+  <!-- HERO: the logo above the horizon, the sun rising behind it -->
+  <section class="hero center" data-earth="hero">
     <div class="wrap">
-      <h1 class="sr-only">Bejustt</h1>
-      <div class="logo-stage">
-        <img class="hero-logo" src="{R}assets/logo.png" alt="" width="1796" height="423">
-        <span class="sheen" aria-hidden="true"></span>
+      <div class="hero-top">
+        <h1 class="sr-only">Bejustt</h1>
+        <div class="logo-stage">
+          <img class="hero-logo" src="{R}assets/logo.png" alt="" width="1796" height="423">
+          <span class="sheen" aria-hidden="true"></span>
+        </div>
+        <p class="h-mid hero-title enter e2" data-i18n="hero.h1">By law students, for law students.</p>
       </div>
-      <p class="h-mid grad hero-title enter e2" data-i18n="hero.h1">By law students, for law students.</p>
-      <p class="sub enter e3" data-i18n="hero.sub">A magazine, interviews and a community without borders.</p>
-      <div class="ctas enter e4">
-        <a class="btn btn-white magnet" href="{R}magazine/" data-i18n="hero.read">Read the Magazine</a>
-        <a class="btn btn-glass magnet" href="{R}join/"><span data-i18n="hero.join">Join Bejustt</span> <span class="arr">›</span></a>
+      <div class="hero-foot">
+        <p class="sub enter e3" data-i18n="hero.sub">A magazine, interviews and a community without borders.</p>
+        <div class="ctas enter e4">
+          <a class="btn btn-white magnet" href="{R}join/" data-i18n="hero.join">Join Bejustt</a>
+          <a class="btn btn-glass magnet" href="{R}magazine/" data-i18n="hero.read">See Issue 01</a>
+        </div>
       </div>
     </div>
-    <a class="scroll-cue enter e5" href="#about" aria-label="Scroll"><span></span></a>
   </section>
 
   <!-- MANIFESTO: one sentence, lit word by word as you fall through it -->
-  <section class="manifesto" id="about">
+  <section class="manifesto" id="about" data-earth="rise,over">
     <div class="m-sticky">
       <div class="wrap">
         <p class="eyebrow m-eye" data-i18n="about.e">Who we are</p>
@@ -29,71 +32,52 @@
   </section>
 
 
-  <!-- WHAT WE DO -->
-  <section class="section" id="work" style="padding-top:40px">
-    <div class="wrap">
-      <p class="eyebrow reveal" data-i18n="work.e">What we’re building</p>
-      <h2 class="h-big grad reveal d1 gap" data-depth="0.07" data-i18n="work.h">Three ways we bring<br>law students together.</h2>
-      <div class="bento">
-        <article class="tile t-wide still reveal" data-depth="0.04">
-          <span class="t-icon glass" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5c-3.5-.5-6.5 0-8.5 1.5zM12 6.5v13"/></svg></span>
-          <span class="chip glass"><i></i><span data-i18n="mag.chip">In preparation</span></span>
-          <h3 data-i18n="mag.h">The Student<br>Magazine.</h3>
-          <p data-i18n="mag.p">Short, honest writing by law students from different countries: their legal systems, the debates of our time and life in law school.</p>
-          <div class="poster poster-sm" aria-label="Bejustt Magazine, Issue 01, coming soon">
-    <div class="p-sky" aria-hidden="true"></div>
-    <div class="p-top"><span>Issue 01</span><span>by oneside</span></div>
-    <div class="p-mast"><img src="{R}assets/logo.png" alt="Bejustt"><span class="p-name">MAGAZINE</span></div>
-    <div class="p-star" aria-hidden="true"></div><div class="p-soon">Coming soon</div>
-    <div class="p-foot"><span>By law students, for law students</span><span>N° 01</span></div>
-    <div class="p-glare" aria-hidden="true"></div>
-  </div>
-          <a class="btn btn-glass magnet t-btn" href="{R}magazine/"><span data-i18n="mag.btn">Explore</span> <span class="arr">›</span></a>
-        </article>
-        <article class="tile t-narrow still reveal d1" data-depth="0.06">
-          <span class="t-icon glass" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></span>
-          <span class="chip glass"><i></i><span data-i18n="int.chip">Ongoing</span></span>
+  <!-- WHAT WE DO: the magazine and the interviews -->
+  <section class="section issue-sec" id="work" data-earth="mag">
+    <div class="wrap issue">
+      <a class="poster poster-home" data-mag="closed" href="{R}magazine/" aria-label="Bejustt Magazine, Issue 01, coming soon">
+        <span class="p-sky" aria-hidden="true"></span>
+        <span class="p-mast"><img src="{R}assets/logo.png" alt=""></span>
+        <span class="p-line"><span data-i18n="nav.mag">Magazine</span><span>Issue 01</span></span>
+        <span class="p-soon" data-i18n="talks.chip">Coming soon</span>
+        <span class="p-glare" aria-hidden="true"></span>
+        <span class="sr-only"><span data-t="issue" data-i18n="mp.issue">Issue 01</span><span data-t="soon" data-i18n="talks.chip">Coming soon</span><span data-t="tag" data-i18n="hero.h1">.</span></span>
+      </a>
+      <div class="issue-txt">
+        <h2 class="h-big reveal d1" data-i18n="mag.h">The Student<br>Magazine.</h2>
+        <p class="sub reveal d2" data-i18n="mag.p">Short, honest writing by law students from different countries: their legal systems, the debates of our time and life in law school.</p>
+        <a class="line-link reveal d2" href="{R}magazine/" data-i18n="mag.btn">Explore</a>
+        <div class="talk reveal d3">
           <h3 data-i18n="int.h">Interviews.</h3>
           <p data-i18n="int.p">Conversations with young lawyers, researchers and professors about their paths and the future of law.</p>
           <div class="art"><canvas class="voice-field memo" aria-hidden="true"></canvas></div>
-        </article>
+          <a class="line-link" href="{R}voices/" data-i18n="mag.btn">Explore</a>
+        </div>
       </div>
     </div>
   </section>
 
-
-
-  <!-- BORDERS / EUROPE MAP -->
-  <section class="section borders" id="borders">
-    <div class="wrap center">
-      <span class="chip glass muted reveal"><i></i><span data-i18n="talks.chip">Coming soon</span></span>
-      <p class="eyebrow reveal d1" data-i18n="glb.e">Cross-Border Law Talks</p>
-      <h2 class="h-big grad reveal d1 gap" data-depth="0.07" data-i18n="glb.h">One Europe.<br>Many legal systems.</h2>
+  <!-- BORDERS: the countries we talk with, lit on the planet itself -->
+  <section class="section lands-sec" id="borders" data-earth="europe">
+    <div class="wrap">
+      <p class="eyebrow reveal" data-i18n="glb.e">Cross-Border Law Talks</p>
+      <h2 class="h-big reveal d1" data-i18n="glb.h">One Europe.<br>Many legal systems.</h2>
       <p class="sub reveal d2" data-i18n="talks.p">Relaxed online conversations with law students across Europe, comparing legal systems and student life. Not one-off meetings, but lasting connections.</p>
-    </div>
-    <div class="map-stage reveal d2" data-depth="-0.04" aria-label="Map of Europe with its capitals">
-      <canvas></canvas>
-      <div class="map-tip" aria-hidden="true"></div>
-    </div>
-    <div class="globe-legend reveal d3">
-      <span><i class="lg-cap"></i><span data-i18n="glb.l1">European capitals</span></span>
-      <span><i class="lg-con"></i><span data-i18n="glb.l2">Where we’re in conversation</span></span>
+      <div class="lands reveal d2">
+        <p data-i18n="glb.l2">Where we’re in conversation</p>
+        <div class="lands-l"><button type="button" data-land="FR">France</button><button type="button" data-land="ES">Spain</button><button type="button" data-land="IT">Italy</button><button type="button" data-land="RO">Romania</button><button type="button" data-land="MD">Moldova</button><button type="button" data-land="UA">Ukraine</button><button type="button" data-land="TR">Türkiye</button></div>
+      </div>
     </div>
   </section>
 
   <!-- WHEEL -->
-  <section class="section wheel-sec">
+  <section class="section wheel-sec" data-earth="globe">
     <div class="wrap">
       <div>
         <p class="eyebrow reveal" data-i18n="wheel.e">Across borders</p>
         <h2 class="h-big grad reveal d1 gap" data-depth="0.07" data-i18n="wheel.h">One word.<br>Every language.</h2>
-        <p class="sub reveal d2" data-i18n="wheel.p">Bejustt is not tied to a single country. We are in conversation with law students and ELSA communities across Europe, and we grow wherever students share a purpose in law.</p>
-        <span class="sound-hint reveal d3">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
-          <span data-i18n="wheel.hint">Spin the wheel. Sound on.</span>
-        </span>
       </div>
-      <div class="wheel-card glass reveal d2" data-depth="0.05">
+      <div class="wheel-card reveal d2">
         <div class="wheel-lens" aria-hidden="true"></div>
         <div class="wheel jwheel" tabindex="0" role="listbox" aria-label="The word justice in European languages">
           <ul>
@@ -113,12 +97,19 @@
           </ul>
         </div>
       </div>
+      <div class="wheel-note">
+        <p class="sub reveal d2" data-i18n="wheel.p">Bejustt is not tied to a single country. We are in conversation with law students and ELSA communities across Europe, and we grow wherever students share a purpose in law.</p>
+        <span class="sound-hint reveal d3">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+          <span data-i18n="wheel.hint">Spin the wheel. Sound on.</span>
+        </span>
+      </div>
     </div>
   </section>
 
 
   <!-- INSTAGRAM: the account on its own card, every post on its own card, on an orbit (assets/platform.js) -->
-  <section class="section igfeed" id="instagram">
+  <section class="section igfeed" id="instagram" data-earth="still">
     <div class="wrap">
       <div class="igo">
         <aside class="igo-profile reveal">
@@ -138,23 +129,22 @@
   </section>
 
   <!-- JOIN -->
-  <section class="section join center" id="join">
-    <div class="os-hero"><span class="os-rays"></span><i class="os-big"></i></div>
-    <div class="wrap">
-      <p class="eyebrow reveal" data-i18n="join.e">Join our team</p>
-      <h2 class="h-big grad reveal d1 gap" data-depth="0.07" data-i18n="join.h">Be part of it<br>from day one.</h2>
-      <p class="sub reveal d2" data-i18n="join.p">We are looking for law students who want to build something meaningful with us, at their own pace and alongside their studies.</p>
-      <div class="roles reveal d3">
-        <span class="glass" data-i18n="role.1">Country representatives</span>
-        <span class="glass" data-i18n="role.2">Student writers</span>
-        <span class="glass" data-i18n="role.3">Interviewers</span>
-        <span class="glass" data-i18n="role.4">Academic team</span>
+  <section class="section join-sec" id="join" data-earth="join">
+    <div class="wrap join-grid">
+      <div>
+        <h2 class="h-big reveal d1" data-i18n="join.h">Be part of it<br>from day one.</h2>
+        <p class="sub reveal d2" data-i18n="join.p">We are looking for law students who want to build something meaningful with us, at their own pace and alongside their studies.</p>
+        <div class="ctas reveal d3">
+          <a class="btn btn-white magnet" href="{R}join/#apply" data-i18n="join.apply">Apply now</a>
+          <a class="btn btn-glass magnet" href="https://instagram.com/bejustt.law" target="_blank" rel="noopener" data-i18n="join.btn">Message us on Instagram</a>
+        </div>
       </div>
-      <div class="ctas reveal d4">
-        <a class="btn btn-accent magnet" href="{R}join/#apply"><span data-i18n="join.apply">Apply now</span> <span class="arr">›</span></a>
-        <a class="btn btn-glass magnet" href="https://instagram.com/bejustt.law" target="_blank" rel="noopener" data-i18n="join.btn">Message us on Instagram</a>
+      <div class="role-list reveal d2">
+        <a href="{R}join/#apply" data-i18n="role.1">Country representatives</a>
+        <a href="{R}join/#apply" data-i18n="role.2">Student writers</a>
+        <a href="{R}join/#apply" data-i18n="role.3">Interviewers</a>
+        <a href="{R}join/#apply" data-i18n="role.4">Academic team</a>
       </div>
-      <span class="handle reveal d4">@bejustt.law</span>
     </div>
   </section>
 </main>

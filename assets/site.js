@@ -201,9 +201,23 @@
   const jw = $(".jwheel");
   if (jw) {
     $$(".l", jw).forEach((l) => (l.textContent = l.textContent.toLocaleUpperCase(l.closest("li").lang || "en")));
-    const w = makeWheel(jw, { itemH: 72 });
-    const start = $$("li", jw).findIndex((li) => li.dataset.start !== undefined);
+    const w = makeWheel(jw, { itemH: 72, onChange: (i) => document.dispatchEvent(new CustomEvent("bj:word", { detail: i })) });
+    // the wheel, and the planet with it, opens on the word for justice in the visitor's own language
+    const mine = { nl: 0, pl: 1, ro: 2, uk: 3, tr: 4, en: 5, fr: 5, it: 6, es: 7, de: 8 }[lang];
+    const start = mine ?? $$("li", jw).findIndex((li) => li.dataset.start !== undefined);
     w.set(start < 0 ? 0 : start);
+  }
+
+  /* ---------- The countries we talk with: one after another they light up on the planet; touch one to stay with it ---------- */
+  const lands = $$("[data-land]");
+  if (lands.length) {
+    const box = lands[0].parentElement; let at = -1, held = false, timer = 0;
+    const names = () => { let dn = null; try { dn = new Intl.DisplayNames([document.documentElement.lang || "en"], { type: "region" }); } catch {} if (dn) lands.forEach((b) => (b.textContent = dn.of(b.dataset.land))); };
+    names(); document.addEventListener("bj:lang", names);
+    const show = (i) => { at = i; lands.forEach((b, k) => { b.classList.toggle("on", k === i); b.setAttribute("aria-pressed", String(k === i)); }); document.dispatchEvent(new CustomEvent("bj:land", { detail: lands[i].dataset.land })); };
+    lands.forEach((b, i) => { b.addEventListener("click", () => { held = true; show(i); snd.sel?.(); }); if (fine) b.addEventListener("pointerenter", () => { held = true; show(i); }); });
+    if (fine) box.addEventListener("pointerleave", () => { held = false; });
+    new IntersectionObserver(([e]) => { clearInterval(timer); if (e.isIntersecting) { if (at < 0) show(0); if (!reduce) timer = setInterval(() => { if (!held) show((at + 1) % lands.length); }, 2600); } }, { threshold: 0.2 }).observe(box);
   }
 
   /* ---------- Language wheel sheet ---------- */
@@ -461,77 +475,54 @@
     } catch {}
   };
 
-  /* ---------- Call for writers: three sentences drifting through the sky ----------
-     Each sentence comes out of the deep sky with its words scattered like dust, gathers itself while you read it,
-     then is carried past you and away. Scrolling only sets where the journey is; the motion itself glides at its own pace. */
-  const wd = $(".write-deep");
-  if (wd) {
-    const lines = $$(".wf-line", wd), rail = $$(".wd-rail i", wd), N = lines.length, last = N - 1;
-    const rnd = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
-    const sides = [-1, 1, -0.6];
-    // split a sentence into words that can drift on their own (again whenever the language changes)
-    const split = (h) => {
-      const nodes = [...h.childNodes]; h.textContent = ""; let n = 0;
-      nodes.forEach((nd) => {
-        if (nd.nodeType !== 3) { h.appendChild(nd); return; }
-        nd.textContent.split(/(\s+)/).forEach((w) => {
-          if (!w) return;
-          if (/^\s+$/.test(w)) { h.appendChild(document.createTextNode(w)); return; }
-          const sp = document.createElement("span"); sp.className = "fw"; sp.textContent = w; h.appendChild(sp); n++;
-        });
-      });
-      h._w = $$(".fw", h).map((el, k) => { const q = k * 7.31 + (h._seed || 0); return { el, x: rnd(q) * 2 - 1, y: rnd(q + 1) * 2 - 1, z: rnd(q + 2), r: rnd(q + 3) * 2 - 1, ph: rnd(q + 4) * 6.28 }; });
+  /* ---------- The oneside curve: every process on this site travels y = -1/x ----------
+     A small light starts far out, where the curve is almost flat. Scrolling moves it through the steps; near the end the
+     curve climbs without limit, and where it meets the light it becomes the oneside star. */
+  $$("[data-curve]").forEach((sec) => {
+    const cv = $("canvas.cv-line", sec), g = cv.getContext("2d"), steps = $$(".cv-step", sec), dots = $$(".cv-dot", sec), formula = $(".cv-f", sec), N = steps.length;
+    const X0 = 7.2, X1 = 0.135; let W = 0, H = 0, d = 1, pts = [], at = [], pos = null, cur = -1, raf = 0, seen = false, tp = 0, lit = 0, box = null;
+    const P = (x) => [box.x + (1 - (x - 0) / X0) * box.w, box.y + box.h - (1 / x) / (1 / X1) * box.h * 0.985];
+    const size = () => {
+      const r = cv.getBoundingClientRect(); W = r.width; H = r.height; if (!W) return; d = Math.min(2, devicePixelRatio || 1); cv.width = W * d; cv.height = H * d;
+      const small = W < 760, m = small ? 22 : Math.max(22, (W - 1200) / 2); box = small ? { x: m - 30, y: H * 0.56, w: W - m * 2 + 4, h: H * 0.32 } : { x: m, y: H * 0.17, w: W - m * 2 - 40, h: H * 0.68 };
+      // even steps along the length of the curve itself
+      const raw = []; for (let k = 0; k <= 900; k++) raw.push(P(X0 * Math.pow(X1 / X0, k / 900)));
+      let L = [0]; for (let k = 1; k < raw.length; k++) L.push(L[k - 1] + Math.hypot(raw[k][0] - raw[k - 1][0], raw[k][1] - raw[k - 1][1]));
+      const T = L[L.length - 1]; pts = []; let j = 0; for (let k = 0; k <= 400; k++) { const w = T * k / 400; while (j < L.length - 2 && L[j + 1] < w) j++; const u = (w - L[j]) / Math.max(1e-6, L[j + 1] - L[j]); pts.push([raw[j][0] + (raw[j + 1][0] - raw[j][0]) * u, raw[j][1] + (raw[j + 1][1] - raw[j][1]) * u]); }
+      at = steps.map((_, i) => 0.07 + (1 - 0.07) * i / (N - 1));
+      dots.forEach((b, i) => { const q = pts[Math.round(at[i] * 400)]; b.style.left = q[0] + "px"; b.style.top = q[1] + "px"; b.dataset.side = q[1] < box.y + box.h * 0.8 ? "l" : "b"; });
+      if (formula) { const q = pts[Math.round((small ? 0.30 : 0.36) * 400)]; formula.style.left = q[0] + "px"; formula.style.top = q[1] + "px"; }
     };
-    lines.forEach((ln, i) => { ln._t = $(".wf-t", ln); ln._t._seed = i * 31; ln._p = $(".wf-p", ln); ln._k = $(".wf-k", ln); });
-    const ss = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
-    let ps = null, lastF = -1, raf = 0, seen = false, tPrev = performance.now();
-    const target = () => { const r = wd.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - innerHeight)) * (last + 0.75) - 0.45; };
-    const frame = (now) => {
-      raf = 0;
-      const dt = Math.min(0.05, (now - tPrev) / 1000); tPrev = now; const t = now / 1000;
-      const pt = target(); ps = ps == null ? pt : ps + (pt - ps) * (1 - Math.exp(-dt * 3.2));
-      const vw = innerWidth, vh = innerHeight;
-      lines.forEach((ln, i) => {
-        const d = ps - i, side = sides[i % 3];
-        const u = d < 0 ? clamp(-d / 0.95) : 0;                       // still far away, coming
-        const v = d > 0 && i < last ? clamp(d / 0.62) : 0;             // read, being carried away
-        const op = (1 - ss(0.5, 1, u)) * (1 - ss(0.3, 0.85, v));
-        if (op < 0.005) { if (ln.style.visibility !== "hidden") ln.style.visibility = "hidden"; return; }
-        ln.style.visibility = "";
-        const u2 = Math.pow(u, 1.35), v2 = Math.pow(v, 1.5);
-        // the path: out of the deep, sideways and from above; then past you, drifting to the other side
-        const x = side * (u2 * vw * 0.42 - v2 * vw * 0.3) + Math.sin(t * 0.33 + i * 2.1) * 7;
-        const y = -u2 * vh * 0.16 + v2 * vh * 0.1 + Math.sin(t * 0.27 + i * 1.3) * 6;
-        const z = -u2 * 1900 + v2 * 620;
-        const ry = -side * (u2 * 26 - v2 * 18), rz = side * (u2 * 7 + v2 * 4) + Math.sin(t * 0.21 + i) * 0.6;
-        ln.style.opacity = op.toFixed(3);
-        ln.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)`;
-        // the words: scattered while far, gathered while you read, scattered again as it leaves
-        const h = ln._t; if (!h._w || !h.querySelector(".fw")) split(h);
-        const sc = Math.max(ss(0.12, 1, u), ss(0.08, 0.9, v));
-        h._w.forEach((w) => {
-          const bob = Math.sin(t * 0.55 + w.ph) * 1.6;
-          w.el.style.transform = `translate3d(${(w.x * sc * 170).toFixed(1)}px, ${(w.y * sc * 120 + bob).toFixed(1)}px, ${(w.z * sc * 420).toFixed(1)}px) rotate(${(w.r * sc * 28).toFixed(2)}deg)`;
-          w.el.style.opacity = (1 - sc * 0.55).toFixed(3);
-        });
-        // the line beneath arrives a breath later and leaves a breath sooner
-        const pl = Math.max(ss(0.0, 0.6, u), ss(0.0, 0.5, v));
-        ln._p.style.opacity = (1 - pl).toFixed(3);
-        ln._p.style.transform = `translate3d(0, ${(pl * 26).toFixed(1)}px, ${(-pl * 140).toFixed(1)}px)`;
-        ln._k.style.opacity = (1 - pl).toFixed(3);
-      });
-      const f = Math.min(last, Math.max(0, Math.round(ps)));
-      rail.forEach((x, i) => x.classList.toggle("on", i <= f));
-      if (f !== lastF && lastF !== -1) tick();
-      lastF = f;
-      wd.style.setProperty("--hp", clamp((ps + 0.45) / 1.2).toFixed(3));
-      if (seen) raf = requestAnimationFrame(frame);
+    const goal = () => { const r = sec.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - innerHeight)); };
+    const paint = (now) => {
+      raf = 0; if (!W) size(); if (!W) return; const dt = clamp((now - tp) / 1000, 0, 0.05); tp = now;
+      const want = reduce ? 1 : clamp(goal() * 1.10) ; pos = pos == null || reduce ? want : pos + (want - pos) * (1 - Math.exp(-dt * 6));
+      // it lingers at each step and hurries between them
+      const f = pos * (N - 1), i0 = Math.min(N - 2, Math.floor(f)), u = f - i0, e = u * u * (3 - 2 * u), p = at[i0] + (at[i0 + 1] - at[i0]) * e, idx = Math.round(f);
+      if (idx !== cur) { if (cur >= 0) { tick(); } cur = idx; steps.forEach((x, i) => { x.classList.toggle("on", i === idx); x.classList.toggle("past", i < idx); }); dots.forEach((x, i) => { x.classList.toggle("on", i === idx); x.classList.toggle("done", i <= idx); x.setAttribute("aria-current", i === idx ? "step" : "false"); });
+        window.BJ_light?.(idx === N - 1 && sec.dataset.curve === "publish"); }
+      lit += ((p > 0.985 ? 1 : 0) - lit) * (reduce ? 1 : 1 - Math.exp(-dt * 4));
+      const day = document.documentElement.dataset.theme === "light", ink = day ? "11,20,38" : "255,255,255", gold = day ? "52,92,190" : "235,235,238";
+      g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H); g.lineCap = g.lineJoin = "round";
+      // the axes: the curve comes ever closer and never touches them
+      const ax = box.x + box.w, ay = box.y + box.h; g.lineWidth = 1;
+      let gr = g.createLinearGradient(0, 0, ax, 0); gr.addColorStop(0, `rgba(${ink},0)`); gr.addColorStop(0.5, `rgba(${ink},.16)`); gr.addColorStop(1, `rgba(${ink},.22)`); g.strokeStyle = gr; g.beginPath(); g.moveTo(0, ay + 0.5); g.lineTo(Math.min(W, ax + 60), ay + 0.5); g.stroke();
+      gr = g.createLinearGradient(0, box.y - 60, 0, ay + 50); gr.addColorStop(0, `rgba(${ink},0)`); gr.addColorStop(0.3, `rgba(${ink},.2)`); gr.addColorStop(1, `rgba(${ink},.08)`); g.strokeStyle = gr; g.beginPath(); g.moveTo(ax + 0.5, box.y - 60); g.lineTo(ax + 0.5, ay + 50); g.stroke();
+      const run = (a, b) => { g.beginPath(); for (let k = a; k <= b; k++) k === a ? g.moveTo(...pts[k]) : g.lineTo(...pts[k]); };
+      run(0, 400); g.strokeStyle = `rgba(${ink},.2)`; g.lineWidth = 1.25; g.stroke();
+      const e1 = Math.max(1, Math.round(p * 400)), hd = pts[e1];
+      run(0, e1); g.strokeStyle = `rgba(${gold},.16)`; g.lineWidth = 9; g.stroke(); run(0, e1); g.strokeStyle = `rgba(${ink},.95)`; g.lineWidth = 2; g.stroke();
+      // the light itself
+      const pulse = reduce ? 1 : 1 + 0.10 * Math.sin(now / 520), rr = (26 + lit * 70) * pulse; gr = g.createRadialGradient(hd[0], hd[1], 0, hd[0], hd[1], rr); gr.addColorStop(0, `rgba(${gold},.85)`); gr.addColorStop(0.25, `rgba(${gold},.28)`); gr.addColorStop(1, `rgba(${gold},0)`); g.fillStyle = gr; g.fillRect(hd[0] - rr, hd[1] - rr, rr * 2, rr * 2);
+      g.fillStyle = day ? "#0b1426" : "#fff"; g.beginPath(); g.arc(hd[0], hd[1], 4.5 + lit * 2.5, 0, 7); g.fill(); g.globalAlpha = 1;
+      if (seen && !reduce) raf = requestAnimationFrame(paint);
     };
-    if (!reduce) {
-      new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && !raf) { tPrev = performance.now(); raf = requestAnimationFrame(frame); } }, { rootMargin: "120px 0px" }).observe(wd);
-      frame(performance.now());
-    }
-  }
+    const wakeUp = () => { if (!raf) { tp = performance.now(); raf = requestAnimationFrame(paint); } };
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; document.documentElement.classList.toggle("in-curve", seen); if (seen) wakeUp(); else window.BJ_light?.(false); }, { rootMargin: "80px 0px" }).observe(sec);
+    addEventListener("resize", () => { size(); wakeUp(); });
+    dots.forEach((b, i) => b.addEventListener("click", () => { acted = true; const r = sec.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + (r.height - innerHeight) * Math.min(1, i / (N - 1) / 1.10 + (i === N - 1 ? 0.05 : 0)), behavior: reduce ? "auto" : "smooth" }); }));
+    size();
+  });
 
   /* ---------- Interviews: a voice memo recording ----------
      Like the iOS Voice Memos recorder: rounded bars are born at the playhead and travel left,
@@ -644,9 +635,9 @@
   if (heroIn && !reduce) {
     const dive = () => {
       const h = clamp(scrollY / innerHeight);
-      heroIn.style.transform = `translateY(${(-h * 70).toFixed(1)}px) scale(${(1 + h * 0.22).toFixed(4)})`;
+      heroIn.style.transform = `translateY(${(h * 60).toFixed(1)}px)`;
       heroIn.style.opacity = clamp(1 - h * 1.35).toFixed(3);
-      heroIn.style.filter = h > 0.01 ? `blur(${(h * 12).toFixed(1)}px)` : "none";
+      
       if (cue) cue.style.opacity = h > 0.02 ? String(clamp(1 - h * 4)) : "";
     };
     dive(); onS(dive);
@@ -655,6 +646,22 @@
   /* ---------- FAQ sounds ---------- */
   $$(".faq details").forEach((d) => d.addEventListener("toggle", () => (d.open ? snd.open() : snd.tap())));
   $$(".choice input").forEach((i) => i.addEventListener("change", () => snd.sel()));
+
+  /* ---------- Team page: the form unfolds; his own site opens in the reader's language ---------- */
+  const fold = $(".tm-fold"), opener = $(".tm-open");
+  if (fold && opener) {
+    const unfold = (on, go) => {
+      fold.classList.toggle("open", on); fold.inert = !on; opener.setAttribute("aria-expanded", on);
+      if (on && go) setTimeout(() => { $(".tm-roles", fold).scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: innerWidth < 860 ? "start" : "center" }); dispatchEvent(new Event("resize")); }, reduce ? 0 : 420);
+    };
+    unfold(location.hash === "#apply");
+    opener.addEventListener("click", () => { const on = !fold.classList.contains("open"); unfold(on, true); on ? snd.open() : snd.tap(); });
+    addEventListener("hashchange", () => location.hash === "#apply" && unfold(true));
+  }
+
+  /* oneside opens on his own site, in the reader's language */
+  { const mine = () => { const tr = document.documentElement.lang === "tr"; $$("[data-me]").forEach((a) => (a.href = "https://berkaytorun.nevarneyok.net.tr/" + (tr ? "tr/" : "") + (a.dataset.me ? (tr ? "projeler/#" : "projects/#") + a.dataset.me : ""))); };
+    mine(); new MutationObserver(mine).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] }); }
 
   /* ---------- Application form ---------- */
   const form = $(".form");
@@ -673,6 +680,7 @@
       ].join("\n").trim();
       try { await navigator.clipboard.writeText(msg); } catch {}
       $(".form-preview", form).textContent = msg;
+      $(".form-mail", form).href = `mailto:bejustt@gmail.com?subject=${encodeURIComponent("Bejustt: " + f.get("role") + ", " + f.get("name").trim())}&body=${encodeURIComponent(msg)}`;
       $(".form-done", form).hidden = false; form.classList.add("sent"); snd.ok();
       form.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
     });

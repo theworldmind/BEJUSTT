@@ -1,4 +1,4 @@
-/* Bejustt — the journey: velvet scrolling, sections that come out of the depth and recede behind you,
+/* Bejustt — the journey: velvet scrolling, headlines that rise line by line,
    and pages that open into one another like one continuous flight. */
 (() => {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -42,73 +42,27 @@
     addEventListener("scroll", () => { if (own) { own = false; return; } if (raf) { cancelAnimationFrame(raf); raf = 0; } y = goal = scrollY; }, { passive: true });
   }
 
-  /* ---------- 2. Sections recede behind you as you pass them ---------- */
-  const sel = "main > section:not(.manifesto):not(.write-deep):not(.hero) > .wrap, main > section.hero > .wrap";
-  let items = [], ticking = false;
-  const collect = () => { items = [...document.querySelectorAll(sel)].filter((w) => !w.querySelector(".m-sticky, .wd-sticky")); };
-  const update = () => {
-    ticking = false; const vh = innerHeight;
-    for (const w of items) {
-      const r = w.parentElement.getBoundingClientRect();
-      if (r.bottom < -40 || r.top > vh) continue;
-      // it starts to recede when its end passes the upper half of the screen
-      const ex = clamp(1 - r.bottom / (vh * 0.5)), e = ex * ex * (3 - 2 * ex);
-      if (e <= 0.001) { if (w._e) { w.style.transform = ""; w.style.opacity = ""; w._e = 0; } continue; }
-      w._e = e;
-      w.style.transform = `translate3d(0, ${(-e * 40).toFixed(1)}px, 0) scale(${(1 - e * 0.08).toFixed(4)})`;
-      w.style.opacity = (1 - e * 0.85).toFixed(3);
-    }
-  };
-  const kick = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
-  const boot = () => { collect(); items.forEach((w) => (w.style.transformOrigin = "50% 0%")); update(); };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
-  addEventListener("scroll", kick, { passive: true }); addEventListener("resize", kick);
-
-  /* headlines arrive out of the sky: their words drift in from the depth, gather, and glow */
-  const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const hr = (n) => { const x = Math.sin(n * 91.7 + 17.3) * 43758.5453; return x - Math.floor(x); };
-  const scatter = (h) => {
-    if (RM || h.querySelector(".fw")) return;
-    const nodes = [...h.childNodes]; h.textContent = "";
-    nodes.forEach((nd) => {
-      if (nd.nodeType !== 3) { h.appendChild(nd); return; }
-      nd.textContent.split(/(\s+)/).forEach((w) => {
-        if (!w) return;
-        if (/^\s+$/.test(w)) { h.appendChild(document.createTextNode(w)); return; }
-        const sp = document.createElement("span"); sp.className = "fw"; sp.textContent = w; h.appendChild(sp);
-      });
+  /* ---------- 2. Headlines rise line by line, from behind an unseen edge. Nothing scatters, nothing blurs. ---------- */
+  const lines = (h) => {
+    if (h.querySelector(".rw")) return;
+    const walk = (node) => [...node.childNodes].forEach((nd) => {
+      if (nd.nodeType === 1) { if (nd.tagName !== "BR") walk(nd); return; }
+      if (nd.nodeType !== 3 || !nd.textContent.trim()) return;
+      const f = document.createDocumentFragment();
+      nd.textContent.split(/(\s+)/).forEach((w) => { if (!w) return; if (/^\s+$/.test(w)) { f.append(w); return; }
+        const o = document.createElement("span"), i = document.createElement("span"); o.className = "rw"; i.textContent = w; o.append(i); f.append(o); });
+      nd.replaceWith(f);
     });
-    h.querySelectorAll(".fw").forEach((w, k) => {
-      const q = k * 5.13 + h.textContent.length;
-      w.style.setProperty("--fx", ((hr(q) * 2 - 1) * 90).toFixed(0) + "px");
-      w.style.setProperty("--fy", ((hr(q + 1) * 2 - 1) * 60).toFixed(0) + "px");
-      w.style.setProperty("--fz", (-200 - hr(q + 2) * 700).toFixed(0) + "px");
-      w.style.setProperty("--fr", ((hr(q + 3) * 2 - 1) * 16).toFixed(1) + "deg");
-      w.style.transitionDelay = (k * 70) + "ms";
-    });
-    h.classList.add("fws");
+    walk(h); h.classList.add("rise");
+    let top = null, n = -1; h.querySelectorAll(".rw").forEach((w) => { const y = w.offsetTop; if (top === null || Math.abs(y - top) > 6) { top = y; n++; } w.firstChild.style.transitionDelay = n * 110 + "ms"; });
   };
-  const heads = [...document.querySelectorAll("main .h-big, main .h-mid:not(.hero-title)")].filter((h) => !h.closest(".write-deep .wf-sky"));
+  const heads = [...document.querySelectorAll("main .h-big, main .h-mid:not(.hero-title)")].filter((h) => !h.closest(".curve"));
+  const hio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { hio.unobserve(e.target); e.target.classList.add("rise-in"); } }), { threshold: 0.2, rootMargin: "0px 0px -8% 0px" });
   heads.forEach((h) => {
-    const r = h.getBoundingClientRect();
-    if (r.top < innerHeight * 0.92) return;              // already on screen when the page opens: it simply stays
-    scatter(h);
-    // a language change rewrites the headline: scatter it again if it has not arrived yet
-    new MutationObserver(() => { if (!h.classList.contains("fws-in")) scatter(h); }).observe(h, { childList: true });
+    if (h.getBoundingClientRect().top < innerHeight * 0.92) return;              // already on screen when the page opens: it simply stays
+    lines(h); hio.observe(h);
+    new MutationObserver(() => { if (!h.querySelector(".rw") && !h.classList.contains("rise-in")) lines(h); }).observe(h, { childList: true });
   });
-  const hio = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; const el = e.target; hio.unobserve(el);
-    const go = () => {
-      // a headline that is still making its own entrance finishes it first; then it glows (the two never fight over it)
-      if (el.classList.contains("enter")) { el.classList.remove("enter"); el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; }
-      el.classList.add("fws-in", "hl");
-      setTimeout(() => { el.classList.remove("hl"); el.classList.add("hl-done"); el.querySelectorAll(".fw").forEach((w) => (w.style.willChange = "auto")); }, 2700);
-    };
-    const later = (fn) => el.classList.contains("reveal") ? setTimeout(fn, 160) : fn();
-    if (el.classList.contains("enter") && getComputedStyle(el).animationName !== "none") {
-      let done = false; const fin = () => { if (done) return; done = true; later(go); };
-      el.addEventListener("animationend", fin, { once: true }); setTimeout(fin, 4500);
-    } else later(go); }), { threshold: 0.35 });
-  heads.forEach((el) => hio.observe(el));
 
   /* the finale lights up when you reach it */
   const fin = document.querySelector(".finale");
@@ -122,9 +76,11 @@
     if (u.origin !== location.origin || (u.pathname === location.pathname && u.search === location.search) || /\.(png|jpe?g|pdf|zip|webmanifest)$/i.test(u.pathname)) return;
     e.preventDefault();
     try { sessionStorage.setItem("bj-flight", "1"); } catch {} window.BJ_keepGlow?.();
-    window.BJ_warp?.(); document.body.classList.add("flying");
-    setTimeout(() => (location.href = u.href), 430);
+    const book = a.closest('[data-mag="closed"]') || /\/magazine\/(index\.html)?$/.test(u.pathname) ? window.BJ_book?.() : null;      // the issue on the home page becomes the issue on its own page
+    if (book) { window.BJ_bookNow = book; document.body.classList.add("with-book"); }
+    document.body.classList.add("flying");
+    setTimeout(() => { if (book) { const b = window.BJ_book?.(); if (b) { window.BJ_bookNow = b; try { sessionStorage.setItem("bj-book", JSON.stringify(b.s)); } catch {} } } window.BJ_carry?.(); location.href = u.href; }, 380);
   }, true);
-  addEventListener("pageshow", (e) => { if (e.persisted) document.body.classList.remove("flying"); });
+  addEventListener("pageshow", (e) => { if (e.persisted) document.body.classList.remove("flying", "with-book"); });
   try { if (sessionStorage.getItem("bj-flight")) { sessionStorage.removeItem("bj-flight"); root.classList.add("arrive"); setTimeout(() => root.classList.remove("arrive"), 1400); } } catch {}
 })();

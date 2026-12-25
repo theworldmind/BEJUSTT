@@ -3,7 +3,7 @@
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const lang = () => document.documentElement.lang || "en";
   const t = (k) => (window.BJ_I18N?.[lang()] || {})[k] ?? window.BJ_I18N?.en?.[k] ?? "";
-  const ROOT = (() => { const h = $(".nav-logo")?.getAttribute("href") || "./"; return h === "./" ? "" : h; })();
+  const ROOT = (() => { const h = $(".nav-logo")?.getAttribute("href") || "./"; return h === "./" ? "" : h.replace(/index\.html$/, ""); })();
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const snd = () => window.BJ_snd || {};
 
@@ -110,7 +110,7 @@
     const inner = $(".ws-in", sph);
     let words = [], rx = -0.25, ry = 0, vy = 0.0025, vx = 0, drag = null, raf = 0, seen = false;
     const build = () => {
-      const li = Math.max(0, LS.indexOf(lang())), pick = D.slice(0, 40), n = pick.length;
+      const li = Math.max(0, LS.indexOf(lang())), pick = D.slice(0, innerWidth < 760 ? 16 : 34), n = pick.length;
       inner.innerHTML = pick.map((r) => `<button type="button" class="ws-w" tabindex="-1">${esc(r[li])}</button>`).join("");
       words = $$(".ws-w", inner).map((el, i) => { const k = 1 - (2 * (i + 0.5)) / n, rr = Math.sqrt(1 - k * k), th = i * 2.39996;
         return { el, x: Math.cos(th) * rr, y: k, z: Math.sin(th) * rr }; });
@@ -240,146 +240,9 @@
 
   /* ---------- Opening: it begins exactly where the app icon was. The icon's light wakes, its ribbons of light pour
      out past its edges and fill the screen, the heart flares, and the site is born from that light. ---------- */
-  const OPEN_FS = `precision highp float;
-      uniform vec2 R; uniform float T, S, A, P, M, K;   // K: the size the light settles at, the same as the light behind every page   // M = 1: born from a point in the dark (the oneside star), no icon
-      float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-      float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
-        return mix(mix(h1(i), h1(i+vec2(1,0)), f.x), mix(h1(i+vec2(0,1)), h1(i+vec2(1,1)), f.x), f.y); }
-      float fbm(vec2 p){ float v = 0., a = .5; for (int i = 0; i < 5; i++){ v += a*n2(p); p = p*2.07 + vec2(3.1, 7.7); a *= .5; } return v; }
-      // the same ribbons of light as the app icon: they leave the heart and bend like silk
-      float ribbon(vec2 p, float ang, float k2, float k3, float w0, float spread, float len, float soft, float seed){
-        vec2 d = vec2(cos(ang), sin(ang)), n = vec2(-d.y, d.x);
-        float s = dot(p, d); if (s < -.02) return 0.;
-        float e3 = exp(-s*2.);                                               // a little twist near the heart; further out, one long graceful curve
-        float dn = 1. + s*.9, cq = k2*s*s/dn + k3*s*s*s*e3, sl = k2*(2.*s + .9*s*s)/(dn*dn) + k3*e3*(3.*s*s - 2.*s*s*s);
-        float q = (dot(p, n) - cq)/sqrt(1. + sl*sl);
-        float w = w0 + s*spread;
-        float fall = exp(-s/len)*smoothstep(-.02, .03, s);
-        float body = exp(-pow(max(q, 0.)/(w*soft), 2.))*exp(-pow(min(q, 0.)/w, 2.));
-        float rim = exp(-pow(q/(w*.22 + .004), 2.));
-        float st = fbm(vec2(q/w*1.6 + seed, s*1.4 + seed)), fib = fbm(vec2(q/w*9. + seed*2., s*2.2));
-        return (body*(.35 + .55*st)*(.55 + .7*fib) + rim*.55)*pow(w0/w, .3)*fall*(1. + exp(-s*6.)*.35);
-      }
-      float sdRB(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
-      void main(){
-        vec2 px = gl_FragCoord.xy - .5*R;
-        float open = smoothstep(.10, .62, T); open = open*open*(3. - 2.*open); open = max(open, M);
-        float grow = smoothstep(.30, .85, T), flare = smoothstep(.50, .82, T), flood = smoothstep(.74, .99, T);
-        float k = mix(S, K, smoothstep(.12, .92, T));                       // you move into the light, until it is the light behind the page
-        vec2 p = px/k, c = p - vec2(-.04, -.07);
-        float g = 1. + 1.1*grow, Lm = mix(1., .08 + 1.25*smoothstep(.0, .6, T), M);
-        float I = 0., ap = smoothstep(.45, 1., A);   // A: the icon appearing out of the dark (1 = fully there)
-        I += ribbon(c, 1.20, -.55, .25, .006, .27, (1.5 + 2.5*grow)*Lm, .40, 1.)*1.7*g;
-        I += ribbon(c, .62, -.38, .0, .007, .17, (1.0 + 2.*grow)*Lm, .45, 4.)*1.0*g;
-        I += ribbon(c, 3.55, .95, -.3, .007, .22, (.9 + 2.*grow)*Lm, .5, 9.)*1.35*g;
-        I += ribbon(c, 1.85, .55, .0, .010, .50, (.9 + 1.5*grow)*Lm, .8, 13.)*.55*g;
-        I += ribbon(c, -.95, -.6, .0, .010, .30, (.28 + .8*grow)*Lm, .7, 17.)*.35*g;
-        I *= ap;
-        float r = length(c);
-        I += mix(1., A*A, M)*(1. + P*.45)*(exp(-r*26.)*2.2 + exp(-r*8.)*.6 + exp(-r*3.)*.18)*(1. + flare*3.) + exp(-r*1.4)*flare*.9;
-        float hz = fbm(p*2.2 + 5.);
-        vec3 bg = mix(vec3(.003, .006, .020), vec3(.010, .020, .068), smoothstep(.9, -.2, p.y - p.x*.6))*(.75 + .5*hz);
-        bg += vec3(.025, .04, .15)*exp(-length(c*vec2(.8, 1.2))*2.6)*.7;
-        vec3 col = 1. - exp(-I*vec3(.24, .30, 1.25));   // the site's own navy, leaning slightly to violet, turning silver where it is strongest
-        col = mix(col, vec3(1.), smoothstep(.9, 3.2, I)*.75);
-        col += vec3(1., .80, .62)*exp(-r*16.)*.38*(1. + flare);
-        bg = mix(bg, vec3(.008, .02, .059), M*(1. - smoothstep(.3, .9, T)));
-        col = bg*(1. - col) + col;
-        // while it is still the icon, it carries the icon's own vignette; it fades as the window opens
-        col *= mix(1. - .62*smoothstep(.35, .95, length(px/S)), 1. - .45*smoothstep(.5, 1.3, length(px/R.y)), open);
-        // the icon's window: a rounded square that opens until there is no edge left
-        float hw = mix(S*.5*smoothstep(.3, 1., A), max(R.x, R.y)*.8, open);
-        float d = sdRB(px, vec2(hw), hw*2.*.225*(1. - open));
-        col = mix(vec3(.008, .02, .059), col, smoothstep(1., -1., d));
-        // before the icon is there: only a small light, breathing in the dark
-        float rr = length(px/S - vec2(-.04, -.07));
-        col += (vec3(.52, .58, 1.)*exp(-rr*7.)*.5*(1. - M*.6) + vec3(1., .98, .95)*exp(-rr*30.)*.9*(1. - M*.45))*smoothstep(0., .35, A)*(1. - smoothstep(.55, 1., A))*(1. + P*.35);
-        // no white flood: the heart swells and glows, the gas around it brightens, and the page appears in the same light
-        float ds = length((px - vec2(-.04, -.07)*k)/R.y), glow = smoothstep(.60, .86, T), glare = 0.;
-        col += vec3(.16, .20, .58)*exp(-ds*2.4)*glow*.5 + vec3(.80, .83, 1.)*exp(-ds*10.)*glow*.45;
-        // the end: the light never fades back; it keeps rising until it floods the whole screen
-        float bl = smoothstep(.62, 1., T); bl = bl*bl*(3. - 2.*bl);
-        col += (vec3(.10, .09, .42)*(.45 + 1.1*exp(-ds*1.2)) + vec3(.62, .64, 1.)*exp(-ds*3.2)*.55 + vec3(1.)*exp(-ds*8.)*.75)*bl*(1. - M*.25);
-        col = mix(col, 1. - exp(-col*vec3(1.5, 1.4, 1.25)), bl*.6);
-        col += (h1(gl_FragCoord.xy + T*61.) - .5)*.02*(1. - glare);
-        gl_FragColor = vec4(col, 1.);
-      }`;
-  // one opening, used twice: when the site starts, and when the oneside star is touched
-  const makeOpening = (cv) => {
-    const gl = cv.getContext("webgl", { alpha: false, antialias: false, premultipliedAlpha: false });
-    if (!gl) return null;
-    const dpr = Math.min(devicePixelRatio || 1, 2), W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr);
-    cv.width = W; cv.height = H; gl.viewport(0, 0, W, H);
-    const mk = (t, src) => { const sh = gl.createShader(t); gl.shaderSource(sh, src); gl.compileShader(sh); return sh; };
-    const pr = gl.createProgram(); gl.attachShader(pr, mk(gl.VERTEX_SHADER, "attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }")); gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, OPEN_FS)); gl.linkProgram(pr);
-    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
-    gl.useProgram(pr);
-    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-    const lp = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
-    const u = (n) => gl.getUniformLocation(pr, n);
-    gl.uniform2f(u("R"), W, H); gl.uniform1f(u("S"), 104 * dpr); gl.uniform1f(u("K"), 0.24 * H);   // 0.24: the scale of the light behind every page (depth.js RIB_SC)   // 104 px: the size of the icon on the launch screen
-    const uT = u("T"), uA = u("A"), uP = u("P"), uM = u("M"); gl.uniform1f(uM, 0);
-    return (T, A = 1, P = 0, M = 0) => { gl.uniform1f(uT, T); gl.uniform1f(uA, A); gl.uniform1f(uP, P); gl.uniform1f(uM, M); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
-  };
-  const playOpening = (draw, onEnd, DUR = 5600) => {
-    const t0 = performance.now(); let ended = false;
-    const step = (now) => { const T = Math.min(1, (now - t0) / DUR); draw(T);
-      if (T >= 0.995 && !ended) { ended = true; onEnd(); }
-      if (T < 1) requestAnimationFrame(step); };
-    requestAnimationFrame(step);
-  };
-
-  /* ---------- Opening: it begins exactly where the app icon was. The icon's light wakes, its ribbons of light pour
-     out past its edges and fill the screen, the heart flares, and the site is born from that light. ---------- */
-  const intro = $(".opening");
-  if (document.documentElement.classList.contains("open-on") && intro) {
-    try { sessionStorage.setItem("bj-open", "1"); } catch {}
-    const end = () => { intro.classList.add("out"); document.documentElement.classList.add("open-out"); setTimeout(() => intro.remove(), 2700); };
-    const cv = document.createElement("canvas"); intro.appendChild(cv);
-    const draw = makeOpening(cv);
-    if (!draw) setTimeout(end, 300);
-    else if (window.BJ_introAt != null) draw(window.BJ_introAt);
-    else playOpening(draw, end);
-  } else intro?.remove();
-
   /* ---------- The oneside star: everything goes dark, a small light appears and becomes the icon;
      touch it, and the opening plays again, exactly as when the site began. ---------- */
-  window.BJ_openingAgain = ({ onTap, onEnd } = {}) => {
-    const ov = document.createElement("div"); ov.className = "opening-again"; document.body.appendChild(ov);
-    const cv = document.createElement("canvas"); ov.appendChild(cv);
-    const hint = document.createElement("div"); hint.className = "oa-hint"; hint.textContent = t("bang.touch") || "Touch the light"; ov.appendChild(hint);
-    const stop = (e) => e.preventDefault(), keys = (e) => { if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(e.key)) e.preventDefault(); };
-    addEventListener("wheel", stop, { passive: false }); addEventListener("touchmove", stop, { passive: false }); addEventListener("keydown", keys);
-    const release = () => { removeEventListener("wheel", stop); removeEventListener("touchmove", stop); removeEventListener("keydown", keys); };
-    const draw = makeOpening(cv);
-    requestAnimationFrame(() => ov.classList.add("dark"));
-    if (!draw) { setTimeout(() => { ov.remove(); release(); onEnd && onEnd(); }, 1200); return; }
-    const G = .4;   // how far the light comes before you touch it: a glimmer, never the icon
-    const dm = (T, A, P) => draw(T, A, P, 1);
-    dm(0, 0, 0);
-    const at = window.BJ_againAt;   // testing: [A] or [1, T]
-    if (at) { dm(at[1] || 0, at.length > 1 ? at[0] : at[0]*G, 0); return; }
-    let waiting = false, raf = 0;
-    setTimeout(() => {   // the dark has settled: a light appears, and gathers into the icon
-      const a0 = performance.now();
-      const appear = (now) => {
-        const A = Math.min(1, (now - a0) / 2600), e = A * A * (3 - 2 * A);
-        const P = A >= 1 ? .5 + .5 * Math.sin((now - a0 - 2600) / 700) : 0;
-        dm(0, e * G, P);
-        if (A >= 1 && !waiting) { waiting = true; hint.classList.add("on"); }
-        raf = requestAnimationFrame(appear);
-      };
-      raf = requestAnimationFrame(appear);
-    }, 1200);
-    const go = (e) => {
-      if (!waiting) return; waiting = false; e && e.preventDefault();
-      removeEventListener("pointerdown", go); removeEventListener("keydown", key);
-      cancelAnimationFrame(raf); hint.classList.remove("on"); onTap && onTap();
-      playOpening((T) => dm(T, Math.min(1, G + T*5.), 0), () => { ov.classList.add("out"); release(); setTimeout(() => { ov.remove(); onEnd && onEnd(); }, 1150); });
-    };
-    const key = (e) => { if (e.key === "Enter" || e.key === " ") go(e); };
-    setTimeout(() => { addEventListener("pointerdown", go); addEventListener("keydown", key); }, 400);
-  };
+  window.BJ_openingAgain = ({ onTap, onEnd } = {}) => { onTap && onTap(); if (window.BJ_replay && window.BJ_replay()) setTimeout(() => onEnd && onEnd(), 3600); else onEnd && onEnd(); };
 
   window.BJ_introFrame = null;
 
@@ -424,17 +287,8 @@
     el.addEventListener("pointerleave", () => { el.style.setProperty("--rx", "0deg"); el.style.setProperty("--ry", "0deg"); });
   };
   if (igSec) tilt($(".igo-profile", igSec), 7);
-  const igEmbed = () => {
-    const st = $(".igo-stage", igSec); st.classList.add("igo-one");
-    st.innerHTML = '<div class="igo-card igo-embed"><div class="ig-crop"><iframe src="https://www.instagram.com/bejustt.law/embed/" title="Bejustt on Instagram" loading="lazy" scrolling="no" allowtransparency="true"></iframe></div><i class="igo-sheen"></i></div>';
-    const card = $(".igo-embed", st), crop = $(".ig-crop", st), fr = $("iframe", st);
-    // Instagram's profile card has a white header above the posts: trim it and show two clean rows
-    const fitIG = () => { const w = crop.clientWidth, HEAD = 162; if (!w) return;
-      if (w >= 520) { crop.style.height = Math.round(w / 3) * 2 + 2 + "px"; fr.style.height = (HEAD + w * 1.4 + 120) + "px"; fr.style.marginTop = -HEAD + "px"; }
-      else { crop.style.height = ""; fr.style.height = Math.round(w * 1.45 + 170) + "px"; fr.style.marginTop = ""; } };
-    fitIG(); if ("ResizeObserver" in window) new ResizeObserver(fitIG).observe(crop); else addEventListener("resize", fitIG);
-    tilt(card, 6);
-  };
+  // no posts to show: the account stands alone, never an empty frame
+  const igEmbed = () => igSec.classList.add("igo-alone");
   const igOrbit = (j) => {
     const list = (Array.isArray(j) ? j : j.posts || j.data || []).filter((p) => p && (p.permalink || p.mediaUrl || p.media_url)).slice(0, 12);
     if (list.length < 2) return igEmbed();

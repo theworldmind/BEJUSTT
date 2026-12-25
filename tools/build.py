@@ -15,7 +15,7 @@ from urllib.parse import urlparse
 SITE = "https://bejustt.org/"
 SW = r"""/* Bejustt service worker — v__V__ */
 const C = "bejustt-__V__";
-const CORE = ["./", "magazine/", "join/", "app/", "studio/", "assets/style.css?v=__V__", "assets/site.js?v=__V__", "assets/i18n.js?v=__V__", "assets/depth.js?v=__V__"];
+const CORE = ["./", "magazine/", "join/", "app/", "studio/", "assets/style.css?v=__V__", "assets/site.js?v=__V__", "assets/i18n.js?v=__V__", "assets/earth.css?v=__V__", "assets/earth.js?v=__V__", "assets/earth/lights.jpg", "assets/earth/day.jpg", "assets/earth/clouds.jpg"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(C).then((c) => c.addAll(CORE).catch(() => {})).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("message", (e) => { if (e.data === "skip") self.skipWaiting(); });
@@ -32,7 +32,8 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(caches.match(r).then((m) => { const f = fetch(r, { cache: "no-cache" }).then(put).catch(() => m); return m || f; }));
 });
 """
-V = "78"  # bump to refresh browser caches after a change
+import re as _re
+V = "110"  # bump to refresh browser caches after a change
 ROOT = Path(__file__).resolve().parent.parent
 LANGS = ["en", "tr", "fr", "it", "es", "de", "uk", "ro"]
 
@@ -42,8 +43,8 @@ PAGES = [
      "Bejustt is a legal community founded by law students, for law students. A voice for those at the beginning of their journey in law.", "home"),
     ("magazine.html", "magazine/index.html", "../", "title.mag", "Magazine — Bejustt",
      "The Bejustt Magazine: writing by law students from different countries. Issue 01 is in preparation.", "mag"),
-    ("join.html", "join/index.html", "../", "title.join", "Join — Bejustt",
-     "Join the Bejustt team: country representatives, student writers, interviewers and academic team.", "join"),
+    ("join.html", "join/index.html", "../", "title.join", "Team — Bejustt",
+     "The Bejustt team, and how to join it as a country representative, student writer, interviewer or member of the academic team.", "join"),
     ("app.html", "app/index.html", "../", "title.app", "App — Bejustt",
      "Install the Bejustt app on iPhone, Android, Mac and PC.", "app"),
     ("privacy.html", "privacy/index.html", "../", "title.privacy", "Privacy — Bejustt",
@@ -65,6 +66,17 @@ GLOBE = ('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="cu
          '4.2 5.8 4.2 9.5s-1.4 6.9-4.2 9.5c-2.8-2.6-4.2-5.8-4.2-9.5S9.2 5.1 12 2.5z"/></svg>')
 
 
+# the first visit ever (or bejustt.org/#intro): a thread of light becomes the sunrise (assets/earth.js)
+WAKE = ('try{var h=document.documentElement;if(h.dataset.theme=="dark"&&(location.hash=="#intro"||!localStorage.getItem("bj-light1"))'
+        '&&!matchMedia("(prefers-reduced-motion: reduce)").matches)h.classList.add("waking");localStorage.setItem("bj-light1","1")}catch(e){}')
+
+# coming from another page: the sky you left is there from the first moment (assets/earth.js draws on from it)
+STILL = ('try{var R=document.documentElement;if((localStorage.getItem("bj-lang")||"en")!="en"){R.classList.add("lg-wait");setTimeout(function(){R.classList.remove("lg-wait")},2500)}}catch(e){}'
+         'try{var s=JSON.parse(sessionStorage.getItem("bj-sky")||"null");sessionStorage.removeItem("bj-sky");'
+         'if(s&&Date.now()-s.at<12000&&Math.abs(s.w-innerWidth)<2&&s.day==(document.documentElement.dataset.theme=="light")){window.BJ_sky=s;document.documentElement.classList.add("arrive");'
+         'var i=document.createElement("img");i.id="bj-still";i.alt="";i.src=s.img;i.className="depth earth on";i.style.cssText="object-fit:fill;height:"+s.h+"px;pointer-events:none;";document.body.prepend(i);setTimeout(function(){i.remove()},4000)}}catch(e){}')
+
+
 def head(R, tkey, title, desc, path, noindex=False):
     url = SITE + path.replace("index.html", "")
     alts = "\n".join(f'  <link rel="alternate" hreflang="{l}" href="{url}?lang={l}">' for l in LANGS)
@@ -77,18 +89,18 @@ def head(R, tkey, title, desc, path, noindex=False):
   <meta name="description" content="{desc}">
   {'<meta name="robots" content="noindex">' if noindex else f'<link rel="canonical" href="{url}">'}
 {'' if noindex else alts + chr(10) + f'  <link rel="alternate" hreflang="x-default" href="{url}">'}
-  <meta name="theme-color" content="#02050f">
+  <meta name="theme-color" content="#04060c">
   <meta name="color-scheme" content="dark light">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Bejustt">
   <meta property="og:title" content="{title}">
   <meta property="og:description" content="{desc}">
   <meta property="og:url" content="{url}">
-  <meta property="og:image" content="{SITE}assets/og.png?v={V}">
+  <meta property="og:image" content="{SITE}assets/og.jpg?v={V}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="{SITE}assets/og.png?v={V}">
+  <meta name="twitter:image" content="{SITE}assets/og.jpg?v={V}">
   <link rel="icon" type="image/png" href="{R}assets/favicon.png?v={V}">
   <link rel="apple-touch-icon" href="{R}assets/apple-touch-icon.png?v={V}">
   <link rel="manifest" href="{R}manifest.webmanifest">
@@ -110,10 +122,12 @@ def head(R, tkey, title, desc, path, noindex=False):
   <link rel="apple-touch-startup-image" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="{R}assets/launch/1668x2388.jpg">
   <link rel="apple-touch-startup-image" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="{R}assets/launch/1640x2360.jpg">
   <link rel="apple-touch-startup-image" media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="{R}assets/launch/1620x2160.jpg">
-  <link rel="preload" href="{R}assets/fonts/InterDisplay-ExtraBold.woff" as="font" type="font/woff" crossorigin>
-  <link rel="preload" href="{R}assets/fonts/Inter-Medium.woff" as="font" type="font/woff" crossorigin>
-  <script>try{{var t=localStorage.getItem("bj-theme")||"dark";if(t==="auto")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t;}}catch(e){{}}try{{if(!sessionStorage.getItem("bj-open")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("open-on")}}catch(e){{}}if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)document.documentElement.classList.add("is-app");</script>
+  <link rel="preload" href="{R}assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{R}assets/fonts/cardo-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{R}assets/earth/lights.jpg" as="image">
+  <script>try{{var t=localStorage.getItem("bj-theme")||"dark";if(t==="auto")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t;}}catch(e){{}}{WAKE if path == "index.html" else ""}if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)document.documentElement.classList.add("is-app");</script>
   <link rel="stylesheet" href="{R}assets/style.css?v={V}">
+  <link rel="stylesheet" href="{R}assets/earth.css?v={V}">
 </head>"""
 
 
@@ -139,7 +153,16 @@ def nav(R, key):
 """
 
 
-def footer(R):
+OURS = """<div class="one-ours"><div class="wrap">
+    <div class="ou-w"><a class="ou-n" href="%(me)sprojects/#oneside" data-me="oneside" target="_blank" rel="noopener" aria-label="oneside">%(star)s<span>one<b>side</b></span></a>
+      <a class="ou-h" href="%(me)sprojects/#oneside" data-me="oneside" target="_blank" rel="noopener"><svg class="d" viewBox="0 0 150 70" aria-hidden="true"><path pathLength="1" d="M146 20C118 50 70 62 8 41"/><path pathLength="1" d="M27 29C20 34 14 38 7 41C15 46 22 52 27 60"/></svg><svg class="m" viewBox="0 0 64 74" aria-hidden="true"><path pathLength="1" d="M58 64C34 62 17 42 15 8"/><path pathLength="1" d="M4 22C9 17 12 12 15 7C20 12 25 16 31 19"/></svg><span data-i18n="tm.hand">Click to see our projects</span></a></div>
+    <p data-i18n="tm.part">Bejustt is part of oneside, together with these projects.</p>
+    <div class="ou-p"><a href="%(me)sprojects/#nvny" data-me="nvny" target="_blank" rel="noopener"><img src="{R}assets/p-nvny.webp" alt="Ne Var Ne Yok" width="308" height="159"></a><a class="co" href="%(me)sprojects/#corpus" data-me="corpus" target="_blank" rel="noopener"><img src="{R}assets/p-corpus.webp" alt="" width="160" height="160"><span lang="tr">CORPUS IURIS GAZİ</span></a></div>
+  </div></div>
+""" % {"me": "https://berkaytorun.nevarneyok.net.tr/", "star": '''<svg viewBox="-100 -100 200 200" aria-hidden="true"><g fill="currentColor"><path d="M0,100C4,25 25,4 100,0L0,0Z"/><path d="M0,-100C-4,-25 -25,-4 -100,0L0,0Z"/><path d="M-2.4-100h4.8v200h-4.8z"/><path d="M-100-2.4h200v4.8h-200z"/></g></svg>'''}
+
+
+def footer(R, key=""):
     return f"""
 <section class="finale" aria-label="Bejustt">
   <div class="fin-in">
@@ -148,18 +171,21 @@ def footer(R):
     <a class="btn btn-accent magnet fin-btn" href="{R}join/#apply"><span data-i18n="nav.join">Join us</span> <span class="arr">›</span></a>
   </div>
 </section>
+<section class="one" data-one aria-label="by oneside">
+  <div class="one-st"><canvas data-base="{R}assets/" aria-hidden="true"></canvas>
+  </div>
+  <div class="one-by"><a class="one-t" href="https://berkaytorun.nevarneyok.net.tr/projects/#oneside" data-me="oneside" target="_blank" rel="noopener" aria-label="by oneside"><span>by</span> <img src="{R}assets/os-word.png" alt="oneside" width="191" height="80"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8.500 7H17v8.500"/></svg></a></div>
 <footer class="footer">
   <div class="wrap">
     <div class="f-brand">
       <img src="{R}assets/logo-sm.png" alt="Bejustt" width="113" height="27">
       <div data-i18n="foot.tag">A legal community founded by law students, for law students.</div>
       <div>© <span data-year></span> Bejustt</div>
-      <div class="by-oneside"><span data-i18n="foot.by">by</span> <img class="os-word" src="{R}assets/os-word.png" alt="oneside" width="191" height="80"></div>
     </div>
     <div class="f-side">
       <nav aria-label="Footer" class="f-cols">
         <div class="f-col"><b>Bejustt</b><a href="{R}about/" data-i18n="nav.about">About</a><a href="{R}magazine/" data-i18n="nav.mag">Magazine</a><a href="{R}voices/" data-i18n="nav.int">Interviews</a><a href="{R}join/" data-i18n="nav.team">Team</a></div>
-        <div class="f-col"><b data-i18n="nav.more">More</b><a href="{R}app/" data-i18n="nav.app">App</a><a href="{R}atlas/" data-i18n="at.e">Law Atlas</a><a href="{R}dictionary/" data-i18n="nav.dict">Dictionary</a><a href="{R}principles/" data-i18n="nav.princ">Editorial principles</a><a href="{R}privacy/" data-i18n="foot.privacy">Privacy</a><a href="https://instagram.com/bejustt.law" target="_blank" rel="noopener">Instagram</a></div>
+        <div class="f-col"><b data-i18n="nav.more">More</b><a href="{R}app/" data-i18n="nav.app">App</a><a href="{R}atlas/" data-i18n="at.e">Law Atlas</a><a href="{R}dictionary/" data-i18n="nav.dict">Dictionary</a><a href="{R}principles/" data-i18n="nav.princ">Editorial principles</a><a href="{R}privacy/" data-i18n="foot.privacy">Privacy</a><a href="https://instagram.com/bejustt.law" target="_blank" rel="noopener">Instagram</a><a class="f-mail" href="mailto:bejustt@gmail.com">bejustt@gmail.com</a></div>
       </nav>     <div class="f-controls">
         <div class="seg" role="radiogroup" aria-label="Appearance">
           <span class="seg-thumb" aria-hidden="true"></span>
@@ -172,6 +198,7 @@ def footer(R):
     </div>
   </div>
 </footer>
+</section>
 
 <div class="join-dock" role="complementary" aria-label="Join our team">
   <a href="https://ig.me/m/bejustt.law" target="_blank" rel="noopener">
@@ -195,13 +222,14 @@ def footer(R):
   </div>
 </div>
 
-<script src="{R}assets/depth.js?v={V}"></script>
+<script src="{R}assets/earth.js?v={V}"></script>
 <script src="{R}assets/i18n.js?v={V}"></script>
 <script src="{R}assets/i18n-p.js?v={V}"></script>
 <script src="{R}assets/site.js?v={V}"></script>
 <script src="{R}assets/platform.js?v={V}"></script>
 <script src="{R}assets/journey.js?v={V}"></script>
 <script src="{R}assets/lumen.js?v={V}"></script>
+<script src="{R}assets/oneside.js?v={V}"></script>
 {{GLOBE}}</body>
 </html>
 """
@@ -209,9 +237,9 @@ def footer(R):
 
 JSONLD = """<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Bejustt",
 "url":"%s","logo":"%sassets/icon-512.png","description":"A legal community founded by law students, for law students.",
-"sameAs":["https://instagram.com/bejustt.law"]}</script>""" % (SITE, SITE)
+"email":"bejustt@gmail.com","sameAs":["https://instagram.com/bejustt.law","https://www.linkedin.com/in/bejustt"]}</script>""" % (SITE, SITE)
 
-INTRO = """<div class="opening" aria-hidden="true"><img src="assets/logo.png" alt=""><i></i></div>"""
+INTRO = ""  # no opening: the page is there at once
 
 
 _CAP = "A-ZÀ-ÖØ-ÞĂÂÎȘȚŞĞÜÖÇİА-ЯІЇЄҐ"
@@ -364,7 +392,7 @@ def build_articles(arts):
         if a["date"]: ld["datePublished"] = a["date"]
         html = html.replace("</head>", f'<script type="application/ld+json">{_json.dumps(ld, ensure_ascii=False)}</script>\n</head>')
         html = html.replace('<meta property="og:type" content="website">', '<meta property="og:type" content="article">')
-        html += f'\n<body data-title="title.mag" data-page="mag" data-article="1">\n<div class="opening" aria-hidden="true"></div>\n'
+        html += f'\n<body data-title="title.mag" data-page="mag" data-article="1">\n'
         html += nav(R, "mag") + "\n" + body + footer(R).replace("{GLOBE}", "")
         out = ROOT / path; out.parent.mkdir(parents=True, exist_ok=True); out.write_text(headlines(html))
         print("built", path)
@@ -390,11 +418,16 @@ def build():
         html = head(R, tkey, title, desc, out, noindex)
         if key == "home":
             html = html.replace("</head>", JSONLD + "\n</head>")
-        html += f'\n<body data-title="{tkey}" data-page="{key}">\n<div class="opening" aria-hidden="true"></div>\n'
+        html += f'\n<body data-title="{tkey}" data-page="{key}">\n<script>{STILL}</script>\n'
         g = (f'<script src="{R}assets/map-data.js?v={V}"></script>\n<script src="{R}assets/europe-map.js?v={V}"></script>\n'
              if "map-stage" in body else "")
-        if "poster" in body: g += f'<script src="{R}assets/frost.js?v={V}"></script>\n'
-        html += nav(R, key) + "\n" + body + footer(R).replace("{GLOBE}", g)
+        if "data-write" in body: g += f'<script src="{R}assets/write.js?v={V}"></script>\n'
+        if "data-mag" in body: g += f'<script src="{R}assets/mag.js?v={V}"></script>\n'
+        end = footer(R)
+        if key == "join":
+            end = _re.sub(r'<section class="finale".*?</section>\n', "", end, flags=_re.S)
+            end = _re.sub(r'<div class="join-dock".*?</div>\n\n', "", end, flags=_re.S).replace('<footer class="footer">', OURS.replace("{R}", R) + '<footer class="footer">')
+        html += nav(R, key) + "\n" + body + end.replace("{GLOBE}", g)
         p = ROOT / out
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(headlines(fill(html, EN)))
