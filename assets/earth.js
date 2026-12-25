@@ -59,7 +59,7 @@
       float li = pow(max(0., L - .02), 1.12)*2.5;
       vec3 warm = vec3(1.08, .70, .38)*li*1.12 + max(0., li - .9)*.7;
       // the lights can be out: they come back city by city, from the middle of the world outwards, each a little brighter as it wakes
-      if (uOn < .999) { float t0 = (1. - n.z)*.42 + vn(vec2(lon, lat)*7.)*.34 + vn(vec2(lon, lat)*31.)*.16, on = smoothstep(t0, t0 + .08, uOn*1.02); on *= 1. + 2.2*on*(1. - on); warm *= on; G *= on; G2 *= on; }
+      if (uOn < .999) { float t0 = (1. - n.z)*.42 + vn(vec2(lon, lat)*7.)*.34 + vn(vec2(lon, lat)*31.)*.16, on = smoothstep(t0, t0 + .1, uOn*1.04); on *= 1. + 2.2*on*(1. - on); warm *= on; G *= on; G2 *= on; }
       vec3 glow = vec3(1.05, .58, .26)*(pow(G, 1.1)*1.5 + pow(G2, 1.1)*1.0);
       vec3 land = (d*.5 + lum*.5)/(1. + lum*2.2)*vec3(.62, .95, 1.5);
       col = (land*.17 + cloud*vec3(.08, .115, .17)*.28)*mix(.26, 1., uOn);
@@ -212,7 +212,7 @@
     window.BJ_warp = () => { warpT = 1; };
     // downloading: the lights of the dark world come on ("on"), and when it is done the sun rises on it ("done")
     let pw = 0, sun = 0, pTo = [0, 1.2, 0];
-    window.BJ_power = (st) => { pTo = st === "done" ? [1, 1.1, 1] : st === "on" ? [.86, 4.2, 0] : st === "half" ? [.5, 5, 0] : [0, .9, 0]; if (reduce) { pw = pTo[0]; sun = pTo[2]; redraw(); } };
+    window.BJ_power = (st) => { pTo = st === "done" ? [1, 13, 1] : st === "on" ? [.9, 15, 0] : st === "half" ? [.5, 16, 0] : [0, 2, 0]; if (st && st !== "half") pw = Math.max(pw, .1); if (reduce) { pw = pTo[0]; sun = pTo[2]; redraw(); } };
     // a piece is published: a new light is lit on the planet, in the middle of what you see
     let view = { lat: 0, lon: 0 };
     window.BJ_light = (on) => { spot = on ? { p: [cl(view.lat + Math.asin(cl((-.40 - cur.y) / cur.r, -1, .985)) * 57.3, -60, 78), view.lon - cl(cur.x * 20, -12, 12)], at: performance.now() } : null; };
@@ -244,8 +244,9 @@
         turn = -105 * Math.pow(1 - cl(wt / 5.2), 2.4); sweep = sm((wt - 1.7) / 2.5); rise = .25 * sm(wt / 1.4) + .75 * sm((wt - 2.3) / 2.1); C.dim = cur.dim * sm(wt / 1.3);
         if (wt >= LONG) { wake = false; awake(); }
       }
-      if (!reduce) { pw += (pTo[0] - pw) * (1 - Math.exp(-dt / pTo[1])); sun += (pTo[2] - sun) * (1 - Math.exp(-dt / 1.5)); }
-      const dark = 1 - C.l, on = C.l + dark * pw; C.i += (1.05 - C.i) * sun * dark;
+      if (!reduce) { const rdt = Math.min(.26, Math.max(0, raw)); pw += cl(pTo[0] - pw, -rdt / pTo[1], rdt / pTo[1]); sun += ((pw > .985 ? pTo[2] : 0) - sun) * (1 - Math.exp(-rdt / 2));   // steady: city after city, and the sun only when the last one is lit
+        }
+      const dark = 1 - C.l, on = C.l + dark * (.56 * pw + .44 * Math.pow(pw, 9)); C.i += (1.05 - C.i) * sun * dark;
       gl.uniform1f(U.uOn, on);
       // it always turns, slowly and one way; a chosen country brings it round to that country
       const G = word ? cur.g : 0, Q = cur.h, F = Math.max(G, Q), who = Q > G ? land : word;

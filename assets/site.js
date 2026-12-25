@@ -778,8 +778,7 @@
   const say = (k) => { if (!dkSay) return; if (k) { dkSay.dataset.i18n = k; dkSay.textContent = t(k); } else { delete dkSay.dataset.i18n; dkSay.textContent = ""; } };
   const light = (st) => {
     if (!dk) return; clearTimeout(litT);
-    if (st === "done") { const wait = 5200 - (performance.now() - litAt); if (litAt && wait > 0) { litT = setTimeout(() => light("done"), wait); return; } }
-    if (st === "on") { litAt = performance.now(); litT = setTimeout(() => light("done"), 14000); }
+        if (st === "on") { litAt = performance.now(); litT = setTimeout(() => light("done"), 20000); }
     dk.classList.toggle("lighting", st === "on"); dk.classList.toggle("lit", st === "done"); window.BJ_power?.(st);
     if (st === "on") say("app.installing"); else if (st === "done") { say("app.done"); snd.ok(); } else if (st !== "half") say("");
   };
