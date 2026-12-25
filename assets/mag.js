@@ -69,9 +69,9 @@
   const HOLD = [0, .315, .565, .84];
   const mount = (host, im) => {
     const home = host.dataset.mag === "closed", cv = document.createElement("canvas"); cv.className = "mz-cv"; cv.setAttribute("aria-hidden", "true");
-    const gl = cv.getContext("webgl2", { alpha: true, antialias: true, premultipliedAlpha: true }); if (!gl) return;
+    const gl = cv.getContext("webgl2", { alpha: true, antialias: true, premultipliedAlpha: true }); if (!gl) { host.classList.add("still"); return; }
     const mk = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.warn("[mag]", gl.getShaderInfoLog(x)); return x; };
-    const Pr = gl.createProgram(); gl.attachShader(Pr, mk(gl.VERTEX_SHADER, VS)); gl.attachShader(Pr, mk(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(Pr); if (!gl.getProgramParameter(Pr, gl.LINK_STATUS)) return; gl.useProgram(Pr);
+    const Pr = gl.createProgram(); gl.attachShader(Pr, mk(gl.VERTEX_SHADER, VS)); gl.attachShader(Pr, mk(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(Pr); if (!gl.getProgramParameter(Pr, gl.LINK_STATUS)) { host.classList.add("still"); return; } gl.useProgram(Pr);
     const U = (n) => gl.getUniformLocation(Pr, n), u = {}; ["uScr", "uPos", "uH", "uPiv", "uM", "uA", "uB", "uKind", "uGloss", "uSh", "uOp", "uFade", "uCol"].forEach((n) => (u[n] = U(n)));
     gl.uniform1i(u.uA, 0); gl.uniform1i(u.uB, 1); gl.enable(gl.DEPTH_TEST);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); [["a", 3, 0], ["n", 3, 12], ["t", 2, 24]].forEach(([k, s, o]) => { const l = gl.getAttribLocation(Pr, k); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, s, gl.FLOAT, false, 32, o); });
@@ -133,7 +133,8 @@
     let raf = 0; const loop = (n) => { raf = 0; frame(n); if (seen && !document.hidden) raf = requestAnimationFrame(loop); }, go = () => { if (!raf && seen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(loop); } };
     if (reduce) { const once = () => requestAnimationFrame(frame); addEventListener("scroll", once, { passive: true }); addEventListener("resize", once); }
     else { new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (!seen && !home) root.classList.remove("in-mz"); go(); }, { rootMargin: "80px" }).observe(cv); document.addEventListener("visibilitychange", go); go(); }
-    cv.addEventListener("webglcontextlost", () => { seen = false; host.classList.remove("gl"); });
+    let gone = 0; cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); seen = false; gone = setTimeout(() => { host.classList.remove("gl"); host.classList.add("still"); }, 2500); });
+    cv.addEventListener("webglcontextrestored", () => { clearTimeout(gone); cv.remove(); host.classList.remove("still"); mount(host, im); });
 
     /* a tap, a swipe or the arrow keys turn a page */
     if (!home) {

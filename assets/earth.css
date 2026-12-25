@@ -403,3 +403,13 @@ a.one-t { text-decoration: none; pointer-events: none; } .on a.one-t { pointer-e
 /* e-mail, and quiet pages without boxes (V109) */
 .fd-go { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; } .f-mail { white-space: nowrap; }
 html .prose, html body .prose:not(.glass) { background: none !important; box-shadow: none !important; border-radius: 0; padding: 0; } html .prose p + p { border-color: var(--rule); }
+
+/* V111 · a device without 3D gets the magazine as a still cover with its words beside it */
+.mz-still { display: none; }
+.mz.still { height: auto; padding: 0 0 90px; } .mz.still .mz-st { position: relative; height: auto; overflow: visible; } .mz.still .mz-cv { display: none; }
+.mz.still .mz-head { height: auto; opacity: 1; transform: none; padding-top: 130px; align-items: center; text-align: center; } .mz.still .mz-head h1 { max-width: 14ch; }
+.mz.still .mz-go { display: none; }
+.mz.still .mz-still { display: block; position: relative; width: min(300px, 72vw); margin: 52px auto 64px; box-shadow: 0 30px 80px rgba(0, 0, 0, .6), 0 0 0 1px rgba(140, 170, 230, .16); }
+.mz-still img { display: block; width: 100%; height: auto; } .mz-still .ms-mark { position: absolute; left: 7%; top: 7%; width: 86%; filter: brightness(0) invert(1); }
+.mz-still span { position: absolute; left: 7%; bottom: 6%; max-width: 62%; font: italic 400 19px/1.2 Cardo, "BJ Serif", serif; color: #fff; }
+html .mz.still .mz-txt { visibility: visible; max-width: 620px; margin: 0 auto; padding: 0 22px; } .mz.still .mz-txt > * { text-align: left; } .mz.still .mz-txt :is(h2, h3) { font-family: Cardo, "BJ Serif", serif; font-weight: 400; margin: 34px 0 8px; } .mz.still .mz-txt p { margin: 0 0 14px; line-height: 1.6; } .mz.still .mz-txt > span { display: none; }
