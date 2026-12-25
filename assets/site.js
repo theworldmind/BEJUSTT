@@ -754,7 +754,7 @@
     navigator.serviceWorker.addEventListener("controllerchange", () => { caches.keys().then((k) => { stale = !!mine && k.some((n) => /^bejustt-\d+$/.test(n) && +n.slice(8) > +mine); renew(); }).catch(() => {}); });
     document.addEventListener("visibilitychange", renew);
   }
-  let deferred = null; const waiters = [];
+  let deferred = window.BJ_bip || null; const waiters = [];   // the signal may come before this file does: the head keeps it
   addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; document.documentElement.classList.add("can-install"); waiters.splice(0).forEach((f) => f(e)); });
   // Installing from inside Instagram (or another app's built-in browser) is impossible there, so one tap takes you
   // straight to the real browser, onto the install button: on Android into Chrome, on iPhone into Safari
@@ -763,13 +763,14 @@
   const isIOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), isAndroid = /Android/.test(UA);
   const appURL = (() => { const m = document.querySelector('link[rel="manifest"]'); return new URL("app/?install=1", m ? m.href : location.href).href; })();
   const toBrowser = () => {
-    if (isAndroid) { const u = new URL(appURL); location.href = `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(appURL + "&chrome=0")};end`; return true; }
+    if (isAndroid) { const u = new URL(appURL + "&go=1"); location.href = `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(appURL + "&go=1&chrome=0")};end`; return true; }
     if (isIOS) { location.href = "x-safari-" + appURL; return true; }
     return false;
   };
   // Android browsers that cannot install a web app hand over to Chrome, onto the same button; if Chrome is missing, the page comes back with the steps
   const chrome = /Chrome\/\d/.test(UA) && !/SamsungBrowser|OPR\/|EdgA|Firefox|HuaweiBrowser|MiuiBrowser|YaBrowser|UCBrowser|DuckDuckGo|Vivaldi|; wv\)/i.test(UA);
   const noChrome = new URLSearchParams(location.search).get("chrome") === "0", needsChrome = isAndroid && !chrome && !noChrome;
+  const handed = new URLSearchParams(location.search).get("go") === "1";
   const promptSoon = (ms) => new Promise((res) => { if (deferred) return res(deferred); waiters.push(res); setTimeout(() => res(null), ms); });
   const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
   /* The download place: a dark Earth. When the download starts its lights come on city by city; when it is done the sun rises. */
@@ -801,10 +802,13 @@
     // 3. the browser is not ready yet: wait for it in the dark, and go on by itself the moment it is
     if ("onbeforeinstallprompt" in window) {
       if (await installed()) { free(); light("done"); say("app.have"); return; }
-      say("app.wait"); const ev = await promptSoon(40000); free();
+      say("app.wait"); let ev = await promptSoon(isAndroid && !handed ? 2600 : 40000);
+      // no sign of it: this is Chrome inside another app, which cannot install. Go on in Chrome itself
+      if (!ev && isAndroid && !handed) { free(); say(""); if (toBrowser()) return; }
+      free();
       say("");
       // asked for already: if the browser insists on a fresh touch, the next one anywhere is enough
-      if (ev && !(await ask())) addEventListener("click", (c) => { if (deferred) { c.preventDefault(); c.stopPropagation(); ask(); } }, { capture: true, once: true });
+      if (ev && !(await ask())) nextTouch();
       return;
     }
     free(); say("app.no");
@@ -815,6 +819,9 @@
     try { await ev.prompt(); } catch { return false; }
     deferred = null; const r = await ev.userChoice.catch(() => null); if (r && r.outcome === "accepted") light("on"); return true;
   }
+  // the wish was already made: the next touch anywhere opens the install window
+  function nextTouch() { addEventListener("click", (c) => { if (deferred) { c.preventDefault(); c.stopImmediatePropagation(); ask(); } }, { capture: true, once: true }); }
+  if (handed && onApp && !standalone) promptSoon(60000).then(async (ev) => { if (ev && !(await ask())) nextTouch(); });
   async function installed() { try { return (await navigator.getInstalledRelatedApps()).length > 0; } catch { return false; } }
   addEventListener("appinstalled", () => { if (!litAt) light("on"); light("done"); });
   if (onApp) {

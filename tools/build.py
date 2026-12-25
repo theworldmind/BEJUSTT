@@ -33,7 +33,7 @@ self.addEventListener("fetch", (e) => {
 });
 """
 import re as _re
-V = "120"  # bump to refresh browser caches after a change
+V = "121"  # bump to refresh browser caches after a change
 ROOT = Path(__file__).resolve().parent.parent
 LANGS = ["en", "tr", "fr", "it", "es", "de", "uk", "ro"]
 
@@ -124,7 +124,7 @@ def head(R, tkey, title, desc, path, noindex=False):
   <link rel="preload" href="{R}assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{R}assets/fonts/cardo-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{R}assets/earth/lights.jpg" as="image">
-  <script>try{{var t=localStorage.getItem("bj-theme")||"dark";if(t==="auto")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t;}}catch(e){{}}{WAKE if path == "index.html" else ""}if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)document.documentElement.classList.add("is-app");</script>
+  <script>addEventListener("beforeinstallprompt",function(e){{e.preventDefault();window.BJ_bip=e}});try{{var t=localStorage.getItem("bj-theme")||"dark";if(t==="auto")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t;}}catch(e){{}}{WAKE if path == "index.html" else ""}if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)document.documentElement.classList.add("is-app");</script>
   <link rel="stylesheet" href="{R}assets/style.css?v={V}">
   <link rel="stylesheet" href="{R}assets/earth.css?v={V}">
 </head>"""
