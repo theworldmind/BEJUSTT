@@ -16,7 +16,7 @@
   precision highp float;
   uniform sampler2D uL, uD, uK, uM;
   uniform vec2 uRes, uC; uniform vec3 uS, uPin; 
-  uniform float uR, uLat, uLon, uAng, uInt, uRise, uLit, uDim, uDay, uT, uPinA, uDrift, uPx, uNeb, uFoc;
+  uniform float uR, uLat, uLon, uAng, uInt, uRise, uLit, uDim, uDay, uT, uPinA, uDrift, uPx, uNeb, uFoc, uOn;
   out vec4 o;
   float h(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x*p.y); }
   vec3 stars(vec2 p){
@@ -43,7 +43,7 @@
     vec2 sd = vec2(cos(uAng), sin(uAng));
     float ang = acos(clamp(dot(q/max(r, 1e-4), sd), -1., 1.));
     float ne = exp(-pow(ang/.24, 2.)), mid = exp(-pow(ang/.62, 2.)), far = exp(-pow(ang/1.5, 2.));
-    float I = (.07 + .10*far) + uInt*(.05 + .50*far + .80*mid);
+    float I = (.07 + .10*far)*mix(.55, 1., uOn) + uInt*(.05 + .50*far + .80*mid);
     vec3 blue = mix(vec3(.17, .49, 1.), vec3(.40, .34, 1.), uNeb), pale = mix(vec3(.54, .79, 1.), vec3(.80, .76, 1.), uNeb), gold = vec3(1., .74, .42), white = vec3(1., .95, .86);
     vec3 col = vec3(0.);
     if (r < 1. + aa) {
@@ -58,9 +58,11 @@
       float mu = dot(n, uS), night = 1. - smoothstep(-.02, .10, mu)*uInt;
       float li = pow(max(0., L - .02), 1.12)*2.5;
       vec3 warm = vec3(1.08, .70, .38)*li*1.12 + max(0., li - .9)*.7;
+      // the lights can be out: they come back city by city, from the middle of the world outwards, each a little brighter as it wakes
+      if (uOn < .999) { float t0 = (1. - n.z)*.42 + vn(vec2(lon, lat)*7.)*.34 + vn(vec2(lon, lat)*31.)*.16, on = smoothstep(t0, t0 + .08, uOn*1.02); on *= 1. + 2.2*on*(1. - on); warm *= on; G *= on; G2 *= on; }
       vec3 glow = vec3(1.05, .58, .26)*(pow(G, 1.1)*1.5 + pow(G2, 1.1)*1.0);
       vec3 land = (d*.5 + lum*.5)/(1. + lum*2.2)*vec3(.62, .95, 1.5);
-      col = land*.17 + cloud*vec3(.08, .115, .17)*.28;
+      col = (land*.17 + cloud*vec3(.08, .115, .17)*.28)*mix(.26, 1., uOn);
       float tw = exp(-pow((mu - .03)/.06, 2.))*uInt, day = smoothstep(-.03, .3, mu)*uInt;
       col += (d*1.2 + cloud*.75)*day + (lum*.7 + cloud*.6 + .05)*tw*vec3(1., .5, .22)*.8;
       // a chosen country: its own cities burn brighter, the rest of the world steps back a little. No borders, only light
@@ -90,7 +92,7 @@
       o = vec4(min(col, 1.), 1.); return;
     }
     if (uNeb > .004) col += out_*uNeb*nebula(p)*(1. - .35*mid*uInt);
-    col += out_*(air + stars(p)*smoothstep(0., .12, ou)*(1. - .75*mid*uInt));
+    col += out_*(air + stars(p)*mix(.45, 1., uOn)*smoothstep(0., .12, ou)*(1. - .75*mid*uInt));
     // the sun: it climbs over the edge of the world
     vec2 sp = uC + sd*uR*mix(.985, 1.0015, uRise); float sdst = length(p - sp)/1.5;
     float vis = mix(1., exp(-max(0., 1. - r)/.012)*.9 + .1, ins);
@@ -109,8 +111,8 @@
   const D = Math.PI / 180;
 
   /* where the camera stands. x, y: the planet's centre in screen heights from the middle (y up); r: its radius;
-     a, e: where the sun is; i: its strength; dim: brightness; g: how much the chosen word turns the planet, h: how much the chosen country does; n: how much violet cloud there is */
-  const P = (x, y, r, lat, lon, a, e, i, dim, g = 0, n = 0, h = 0) => ({ x, y, r, lat, lon, a, e, i, dim, g, n, h });
+     a, e: where the sun is; i: its strength; dim: brightness; g: how much the chosen word turns the planet, h: how much the chosen country does; n: how much violet cloud there is; l: are the lights on */
+  const P = (x, y, r, lat, lon, a, e, i, dim, g = 0, n = 0, h = 0, l = 1) => ({ x, y, r, lat, lon, a, e, i, dim, g, n, h, l });
   // The camera makes one single movement down a page: it slowly draws back from the horizon until the whole planet stands on the
   // right, stays there while you read about its countries, and lets it rise again at the end. It never swings from side to side.
   const V = {   //        wide                                                 narrow (phones)
@@ -126,6 +128,7 @@
     low:    [P(.34, -1.68, 1.29, -10, 0, 76, -82, .9, .9),                 P(0, -1.07, .66, -8, 0, 76, -82, .9, .9)],
     night:  [P(.32, -2.30, 1.32, -14, 0, 64, -83, .8, .6),                 P(0, -1.60, .66, -10, 0, 68, -83, .8, .6)],   // below the edge: only the stars
     orb:    [P(.42, -.10, .46, 26, 0, 40, -70, .9, .85),                   P(0, -1.04, .66, -6, 0, 72, -82, .8, .8)],
+    out:    [P(0, .02, .375, 34, 0, 52, -84, .02, .95, 0, 0, 0, 0),   P(0, .01, .30, 34, 0, 60, -84, .02, .95, 0, 0, 0, 0)],   // the world with its lights out
     deep:   [P(.32, -1.80, 1.32, -14, 0, 64, -83, .8, .9),                 P(0, -1.13, .66, -10, 0, 68, -83, .8, .9)],
     lit:    [P(.34, -1.56, 1.28, -8, 0, 72, -82, 1, 1),                    P(0, -.99, .63, -6, 0, 74, -82, 1, 1)],
     ink:    [P(.34, -1.86, 1.32, -14, 0, 70, -83, .8, .9, 0, 1),            P(0, -1.20, .66, -10, 0, 70, -83, .8, .9, 0, 1)],
@@ -133,7 +136,7 @@
     after:  [P(.40, -1.66, 1.28, -4, 0, 96, -82, .9, .9, 0, .35),          P(0, -1.06, .66, -6, 0, 90, -82, .9, .9, 0, .35)],
     dawn:   [P(.36, -1.44, 1.25, -18, 0, 106.7, -82, 1.15, 1),       P(0, -.76, .62, -14, 0, 90, -82, 1.15, 1)],
   };
-  const KEYS = ["x", "y", "r", "lat", "lon", "a", "e", "i", "dim", "g", "n", "h"];
+  const KEYS = ["x", "y", "r", "lat", "lon", "a", "e", "i", "dim", "g", "n", "h", "l"];
   const START = 17, TURN = 360 / 480;                         // Europe first; one full turn takes eight minutes
   // where to look for each country, and which countries say each word for justice (same order as the wheel)
   const AT = { NL: [52.2, 5.4], PL: [52.1, 19.4], RO: [45.8, 25], UA: [49, 31.4], TR: [39, 35.2], GB: [53, -2], FR: [46.6, 2.4], IT: [42.8, 12.4], ES: [40.2, -3.6], DE: [51.1, 10.3], PT: [39.6, -8], GR: [39.2, 22.4], SE: [61, 15.5], CZ: [49.8, 15.4], MD: [47.1, 28.5] };
@@ -207,6 +210,9 @@
     let ease0 = 0, last = performance.now(), born = last, cur = null, spin = START, mx = 0, my = 0, tx = 0, ty = 0, pin = [46, 16], pa = 0, warp = 0, warpT = 0, slow = 0, n = 0, marked = -1e9;
     addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
     window.BJ_warp = () => { warpT = 1; };
+    // downloading: the lights of the dark world come on ("on"), and when it is done the sun rises on it ("done")
+    let pw = 0, sun = 0, pTo = [0, 1.2, 0];
+    window.BJ_power = (st) => { pTo = st === "done" ? [1, 1.1, 1] : st === "on" ? [.86, 4.2, 0] : st === "half" ? [.5, 5, 0] : [0, .9, 0]; if (reduce) { pw = pTo[0]; sun = pTo[2]; redraw(); } };
     // a piece is published: a new light is lit on the planet, in the middle of what you see
     let view = { lat: 0, lon: 0 };
     window.BJ_light = (on) => { spot = on ? { p: [cl(view.lat + Math.asin(cl((-.40 - cur.y) / cur.r, -1, .985)) * 57.3, -60, 78), view.lon - cl(cur.x * 20, -12, 12)], at: performance.now() } : null; };
@@ -238,6 +244,9 @@
         turn = -105 * Math.pow(1 - cl(wt / 5.2), 2.4); sweep = sm((wt - 1.7) / 2.5); rise = .25 * sm(wt / 1.4) + .75 * sm((wt - 2.3) / 2.1); C.dim = cur.dim * sm(wt / 1.3);
         if (wt >= LONG) { wake = false; awake(); }
       }
+      if (!reduce) { pw += (pTo[0] - pw) * (1 - Math.exp(-dt / pTo[1])); sun += (pTo[2] - sun) * (1 - Math.exp(-dt / 1.5)); }
+      const dark = 1 - C.l, on = C.l + dark * pw; C.i += (1.05 - C.i) * sun * dark;
+      gl.uniform1f(U.uOn, on);
       // it always turns, slowly and one way; a chosen country brings it round to that country
       const G = word ? cur.g : 0, Q = cur.h, F = Math.max(G, Q), who = Q > G ? land : word;
       if (!reduce && !held) spin += dt * TURN * (1 - F * .97);
@@ -252,7 +261,7 @@
       gl.uniform2f(U.uRes, cv.width, cv.height); gl.uniform1f(U.uPx, Math.min(cv.height, lh * 1.3));
       gl.uniform2f(U.uC, cx, cy); gl.uniform1f(U.uR, R); gl.uniform1f(U.uLat, lat * D); gl.uniform1f(U.uLon, lon * D);
       gl.uniform1f(U.uAng, a); gl.uniform3f(U.uS, ...S); gl.uniform1f(U.uInt, Math.pow(rise, 1.4) * C.i); gl.uniform1f(U.uRise, rise);
-      gl.uniform1f(U.uLit, 1.25 * lit); gl.uniform1f(U.uDim, day ? .13 + .62 * Math.pow(C.dim, 3) : C.dim * (reduce || wake ? 1 : Math.min(1, .6 + t))); gl.uniform1f(U.uDay, day ? 1 : 0);
+      gl.uniform1f(U.uLit, 1.25 * lit * (1 + .9 * dark * pw)); gl.uniform1f(U.uDim, day ? .13 + .62 * Math.pow(C.dim, 3) : C.dim * (reduce || wake ? 1 : Math.min(1, .6 + t))); gl.uniform1f(U.uDay, day ? 1 : 0);
       gl.uniform1f(U.uT, reduce ? 0 : t); gl.uniform1f(U.uDrift, reduce ? 0 : t * .0009 + scrollY / innerHeight * .02); gl.uniform1f(U.uPinA, pa); gl.uniform1f(U.uNeb, day ? 0 : C.n);
       const pv = spot ? vec(spot.p[0], spot.p[1]) : [0, 0, 1]; gl.uniform3f(U.uPin, ...pv);
       // the countries

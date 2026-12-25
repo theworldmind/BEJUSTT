@@ -771,86 +771,38 @@
   const chrome = /Chrome\/\d/.test(UA) && !/SamsungBrowser|OPR\/|EdgA|Firefox|HuaweiBrowser|MiuiBrowser|YaBrowser|UCBrowser|DuckDuckGo|Vivaldi|; wv\)/i.test(UA);
   const noChrome = new URLSearchParams(location.search).get("steps") === "1", needsChrome = isAndroid && !chrome && !noChrome;
   const promptSoon = (ms) => new Promise((res) => { if (deferred) return res(deferred); waiters.push(res); setTimeout(() => res(null), ms); });
-  window.BJ_install = { inApp, toBrowser, prompt: () => deferred };
-  // every download button outside the app page: it installs right here; where that is impossible it opens the place where it is possible
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  /* The download place: a dark Earth. When the download starts its lights come on city by city; when it is done the sun rises. */
+  const dk = $(".dk"), dkSay = dk && $(".dk-say", dk), sheetEl = $(".ios-sheet"), onApp = !!$(".app-page"); let litAt = 0, litT = 0;
+  const say = (k) => { if (!dkSay) return; if (k) { dkSay.dataset.i18n = k; dkSay.textContent = t(k); } else { delete dkSay.dataset.i18n; dkSay.textContent = ""; } };
+  const light = (st) => {
+    if (!dk) return; clearTimeout(litT);
+    if (st === "done") { const wait = 5200 - (performance.now() - litAt); if (litAt && wait > 0) { litT = setTimeout(() => light("done"), wait); return; } }
+    if (st === "on") { litAt = performance.now(); litT = setTimeout(() => light("done"), 14000); }
+    dk.classList.toggle("lighting", st === "on"); dk.classList.toggle("lit", st === "done"); window.BJ_power?.(st);
+    if (st === "on") say("app.installing"); else if (st === "done") { say("app.done"); snd.ok(); } else if (st !== "half") say("");
+  };
+  const openIOS = () => { sheetEl.hidden = false; sheetEl.classList.toggle("ipad", /iPad/.test(UA) || navigator.maxTouchPoints > 1 && !/iPhone/.test(UA)); snd.open(); light("half"); $(".ios-close", sheetEl).focus(); };
+  sheetEl?.addEventListener("click", (e) => { if (e.target === sheetEl || e.target.closest(".ios-close")) { sheetEl.hidden = true; snd.tap(); light(""); } });
+  // every download button, on every page: it installs right here; where that is impossible it opens the place where it is possible
   addEventListener("click", async (e) => {   // on the window, first of all: the page transition must not take the tap
     const a = e.target.closest?.(".nav-getapp, .ms-app, .get-here"); if (!a) return;
-    if (e.ctrlKey || e.metaKey || e.shiftKey || matchMedia("(display-mode: standalone)").matches || navigator.standalone) return;
-    e.preventDefault(); if (a.dataset.busy) return;
+    if (e.ctrlKey || e.metaKey || e.shiftKey || (standalone && !onApp)) return;
+    e.preventDefault(); if (a.dataset.busy || standalone) return; acted = true;
     if (!deferred && (inApp || needsChrome) && toBrowser()) return;
+    if (isIOS && onApp) { openIOS(); return; }
     a.dataset.busy = 1; a.classList.add("busy");
     const ev = deferred || (isIOS || !("onbeforeinstallprompt" in window) ? null : await promptSoon(1500));
     delete a.dataset.busy; a.classList.remove("busy");
-    if (!ev) { location.href = appURL; return; }
-    deferred = null; try { ev.prompt(); await ev.userChoice; } catch { location.href = appURL; }
+    if (!ev) { if (!onApp) location.href = appURL; else { say("app.other"); document.getElementById("how")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" }); } return; }
+    deferred = null;
+    try { ev.prompt(); const r = await ev.userChoice; if (r && r.outcome === "accepted") light("on"); } catch { if (!onApp) location.href = appURL; }
   }, true);
-  addEventListener("appinstalled", () => document.documentElement.classList.add("has-app"));
-  const ib = $(".install-btn");
-  if (ib) {
-    const status = $(".app-status"), ua = navigator.userAgent, label = $(".gb-t", ib);
-    const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    const android = /Android/.test(ua);
-    const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
-    const say = (k) => { status.dataset.i18n = k; status.textContent = t(k); };
-    const state = (st) => {
-      ib.classList.remove("is-installing", "is-installed"); if (st) ib.classList.add("is-" + st);
-      const k = st === "installing" ? "app.installing" : st === "installed" ? "app.installed" : "app.btn";
-      label.dataset.i18n = k; label.textContent = t(k); ib.disabled = st === "installed";
-    };
-    $$(".plat").forEach((p) => p.classList.toggle("here", p.dataset.plat === (ios ? "ios" : android ? "android" : "desktop")));
-    if (standalone) { say("app.using"); state("installed"); }
-    const sheetEl = $(".ios-sheet");
-    const openIOS = () => { sheetEl.hidden = false; sheetEl.classList.toggle("ipad", /iPad/.test(ua) || navigator.maxTouchPoints > 1 && !/iPhone/.test(ua)); snd.open(); $(".ios-close", sheetEl).focus(); };
-    sheetEl?.addEventListener("click", (e) => { if (e.target === sheetEl || e.target.closest(".ios-close")) { sheetEl.hidden = true; snd.tap(); } });
-    ib.addEventListener("click", async () => {
-      if (ib.classList.contains("is-installed")) return;
-      if (!deferred && (inApp || needsChrome) && toBrowser()) return;
-      if (ios) { openIOS(); return; }
-      state("installing");
-      const ev = deferred || await promptSoon(2600);
-      if (ev) {
-        ev.prompt(); const r = await ev.userChoice.catch(() => null); deferred = null;
-        if (r && r.outcome === "accepted") { setTimeout(() => { if (!ib.classList.contains("is-installed")) { state("installed"); say("app.done"); snd.ok(); } }, 2200); }
-        else state("");
-      } else { state(""); say("app.other"); document.getElementById("how")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" }); }
-    });
-    addEventListener("appinstalled", () => { state("installed"); say("app.done"); snd.ok(); });
-    if (new URLSearchParams(location.search).get("install") === "1" && !standalone && !inApp) {
-      ib.scrollIntoView({ block: "center" }); ib.classList.add("ready");
-      if (ios) setTimeout(openIOS, 600);
-    }
-    document.addEventListener("bj:lang", () => { const k = label.dataset.i18n; if (k) label.textContent = t(k); });
-    const ai = $(".ai3d"), stageI = $(".app-icon-stage");
-    if (ai) {
-      let rx = 10, ry = -16, vx = 0, vy = 0, drag = null, tx = 10, ty = -16, last = performance.now();
-      stageI.addEventListener("pointerdown", (e) => { drag = [e.clientX, e.clientY]; vx = vy = 0; stageI.setPointerCapture(e.pointerId); stageI.classList.add("grab"); acted = true; snd.tap(); });
-      stageI.addEventListener("pointermove", (e) => {
-        if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; drag = [e.clientX, e.clientY];
-        vy = dx * 0.45; vx = -dy * 0.35; ry += vy; rx = clamp(rx + vx, -40, 40);
-      });
-      const up = () => { if (drag) { drag = null; stageI.classList.remove("grab"); } };
-      stageI.addEventListener("pointerup", up); stageI.addEventListener("pointercancel", up);
-      if (fine) addEventListener("pointermove", (e) => {
-        const r = stageI.getBoundingClientRect();
-        ty = ((e.clientX - (r.left + r.width / 2)) / innerWidth) * 46; tx = (-(e.clientY - (r.top + r.height / 2)) / innerHeight) * 34;
-      }, { passive: true });
-      const spin = (now) => {
-        const dt = Math.min(50, now - last) / 16.7; last = now; const tt = now / 1000;
-        if (!drag) {
-          ry += vy * dt; rx += vx * dt; vy *= 0.94; vx *= 0.94;
-          const wy = ((ry % 360) + 540) % 360 - 180; // nearest resting angle
-          const restY = (fine ? ty : Math.sin(tt * 0.5) * 14) + (ry - wy);
-          const restX = fine ? tx : 8 + Math.cos(tt * 0.4) * 7;
-          if (Math.abs(vy) < 2) ry += (restY - ry) * 0.05 * dt;
-          if (Math.abs(vx) < 2) rx += (restX - rx) * 0.05 * dt;
-        }
-        ai.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
-        const ny = Math.sin(ry * Math.PI / 180), nx = Math.sin(rx * Math.PI / 180);
-        ai.style.setProperty("--sx", (50 - ny * 70).toFixed(1) + "%"); ai.style.setProperty("--sy", (30 + nx * 70).toFixed(1) + "%");
-        if (!reduce) requestAnimationFrame(spin);
-      };
-      requestAnimationFrame(spin);
-    }
+  addEventListener("appinstalled", () => { if (!litAt) light("on"); light("done"); });
+  if (onApp) {
+    $$(".plat").forEach((p) => p.classList.toggle("here", p.dataset.plat === (isIOS ? "ios" : isAndroid ? "android" : "desktop")));
+    if (standalone) { dk.classList.add("lit"); say("app.using"); const w = () => (window.BJ_power ? window.BJ_power("done") : setTimeout(w, 200)); w(); }
+    else if (isIOS && !inApp && new URLSearchParams(location.search).get("install") === "1") setTimeout(openIOS, 900);
   }
 
   /* ---------- Join dock (Instagram) ---------- */
@@ -862,7 +814,7 @@
     // it also steps aside where the page already invites you (Instagram, the join section, the finale)
     let joinIn = false; const inSet = new Set();
     const jo = new IntersectionObserver((es) => { es.forEach((e) => (e.isIntersecting ? inSet.add(e.target) : inSet.delete(e.target))); joinIn = inSet.size > 0; upd(); }, { threshold: 0.12 });
-    $$("#join, .wd-end, .finale, #instagram").forEach((el) => jo.observe(el));
+    $$("#join, #download, .wd-end, .finale, #instagram").forEach((el) => jo.observe(el));
     // it never covers what you are reading: it steps aside while you scroll and returns when you pause
     let idle = true, idleT = 0;
     const upd = () => dock.classList.toggle("on", idle && !closed && !footIn && !joinIn && scrollY > innerHeight * 1.3 && !document.body.classList.contains("lang-open"));
