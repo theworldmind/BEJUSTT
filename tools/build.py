@@ -237,16 +237,16 @@ def footer(R, key=""):
 JSONLD = """<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Bejustt",
 "url":"%s","logo":"%sassets/icon-512.png","description":"A legal community founded by law students, for law students.",
 "@id":"%s#organization","email":"bejustt@gmail.com","sameAs":["https://instagram.com/bejustt.law","https://www.linkedin.com/in/bejustt"],
-"founder":{"@type":"Person","@id":"https://berkaytorun.nevarneyok.net.tr/#person","name":"Berkay Torun","url":"https://berkaytorun.nevarneyok.net.tr/","image":"%sassets/berkay-torun.webp","jobTitle":"Founder of Bejustt",
-"sameAs":["https://www.linkedin.com/in/berkaytorun55","https://www.instagram.com/berkaytorun55","https://x.com/berkaytorun55"]}}</script>""" % (SITE, SITE, SITE, SITE)
+"founder":{"@type":"Person","@id":"https://berkaytorun.nevarneyok.net.tr/#berkay-torun","name":"Berkay Torun","url":"https://berkaytorun.nevarneyok.net.tr/","image":["https://bejustt.org/assets/berkay-torun-1x1.jpg","https://bejustt.org/assets/berkay-torun-4x3.jpg","https://bejustt.org/assets/berkay-torun-16x9.jpg"],"jobTitle":"Founder of Bejustt",
+"sameAs":["https://www.linkedin.com/in/berkaytorun55","https://www.instagram.com/berkaytorun55","https://x.com/berkaytorun55"]}}</script>""" % (SITE, SITE, SITE)
 
 PROFILE = """<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","url":"%sjoin/","about":{"@id":"%s#organization"},
-"mainEntity":{"@type":"Person","@id":"https://berkaytorun.nevarneyok.net.tr/#person","name":"Berkay Torun","jobTitle":"Founder of Bejustt","description":"Law student in Ankara and the founder of Bejustt.",
-"url":"https://berkaytorun.nevarneyok.net.tr/","image":"%sassets/berkay-torun.webp","worksFor":{"@id":"%s#organization"},
-"sameAs":["https://www.linkedin.com/in/berkaytorun55","https://www.instagram.com/berkaytorun55","https://x.com/berkaytorun55"]}}</script>""" % (SITE, SITE, SITE, SITE)
+"mainEntity":{"@type":"Person","@id":"https://berkaytorun.nevarneyok.net.tr/#berkay-torun","name":"Berkay Torun","jobTitle":"Founder of Bejustt","description":"Law student in Ankara and the founder of Bejustt.",
+"url":"https://berkaytorun.nevarneyok.net.tr/","image":["https://bejustt.org/assets/berkay-torun-1x1.jpg","https://bejustt.org/assets/berkay-torun-4x3.jpg","https://bejustt.org/assets/berkay-torun-16x9.jpg"],"worksFor":{"@id":"%s#organization"},
+"sameAs":["https://www.linkedin.com/in/berkaytorun55","https://www.instagram.com/berkaytorun55","https://x.com/berkaytorun55"]}}</script>""" % (SITE, SITE, SITE)
 
 JOIN_LOC = f"<loc>{SITE}join/</loc>"
-JOIN_IMG = f"<image:image><image:loc>{SITE}assets/berkay-torun.webp</image:loc></image:image>"
+JOIN_IMG = "".join(f"<image:image><image:loc>{SITE}assets/{n}</image:loc></image:image>" for n in ("berkay-torun.webp", "berkay-torun-1x1.jpg", "berkay-torun-4x3.jpg", "berkay-torun-16x9.jpg"))
 INTRO = ""  # no opening: the page is there at once
 
 
