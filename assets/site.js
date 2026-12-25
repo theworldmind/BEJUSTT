@@ -759,21 +759,32 @@
   // Installing from inside Instagram (or another app's built-in browser) is impossible there, so one tap takes you
   // straight to the real browser, onto the install button: on Android into Chrome, on iPhone into Safari
   const UA = navigator.userAgent;
-  const inApp = /Instagram|FBAN|FBAV|FB_IAB|FBIOS|Line\/|TikTok|musical_ly|Snapchat|LinkedInApp|Pinterest|Twitter/i.test(UA);
+  const inApp = /Instagram|FBAN|FBAV|FB_IAB|FBIOS|Line\/|TikTok|musical_ly|Snapchat|LinkedInApp|Pinterest|Twitter|; wv\)/i.test(UA);
   const isIOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), isAndroid = /Android/.test(UA);
   const appURL = (() => { const m = document.querySelector('link[rel="manifest"]'); return new URL("app/?install=1", m ? m.href : location.href).href; })();
   const toBrowser = () => {
-    if (isAndroid) { const u = new URL(appURL); location.href = `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(appURL)};end`; return true; }
+    if (isAndroid) { const u = new URL(appURL); location.href = `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(appURL + "&steps=1")};end`; return true; }
     if (isIOS) { location.href = "x-safari-" + appURL; return true; }
     return false;
   };
+  // Android browsers that cannot install a web app hand over to Chrome, onto the same button; if Chrome is missing, the page comes back with the steps
+  const chrome = /Chrome\/\d/.test(UA) && !/SamsungBrowser|OPR\/|EdgA|Firefox|HuaweiBrowser|MiuiBrowser|YaBrowser|UCBrowser|DuckDuckGo|Vivaldi|; wv\)/i.test(UA);
+  const noChrome = new URLSearchParams(location.search).get("steps") === "1", needsChrome = isAndroid && !chrome && !noChrome;
+  const promptSoon = (ms) => new Promise((res) => { if (deferred) return res(deferred); waiters.push(res); setTimeout(() => res(null), ms); });
   window.BJ_install = { inApp, toBrowser, prompt: () => deferred };
-  // the "Get the app" button in the bar: where the browser can install, it installs right here, without leaving the page
-  document.addEventListener("click", async (e) => {
-    const a = e.target.closest(".nav-getapp, .ms-app"); if (!a) return;
-    if (inApp) { e.preventDefault(); toBrowser(); return; }
-    if (deferred) { e.preventDefault(); const ev = deferred; ev.prompt(); await ev.userChoice.catch(() => null); deferred = null; }
-  });
+  // every download button outside the app page: it installs right here; where that is impossible it opens the place where it is possible
+  addEventListener("click", async (e) => {   // on the window, first of all: the page transition must not take the tap
+    const a = e.target.closest?.(".nav-getapp, .ms-app, .get-here"); if (!a) return;
+    if (e.ctrlKey || e.metaKey || e.shiftKey || matchMedia("(display-mode: standalone)").matches || navigator.standalone) return;
+    e.preventDefault(); if (a.dataset.busy) return;
+    if (!deferred && (inApp || needsChrome) && toBrowser()) return;
+    a.dataset.busy = 1; a.classList.add("busy");
+    const ev = deferred || (isIOS || !("onbeforeinstallprompt" in window) ? null : await promptSoon(1500));
+    delete a.dataset.busy; a.classList.remove("busy");
+    if (!ev) { location.href = appURL; return; }
+    deferred = null; try { ev.prompt(); await ev.userChoice; } catch { location.href = appURL; }
+  }, true);
+  addEventListener("appinstalled", () => document.documentElement.classList.add("has-app"));
   const ib = $(".install-btn");
   if (ib) {
     const status = $(".app-status"), ua = navigator.userAgent, label = $(".gb-t", ib);
@@ -791,13 +802,12 @@
     const sheetEl = $(".ios-sheet");
     const openIOS = () => { sheetEl.hidden = false; sheetEl.classList.toggle("ipad", /iPad/.test(ua) || navigator.maxTouchPoints > 1 && !/iPhone/.test(ua)); snd.open(); $(".ios-close", sheetEl).focus(); };
     sheetEl?.addEventListener("click", (e) => { if (e.target === sheetEl || e.target.closest(".ios-close")) { sheetEl.hidden = true; snd.tap(); } });
-    const waitPrompt = (ms) => new Promise((res) => { if (deferred) return res(deferred); waiters.push(res); setTimeout(() => res(null), ms); });
     ib.addEventListener("click", async () => {
       if (ib.classList.contains("is-installed")) return;
-      if (inApp && toBrowser()) return;
+      if (!deferred && (inApp || needsChrome) && toBrowser()) return;
       if (ios) { openIOS(); return; }
       state("installing");
-      const ev = deferred || await waitPrompt(2600);
+      const ev = deferred || await promptSoon(2600);
       if (ev) {
         ev.prompt(); const r = await ev.userChoice.catch(() => null); deferred = null;
         if (r && r.outcome === "accepted") { setTimeout(() => { if (!ib.classList.contains("is-installed")) { state("installed"); say("app.done"); snd.ok(); } }, 2200); }
