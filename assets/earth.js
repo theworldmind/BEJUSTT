@@ -198,11 +198,11 @@
     };
 
     /* the opening: once per visitor, or when the oneside star is touched. A touch skips it. */
-    const LONG = 3.0; let wake = false, wt = 0, skip = false;
+    const LONG = 5.4; let wake = false, wt = 0, skip = false;
     const awake = () => { if (root.classList.contains("waking")) root.classList.replace("waking", "awake"); };
     const open = () => { wake = true; wt = 0; skip = false; };
-    ["pointerdown", "wheel", "keydown", "touchmove"].forEach((n) => addEventListener(n, () => { if (wake && wt > .15 && !skip) { skip = true; awake(); } }, { passive: true }));
-    window.BJ_replay = () => { if (reduce || root.dataset.theme === "light") return false; root.classList.remove("awake"); root.classList.add("waking"); scrollTo({ top: 0, behavior: "instant" }); measure(); cur = aim(); open(); return true; };
+    ["pointerdown", "wheel", "keydown", "touchmove"].forEach((n) => addEventListener(n, () => { if (wake && wt > .15 && !skip) { skip = true; root.classList.add("skipped"); awake(); } }, { passive: true }));
+    window.BJ_replay = () => { if (reduce || root.dataset.theme === "light") return false; root.classList.remove("awake", "skipped"); root.classList.add("waking"); scrollTo({ top: 0, behavior: "instant" }); measure(); cur = aim(); open(); return true; };
 
     let ease0 = 0, last = performance.now(), born = last, cur = null, spin = START, mx = 0, my = 0, tx = 0, ty = 0, pin = [46, 16], pa = 0, warp = 0, warpT = 0, slow = 0, n = 0, marked = -1e9;
     addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
@@ -230,18 +230,18 @@
       mx += (tx - mx) * .03; my += (ty - my) * .03; warp += (warpT - warp) * (1 - Math.exp(-dt * 4));
       const narrow = innerWidth / innerHeight < .82, day = root.dataset.theme === "light", C = { ...cur };
 
-      // the opening: one thread of light travels along the edge of the world and becomes the sunrise
-      let rise = reduce ? 1 : sm(t / 1.1), sweep = 1, lit = 1;
+      // the opening: the whole planet turns in the dark, the camera falls towards it and the sun rises on its edge
+      let rise = reduce ? 1 : sm(t / 1.1), sweep = 1, lit = 1, turn = 0;
       if (wake) {
-        wt += skip ? dt * 6 : dt; const u = cl((wt - .15) / 2.3);
-        sweep = u * u * (3 - 2 * u); rise = cl(wt / .7) * (.35 + .65 * sm((wt - 1.5) / 1.3)); lit = .25 + .75 * sweep;
-        C.r *= 1 + .05 * (1 - sm(wt / 3)); C.dim = cur.dim;
+        wt += skip ? dt * 5 : Math.min(.25, Math.max(0, raw)); const u = sm((wt - .5) / 3.7), far = 1 - u, whole = narrow ? [0, -.03, .185] : [0, -.03, .33];
+        C.x += (whole[0] - C.x) * far; C.r = whole[2] * Math.pow(C.r / whole[2], u); C.y += (whole[1] - C.y) * (1 - (C.r - whole[2]) / Math.max(.01, cur.r - whole[2])); C.lat += (18 - C.lat) * far;
+        turn = -105 * Math.pow(1 - cl(wt / 5.2), 2.4); sweep = sm((wt - 1.7) / 2.5); rise = .25 * sm(wt / 1.4) + .75 * sm((wt - 2.3) / 2.1); C.dim = cur.dim * sm(wt / 1.3);
         if (wt >= LONG) { wake = false; awake(); }
       }
       // it always turns, slowly and one way; a chosen country brings it round to that country
       const G = word ? cur.g : 0, Q = cur.h, F = Math.max(G, Q), who = Q > G ? land : word;
       if (!reduce && !held) spin += dt * TURN * (1 - F * .97);
-      let lon = C.lon + spin, lat = C.lat; const wrap = (d) => ((d + 540) % 360 + 360) % 360 - 180;
+      let lon = C.lon + spin + turn, lat = C.lat; const wrap = (d) => ((d + 540) % 360 + 360) % 360 - 180;
       if (F > .001) { const to = Q > G ? [46, 16 + (land ? (AT[land[0]][1] - 16) * .35 : 0)] : mid(word), kk = reduce ? 1 : 1 - Math.exp(-dt * 2.2); pin[0] += (to[0] - pin[0]) * kk; pin[1] += (to[1] - pin[1]) * kk; lon += wrap(pin[1] + 4 - lon) * F; lat += (pin[0] - 14 - lat) * F * .8; }
       if (F > .9) spin = lon - C.lon;
       lon += mx * 2; view = { lat, lon };

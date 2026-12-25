@@ -163,7 +163,6 @@ html:not([data-theme="light"]) canvas.lumen { filter: grayscale(1) sepia(.35) br
 .wf-line, .wf-line * { font-weight: 300 !important; text-shadow: none !important; }
 .wsphere span, .ws-w { font-weight: 500 !important; }
 /* first visit only: the page waits quietly while the cities wake, then the words come with the sun */
-html.waking :is(.nav, .hero > .wrap) { opacity: 0 !important; }
 html.waking .join-dock { visibility: hidden; }
 html.awake :is(.nav, .hero-foot) { animation: quick .9s ease-out both; }
 html.awake .hero-top { animation: wakeLogo 1.3s cubic-bezier(.2,.6,.2,1) both; }
@@ -278,13 +277,16 @@ html .ab-card { background: none !important; box-shadow: none !important; border
 .igo-alone .igo { display: block; } .igo-alone .igo-stage { display: none; } .igo-alone .igo-profile { max-width: 440px; }
 html:not([data-theme="light"]) .igo-profile { background: none !important; box-shadow: none !important; padding-left: 0 !important; padding-right: 0 !important; } .igo-profile::before, .igo-profile::after { display: none !important; }
 
-/* the opening: a thread of light crosses the horizon and uncovers the logo on its way */
-html.waking :is(.nav, .hero > .wrap) { opacity: 1 !important; }
-html.waking :is(.nav, .hero-foot, .hero .hero-title), html.waking .logo-stage { opacity: 0; animation: none; }
-html.waking.earth-on .logo-stage { opacity: 1; -webkit-mask: linear-gradient(97deg, #000 42%, transparent 58%) 100% 0 / 260% 100% no-repeat; mask: linear-gradient(97deg, #000 42%, transparent 58%) 100% 0 / 260% 100% no-repeat; animation: uncover 2.1s cubic-bezier(.45,.1,.35,1) .35s both; }
-html.waking.earth-on .hero .hero-title { animation: quick .9s ease-out 1.75s both; } html.waking.earth-on :is(.nav, .hero-foot) { animation: quick 1s ease-out 1.95s both; }
-@keyframes uncover { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+/* the opening: darkness, the whole Earth turning; the camera falls towards it, the sun rises, the name comes up with the light,
+   and only then the page forms around it (the planet's part is in earth.js, same clock) */
+html.waking :is(.nav, .hero-foot, .hero .hero-title), html.waking .logo-stage { opacity: 0; animation: none; } html.waking :is(.nav, .hero-foot) { pointer-events: none; }
+html.waking.earth-on .logo-stage { -webkit-mask: linear-gradient(0deg, #000 40%, transparent 60%) 0 0 / 100% 300% no-repeat; mask: linear-gradient(0deg, #000 40%, transparent 60%) 0 0 / 100% 300% no-repeat; animation: dawnName 2s cubic-bezier(.3,.1,.2,1) 2.5s both; }
+html.waking.earth-on .hero .hero-title { animation: quick 1s ease-out 3.9s both; }
+html.waking.earth-on .hero-foot { animation: settle 1s cubic-bezier(.2,.6,.2,1) 4.3s both; } html.waking.earth-on .nav { animation: quick 1s ease-out 4.3s both; }
+@keyframes dawnName { from { opacity: 0; transform: translateY(26px) scale(1.05); -webkit-mask-position: 0 0; mask-position: 0 0; } 35% { opacity: 1; } to { opacity: 1; transform: none; -webkit-mask-position: 0 100%; mask-position: 0 100%; } }
+@keyframes settle { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 html.awake :is(.nav, .hero-foot, .hero-top, .logo-stage, .hero .enter) { animation: none !important; opacity: 1; }
+html.awake.skipped :is(.nav, .hero-foot, .logo-stage, .hero .hero-title) { transition: opacity .6s ease; }
 .logo-stage .sheen { display: none; } .logo-stage::after { display: none; }
 
 .finale { min-height: 92svh; } .cv-end .join-grid h2 { margin-bottom: 0; }
@@ -367,8 +369,6 @@ html main .objs .obj.obj.obj, html .objs .obj, html:not([data-theme="light"]) ma
 @media (prefers-reduced-motion: reduce) { .one-by { opacity: 1; } } .one-plain .one-by { position: static; height: auto; margin: 0; opacity: 1; } .one-plain .one-by .one-t { position: static; padding: 40px 22px; }
 
 /* ---- oneside on the way down, and the team page (V107) ---- */
-.os-veil { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; z-index: -8; pointer-events: none; overflow: hidden; opacity: 0; -webkit-mask: linear-gradient(180deg, rgba(0,0,0,.10), rgba(0,0,0,.45) 45%, #000 88%); mask: linear-gradient(180deg, rgba(0,0,0,.10), rgba(0,0,0,.45) 45%, #000 88%); }
-.os-veil { mix-blend-mode: screen; } .os-veil div { position: absolute; inset: 0 -2% -2% -14%; background: 82% 100%/cover no-repeat; will-change: transform; } [data-theme="light"] .os-veil { display: none; }
 @font-face { font-family: Hand; src: url(fonts/caveat-latin-wght-normal.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
 @font-face { font-family: Hand; src: url(fonts/caveat-latin-ext-wght-normal.woff2) format("woff2"); font-weight: 400 700; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F; }
 @font-face { font-family: Hand; src: url(fonts/caveat-cyrillic-wght-normal.woff2) format("woff2"); font-weight: 400 700; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }

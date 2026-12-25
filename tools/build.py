@@ -33,7 +33,7 @@ self.addEventListener("fetch", (e) => {
 });
 """
 import re as _re
-V = "111"  # bump to refresh browser caches after a change
+V = "112"  # bump to refresh browser caches after a change
 ROOT = Path(__file__).resolve().parent.parent
 LANGS = ["en", "tr", "fr", "it", "es", "de", "uk", "ro"]
 
@@ -66,9 +66,9 @@ GLOBE = ('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="cu
          '4.2 5.8 4.2 9.5s-1.4 6.9-4.2 9.5c-2.8-2.6-4.2-5.8-4.2-9.5S9.2 5.1 12 2.5z"/></svg>')
 
 
-# the first visit ever (or bejustt.org/#intro): a thread of light becomes the sunrise (assets/earth.js)
-WAKE = ('try{var h=document.documentElement;if(h.dataset.theme=="dark"&&(location.hash=="#intro"||!localStorage.getItem("bj-light1"))'
-        '&&!matchMedia("(prefers-reduced-motion: reduce)").matches)h.classList.add("waking");localStorage.setItem("bj-light1","1")}catch(e){}')
+# the opening (assets/earth.js): on coming to the home page, at most once a day, never between pages; bejustt.org/#intro shows it again
+WAKE = ('try{var h=document.documentElement,d=new Date().toDateString();if(h.dataset.theme=="dark"&&(location.hash=="#intro"||localStorage.getItem("bj-open")!=d&&!sessionStorage.getItem("bj-sky"))'
+        '&&!matchMedia("(prefers-reduced-motion: reduce)").matches)h.classList.add("waking");localStorage.setItem("bj-open",d)}catch(e){}')
 
 # coming from another page: the sky you left is there from the first moment (assets/earth.js draws on from it)
 STILL = ('try{var R=document.documentElement;if((localStorage.getItem("bj-lang")||"en")!="en"){R.classList.add("lg-wait");setTimeout(function(){R.classList.remove("lg-wait")},2500)}}catch(e){}'

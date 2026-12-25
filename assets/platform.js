@@ -242,7 +242,7 @@
      out past its edges and fill the screen, the heart flares, and the site is born from that light. ---------- */
   /* ---------- The oneside star: everything goes dark, a small light appears and becomes the icon;
      touch it, and the opening plays again, exactly as when the site began. ---------- */
-  window.BJ_openingAgain = ({ onTap, onEnd } = {}) => { onTap && onTap(); if (window.BJ_replay && window.BJ_replay()) setTimeout(() => onEnd && onEnd(), 3600); else onEnd && onEnd(); };
+  window.BJ_openingAgain = ({ onTap, onEnd } = {}) => { onTap && onTap(); if (window.BJ_replay && window.BJ_replay()) setTimeout(() => onEnd && onEnd(), 5800); else onEnd && onEnd(); };
 
   window.BJ_introFrame = null;
 

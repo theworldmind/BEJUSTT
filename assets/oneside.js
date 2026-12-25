@@ -6,13 +6,6 @@
   const root = document.documentElement, cv = sec.querySelector("canvas"), ft = sec.querySelector(".footer"), st = sec.querySelector(".one-st"), by = sec.querySelector(".one-by"), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const own = sec.querySelector(".one-ours"), sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
   if (own) new IntersectionObserver(([e], ob) => { if (e.isIntersecting) { own.classList.add("in"); ob.disconnect(); } }, { threshold: .9 }).observe(own.querySelector(".ou-w"));
-  /* On the way down every page, the far layers of oneside slowly rise into the night: first a breath of light at the foot of the
-     screen, then its long curves. The star itself is only met at the very end. */
-  { const v = document.createElement("div"), i = document.createElement("div"); v.className = "os-veil"; v.setAttribute("aria-hidden", "true"); v.append(i); document.body.prepend(v); let asked = false, q = 0;
-    const set = () => { q = 0; const end = sec.getBoundingClientRect().top + scrollY, ih = innerHeight, room = Math.max(1, end - ih), p = scrollY / room, k = sm(.22, 1, p), away = 1 - sm(.15, 1, (scrollY + ih - end) / ih);
-      if (k > 0 && !asked) { asked = true; i.style.backgroundImage = `url(${cv.dataset.base}os-veil.webp)`; }
-      v.style.opacity = (k * .48 * away).toFixed(3); v.style.visibility = k <= 0 || scrollY > end ? "hidden" : ""; if (!reduce) i.style.transform = `translate3d(${((1 - k) * 9).toFixed(2)}%, ${((1 - k) * 22).toFixed(2)}%, 0)`; };
-    const ask = () => q || (q = requestAnimationFrame(set)); addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); addEventListener("load", ask); ask(); }
   const gl = cv.getContext("webgl2", { antialias: false, alpha: true }); if (!gl) { sec.classList.add("one-plain"); return; }
   const FS = `#version 300 es
   precision highp float; uniform vec2 C, S, B; uniform sampler2D I; uniform float Q, Z, r0, W, T, K, H; out vec4 o;
