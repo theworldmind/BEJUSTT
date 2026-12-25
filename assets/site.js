@@ -802,10 +802,12 @@
     if ("onbeforeinstallprompt" in window) {
       if (await installed()) { free(); light("done"); say("app.have"); return; }
       say("app.wait"); const ev = await promptSoon(40000); free();
-      if (ev) { say(""); if (!(await ask())) say("app.again"); return; }
-      say("app.again"); return;
+      say("");
+      // asked for already: if the browser insists on a fresh touch, the next one anywhere is enough
+      if (ev && !(await ask())) addEventListener("click", (c) => { if (deferred) { c.preventDefault(); c.stopPropagation(); ask(); } }, { capture: true, once: true });
+      return;
     }
-    free(); say(/Macintosh/.test(UA) && !/Firefox/.test(UA) ? "app.desk.2" : "app.other");
+    free(); say("app.no");
   }, true);
   // opens the browser's install window; false when the browser wants a fresh tap for it
   async function ask() {
