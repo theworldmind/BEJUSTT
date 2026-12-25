@@ -33,7 +33,7 @@ self.addEventListener("fetch", (e) => {
 });
 """
 import re as _re
-V = "126"  # bump to refresh browser caches after a change
+V = "127"  # bump to refresh browser caches after a change
 ROOT = Path(__file__).resolve().parent.parent
 LANGS = ["en", "tr", "fr", "it", "es", "de", "uk", "ro"]
 
@@ -236,7 +236,9 @@ def footer(R, key=""):
 
 JSONLD = """<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Bejustt",
 "url":"%s","logo":"%sassets/icon-512.png","description":"A legal community founded by law students, for law students.",
-"email":"bejustt@gmail.com","sameAs":["https://instagram.com/bejustt.law","https://www.linkedin.com/in/bejustt"]}</script>""" % (SITE, SITE)
+"@id":"%s#organization","email":"bejustt@gmail.com","sameAs":["https://instagram.com/bejustt.law","https://www.linkedin.com/in/bejustt"],
+"founder":{"@type":"Person","@id":"https://berkaytorun.nevarneyok.net.tr/#person","name":"Berkay Torun","url":"https://berkaytorun.nevarneyok.net.tr/","image":"%sassets/berkay.webp","jobTitle":"Founder of Bejustt",
+"sameAs":["https://www.linkedin.com/in/berkaytorun55","https://www.instagram.com/berkaytorun55","https://x.com/berkaytorun55"]}}</script>""" % (SITE, SITE, SITE, SITE)
 
 INTRO = ""  # no opening: the page is there at once
 
@@ -415,7 +417,7 @@ def build():
         body = (ROOT / "src" / src).read_text().replace("<!--ARTICLES-->", article_list(arts, R)).replace("{R}", R).replace("{V}", V)
         noindex = out.endswith("_template.html")
         html = head(R, tkey, title, desc, out, noindex)
-        if key == "home":
+        if key in ("home", "join", "about"):
             html = html.replace("</head>", JSONLD + "\n</head>")
         html += f'\n<body data-title="{tkey}" data-page="{key}">\n<script>{STILL}</script>\n'
         g = (f'<script src="{R}assets/map-data.js?v={V}"></script>\n<script src="{R}assets/europe-map.js?v={V}"></script>\n'
