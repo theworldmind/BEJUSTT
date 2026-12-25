@@ -172,7 +172,8 @@
       if (!drag) return; drag = null; wheel.classList.remove("grabbing");
       const a = samples[0], b = samples[samples.length - 1], dt = Math.max(16, b[1] - a[1]);
       vel = clamp(-((b[0] - a[0]) / itemH) / (dt / 16.7), -1.2, 1.2);
-      if (moved < 4) { const li = e.target.closest?.("li"); vel = 0; if (li) goTo(items.indexOf(li)); else goTo(Math.round(pos)); return; }
+      if (moved < 4) { const li = items.find((x) => { if (x.style.visibility === "hidden") return false; const r = x.getBoundingClientRect(); return e.clientY >= r.top && e.clientY < r.bottom; });   // by place: the lens and the captured pointer hide the item itself
+       vel = 0; if (li) goTo(items.indexOf(li)); else goTo(Math.round(pos)); return; }
       // aim the flick at the item where it would come to rest, so the spring takes over smoothly
       const rest = pos + vel / (1 - 0.93); target = Math.abs(vel) < 0.05 ? clamp(Math.round(pos), 0, n() - 1) : null;
       if (target === null && (rest < 0 || rest > n() - 1)) target = clamp(Math.round(rest), 0, n() - 1);

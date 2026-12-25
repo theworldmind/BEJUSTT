@@ -462,19 +462,20 @@ window.BJ_setLang = function (code, opts = {}) {
   });
   const t = document.body.dataset.title;
   if (t && dict[t]) document.title = dict[t];
-  try { localStorage.setItem("bj-lang", L); } catch {}
+  try { localStorage.setItem("bj-lang", L); if (!(opts && opts.silent)) localStorage.setItem("bj-lang-own", L); } catch {}
   document.documentElement.classList.remove("lg-wait");
   if (!opts.silent) document.dispatchEvent(new CustomEvent("bj:lang", { detail: L }));
   return L;
 };
 
-/* Pick the starting language: ?lang= → saved → browser → English */
+/* Pick the starting language: ?lang= → the visitor's own choice → English */
 window.BJ_initialLang = function () {
   const ok = (c) => c && window.BJ_I18N[c] ? c : null;
   const q = new URLSearchParams(location.search).get("lang");
-  let saved = null; try { saved = localStorage.getItem("bj-lang"); } catch {}
-  const nav = (navigator.languages || [navigator.language || "en"]).map((l) => l.slice(0, 2).toLowerCase());
-  return ok(q) || ok(saved) || nav.map(ok).find(Boolean) || "en";
+  // English is the language of Bejustt. Another one only when the visitor chose it (or came by a ?lang= link);
+  // the browser's own language is never assumed.
+  let own = null; try { if (ok(q)) localStorage.setItem("bj-lang-own", q); own = localStorage.getItem("bj-lang-own"); } catch {}
+  return ok(q) || ok(own) || "en";
 };
 
 /* ---------- Added: join, form, FAQ, privacy, 404, controls ---------- */

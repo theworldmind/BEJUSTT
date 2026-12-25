@@ -33,7 +33,7 @@ self.addEventListener("fetch", (e) => {
 });
 """
 import re as _re
-V = "115"  # bump to refresh browser caches after a change
+V = "116"  # bump to refresh browser caches after a change
 ROOT = Path(__file__).resolve().parent.parent
 LANGS = ["en", "tr", "fr", "it", "es", "de", "uk", "ro"]
 
@@ -70,7 +70,7 @@ GLOBE = ('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="cu
 WAKE = ('try{var h=document.documentElement;if(h.dataset.theme=="dark"&&!matchMedia("(prefers-reduced-motion: reduce)").matches)h.classList.add("waking")}catch(e){}')
 
 # coming from another page: the sky you left is there from the first moment (assets/earth.js draws on from it)
-STILL = ('try{var R=document.documentElement;if((localStorage.getItem("bj-lang")||"en")!="en"){R.classList.add("lg-wait");setTimeout(function(){R.classList.remove("lg-wait")},2500)}}catch(e){}'
+STILL = ('try{var R=document.documentElement;if((new URLSearchParams(location.search).get("lang")||localStorage.getItem("bj-lang-own")||"en")!="en"){R.classList.add("lg-wait");setTimeout(function(){R.classList.remove("lg-wait")},2500)}}catch(e){}'
          'try{var s=JSON.parse(sessionStorage.getItem("bj-sky")||"null");sessionStorage.removeItem("bj-sky");'
          'if(s&&Date.now()-s.at<12000&&Math.abs(s.w-innerWidth)<2&&s.day==(document.documentElement.dataset.theme=="light")){var K=document.documentElement,O=K.classList.contains("waking");if(!O){window.BJ_sky=s;K.classList.add("arrive")}'
          'var i=document.createElement("img");i.id=O?"bj-leave":"bj-still";i.alt="";i.src=s.img;i.className="depth earth on";i.style.cssText="object-fit:fill;height:"+s.h+"px;pointer-events:none;";document.body.prepend(i);setTimeout(function(){i.remove()},4000)}}catch(e){}')
