@@ -248,7 +248,7 @@
       if (!reduce) { const rdt = Math.min(.26, Math.max(0, raw)); pw += cl(pTo[0] - pw, -rdt / pTo[1], rdt / pTo[1]); fall = cl(fall + (pTo[2] ? rdt / 8.5 : -rdt / 1.5)); sun = sm((fall - .5) / .5);   // steady: city after city, and the sun only when the last one is lit
         }
       const dark = 1 - C.l; if (fall > 0 && dark > .01) { const T = V.land[narrow ? 1 : 0], f = sm(fall) * dark; C.r = C.r * Math.pow(T.r / C.r, f); const tp = (cur.y + cur.r) + ((T.y + T.r) - (cur.y + cur.r)) * f; C.y = tp - C.r; ["x", "lat", "a", "e", "dim"].forEach((q) => (C[q] += (T[q] - C[q]) * f)); }
-      const on = C.l + dark * (.56 * pw + .44 * Math.pow(pw, 9)); C.i += (1.05 - C.i) * sun * dark;
+      const on = C.l + dark * (.56 * pw + .44 * Math.pow(pw, 9)); C.i += (.34 - C.i) * sun * dark;
       gl.uniform1f(U.uOn, on);
       // it always turns, slowly and one way; a chosen country brings it round to that country
       const G = word ? cur.g : 0, Q = cur.h, F = Math.max(G, Q), who = Q > G ? land : word;
@@ -263,9 +263,9 @@
       const cx = C.x - mx * .008, cy = C.y + my * .006 - (wake ? 0 : (1 - rise) * .03), R = C.r * (1 + warp * .5);
       gl.uniform2f(U.uRes, cv.width, cv.height); gl.uniform1f(U.uPx, Math.min(cv.height, lh * 1.3));
       gl.uniform2f(U.uC, cx, cy); gl.uniform1f(U.uR, R); gl.uniform1f(U.uLat, lat * D); gl.uniform1f(U.uLon, lon * D);
-      gl.uniform1f(U.uAng, a); gl.uniform3f(U.uS, ...S); gl.uniform1f(U.uInt, Math.pow(rise, 1.4) * C.i); gl.uniform1f(U.uRise, rise);
+      gl.uniform1f(U.uAng, a); gl.uniform3f(U.uS, ...S); gl.uniform1f(U.uInt, Math.pow(rise, 1.4) * C.i); gl.uniform1f(U.uRise, rise * (1 - dark));   // no sun in the download place: only the soft line of air
       gl.uniform1f(U.uLit, 1.25 * lit * (1 + .9 * dark * pw)); gl.uniform1f(U.uDim, day ? .13 + .62 * Math.pow(C.dim, 3) : C.dim * (reduce || wake ? 1 : Math.min(1, .6 + t))); gl.uniform1f(U.uDay, day ? 1 : 0);
-      window.BJ_sun = { x: innerWidth / 2 + (cx + Math.cos(a) * R) * lh, y: lh / 2 - (cy + Math.sin(a) * R) * lh, k: sun * dark, h: lh };
+      window.BJ_limb = { x: innerWidth / 2 + cx * lh, y: lh / 2 - cy * lh, r: R * lh, k: fall * dark, h: lh };
       gl.uniform1f(U.uT, reduce ? 0 : t); gl.uniform1f(U.uDrift, reduce ? 0 : t * .0009 + scrollY / innerHeight * .02); gl.uniform1f(U.uPinA, pa); gl.uniform1f(U.uNeb, day ? 0 : C.n);
       const pv = spot ? vec(spot.p[0], spot.p[1]) : [0, 0, 1]; gl.uniform3f(U.uPin, ...pv);
       // the countries
