@@ -22,13 +22,13 @@
   <meta property="og:title" content="App — Bejustt">
   <meta property="og:description" content="Install the Bejustt app on iPhone, Android, Mac and PC.">
   <meta property="og:url" content="https://bejustt.org/app/">
-  <meta property="og:image" content="https://bejustt.org/assets/og.jpg?v=118">
+  <meta property="og:image" content="https://bejustt.org/assets/og.jpg?v=119">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://bejustt.org/assets/og.jpg?v=118">
-  <link rel="icon" type="image/png" href="../assets/favicon.png?v=118">
-  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=118">
+  <meta name="twitter:image" content="https://bejustt.org/assets/og.jpg?v=119">
+  <link rel="icon" type="image/png" href="../assets/favicon.png?v=119">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=119">
   <link rel="manifest" href="../manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -52,8 +52,8 @@
   <link rel="preload" href="../assets/fonts/cardo-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/earth/lights.jpg" as="image">
   <script>try{var t=localStorage.getItem("bj-theme")||"dark";if(t==="auto")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t;}catch(e){}if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)document.documentElement.classList.add("is-app");</script>
-  <link rel="stylesheet" href="../assets/style.css?v=118">
-  <link rel="stylesheet" href="../assets/earth.css?v=118">
+  <link rel="stylesheet" href="../assets/style.css?v=119">
+  <link rel="stylesheet" href="../assets/earth.css?v=119">
 </head>
 <body data-title="title.app" data-page="app">
 <script>try{var R=document.documentElement;if((new URLSearchParams(location.search).get("lang")||localStorage.getItem("bj-lang-own")||"en")!="en"){R.classList.add("lg-wait");setTimeout(function(){R.classList.remove("lg-wait")},2500)}}catch(e){}try{var s=JSON.parse(sessionStorage.getItem("bj-sky")||"null");sessionStorage.removeItem("bj-sky");if(s&&Date.now()-s.at<12000&&Math.abs(s.w-innerWidth)<2&&s.day==(document.documentElement.dataset.theme=="light")){var K=document.documentElement,O=K.classList.contains("waking");if(!O){window.BJ_sky=s;K.classList.add("arrive")}var i=document.createElement("img");i.id=O?"bj-leave":"bj-still";i.alt="";i.src=s.img;i.className="depth earth on";i.style.cssText="object-fit:fill;height:"+s.h+"px;pointer-events:none;";document.body.prepend(i);setTimeout(function(){i.remove()},4000)}}catch(e){}</script>
@@ -84,47 +84,10 @@
     <p class="dk-say" role="status" aria-live="polite"></p>
   </section>
 
-  <section class="section how-sec" id="how" data-earth="night">
-    <div class="wrap">
-      <h2 class="h-mid reveal" data-i18n="app.how">How to install</h2>
-      <div class="plat-grid">
-        <article class="plat reveal" data-plat="ios">
-          <span class="plat-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg></span>
-          <h3 data-i18n="app.ios.t">iPhone and iPad</h3>
-          <ol>
-            <li><b>1</b><span data-i18n="app.ios.1">Open this page in Safari and tap the Share button.</span></li>
-            <li><b>2</b><span data-i18n="app.ios.2">Scroll down and choose “Add to Home Screen”.</span></li>
-            <li><b>3</b><span data-i18n="app.ios.3">Tap “Add”. Bejustt appears on your home screen.</span></li>
-          </ol>
-        </article>
-        <article class="plat reveal d1" data-plat="android">
-          <span class="plat-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3.5"/><path d="M9 6.5h6"/></svg></span>
-          <h3 data-i18n="app.and.t">Android</h3>
-          <ol>
-            <li><b>1</b><span data-i18n="app.and.1">Open this page in Chrome and tap “Install the app”.</span></li>
-            <li><b>2</b><span data-i18n="app.and.2">Or open the ⋮ menu and choose “Install app”.</span></li>
-            <li><b>3</b><span data-i18n="app.and.3">Bejustt appears with your other apps.</span></li>
-          </ol>
-        </article>
-        <article class="plat reveal d2" data-plat="desktop">
-          <span class="plat-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8 20h8M12 16.5V20"/></svg></span>
-          <h3 data-i18n="app.desk.t">Mac and PC</h3>
-          <ol>
-            <li><b>1</b><span data-i18n="app.desk.1">In Chrome or Edge, click the install icon in the address bar.</span></li>
-            <li><b>2</b><span data-i18n="app.desk.2">In Safari on Mac, choose File → Add to Dock.</span></li>
-            <li><b>3</b><span data-i18n="app.desk.3">Bejustt opens in its own window.</span></li>
-          </ol>
-        </article>
-      </div>
-    </div>
-  </section>
-
   <!-- iOS install sheet -->
   <div class="ios-sheet" role="dialog" aria-modal="true" aria-labelledby="ios-t" hidden>
     <div class="ios-card glass-xl">
       <div class="grabber" aria-hidden="true"></div>
-      <img src="../assets/app-icon-360.png?v=118" alt="" width="72" height="72">
-      <h3 id="ios-t" data-i18n="app.ios.t">iPhone and iPad</h3>
       <div class="ios-demo" aria-hidden="true">
         <div class="ios-menu">
           <div class="im-row"><span class="im-ph"></span><i class="im-ic im-copy"></i></div>
@@ -133,12 +96,7 @@
         </div>
         <div class="ios-bar"><i class="ib-ic ib-back"></i><i class="ib-ic ib-fwd"></i><i class="ib-share"><svg viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M6 11H5v10h14V11h-1"/></svg></i><i class="ib-ic ib-book"></i><i class="ib-ic ib-tabs"></i></div>
       </div>
-      <p class="ios-line"><b data-i18n="app.tap">Tap</b> <svg class="ios-share-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M6 11H5v10h14V11h-1"/></svg> <span data-i18n="app.then">then “Add to Home Screen”</span></p>
-      <ol>
-        <li><b>1</b><span data-i18n="app.ios.1">Open this page in Safari and tap the Share button.</span></li>
-        <li><b>2</b><span data-i18n="app.ios.2">Scroll down and choose “Add to Home Screen”.</span></li>
-        <li><b>3</b><span data-i18n="app.ios.3">Tap “Add”. Bejustt appears on your home screen.</span></li>
-      </ol>
+      <p class="ios-line" id="ios-t"><b data-i18n="app.tap">Tap</b> <svg class="ios-share-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M6 11H5v10h14V11h-1"/></svg> <span data-i18n="app.then">then “Add to Home Screen”</span></p>
       <button class="btn btn-accent ios-close" type="button" data-i18n="lang.done">Done</button>
     </div>
     <span class="ios-arrow" aria-hidden="true"></span>
@@ -203,13 +161,13 @@
   </div>
 </div>
 
-<script src="../assets/earth.js?v=118"></script>
-<script src="../assets/i18n.js?v=118"></script>
-<script src="../assets/i18n-p.js?v=118"></script>
-<script src="../assets/site.js?v=118"></script>
-<script src="../assets/platform.js?v=118"></script>
-<script src="../assets/journey.js?v=118"></script>
-<script src="../assets/lumen.js?v=118"></script>
-<script src="../assets/oneside.js?v=118"></script>
+<script src="../assets/earth.js?v=119"></script>
+<script src="../assets/i18n.js?v=119"></script>
+<script src="../assets/i18n-p.js?v=119"></script>
+<script src="../assets/site.js?v=119"></script>
+<script src="../assets/platform.js?v=119"></script>
+<script src="../assets/journey.js?v=119"></script>
+<script src="../assets/lumen.js?v=119"></script>
+<script src="../assets/oneside.js?v=119"></script>
 </body>
 </html>

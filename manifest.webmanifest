@@ -97,5 +97,11 @@
         }
       ]
     }
+  ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://bejustt.org/manifest.webmanifest"
+    }
   ]
 }

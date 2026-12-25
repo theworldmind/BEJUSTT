@@ -763,13 +763,13 @@
   const isIOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), isAndroid = /Android/.test(UA);
   const appURL = (() => { const m = document.querySelector('link[rel="manifest"]'); return new URL("app/?install=1", m ? m.href : location.href).href; })();
   const toBrowser = () => {
-    if (isAndroid) { const u = new URL(appURL); location.href = `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(appURL + "&steps=1")};end`; return true; }
+    if (isAndroid) { const u = new URL(appURL); location.href = `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(appURL + "&chrome=0")};end`; return true; }
     if (isIOS) { location.href = "x-safari-" + appURL; return true; }
     return false;
   };
   // Android browsers that cannot install a web app hand over to Chrome, onto the same button; if Chrome is missing, the page comes back with the steps
   const chrome = /Chrome\/\d/.test(UA) && !/SamsungBrowser|OPR\/|EdgA|Firefox|HuaweiBrowser|MiuiBrowser|YaBrowser|UCBrowser|DuckDuckGo|Vivaldi|; wv\)/i.test(UA);
-  const noChrome = new URLSearchParams(location.search).get("steps") === "1", needsChrome = isAndroid && !chrome && !noChrome;
+  const noChrome = new URLSearchParams(location.search).get("chrome") === "0", needsChrome = isAndroid && !chrome && !noChrome;
   const promptSoon = (ms) => new Promise((res) => { if (deferred) return res(deferred); waiters.push(res); setTimeout(() => res(null), ms); });
   const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
   /* The download place: a dark Earth. When the download starts its lights come on city by city; when it is done the sun rises. */
@@ -791,16 +791,31 @@
     e.preventDefault(); if (a.dataset.busy || standalone) return; acted = true;
     if (!deferred && (inApp || needsChrome) && toBrowser()) return;
     if (isIOS && onApp) { openIOS(); return; }
+    const here = onApp || a.closest(".dk"), free = () => { delete a.dataset.busy; a.classList.remove("busy"); };
     a.dataset.busy = 1; a.classList.add("busy");
-    const ev = deferred || (isIOS || !("onbeforeinstallprompt" in window) ? null : await promptSoon(1500));
-    delete a.dataset.busy; a.classList.remove("busy");
-    if (!ev) { if (!onApp) location.href = appURL; else { say("app.other"); document.getElementById("how")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" }); } return; }
-    deferred = null;
-    try { ev.prompt(); const r = await ev.userChoice; if (r && r.outcome === "accepted") light("on"); } catch { if (!onApp) location.href = appURL; }
+    // 1. the browser's own window, at once
+    if (deferred) { free(); if (await ask()) return; }
+    // 2. the newer way (Chrome and Edge on computers), which needs no waiting either
+    else if (navigator.install) { try { await navigator.install(); light("on"); light("done"); return free(); } catch (x) { if (x && x.name === "AbortError") return free(); } }
+    if (!here || isIOS) { free(); location.href = appURL; return; }
+    // 3. the browser is not ready yet: wait for it in the dark, and go on by itself the moment it is
+    if ("onbeforeinstallprompt" in window) {
+      if (await installed()) { free(); light("done"); say("app.have"); return; }
+      say("app.wait"); const ev = await promptSoon(40000); free();
+      if (ev) { say(""); if (!(await ask())) say("app.again"); return; }
+      say("app.again"); return;
+    }
+    free(); say(/Macintosh/.test(UA) && !/Firefox/.test(UA) ? "app.desk.2" : "app.other");
   }, true);
+  // opens the browser's install window; false when the browser wants a fresh tap for it
+  async function ask() {
+    const ev = deferred; if (!ev) return false;
+    try { await ev.prompt(); } catch { return false; }
+    deferred = null; const r = await ev.userChoice.catch(() => null); if (r && r.outcome === "accepted") light("on"); return true;
+  }
+  async function installed() { try { return (await navigator.getInstalledRelatedApps()).length > 0; } catch { return false; } }
   addEventListener("appinstalled", () => { if (!litAt) light("on"); light("done"); });
   if (onApp) {
-    $$(".plat").forEach((p) => p.classList.toggle("here", p.dataset.plat === (isIOS ? "ios" : isAndroid ? "android" : "desktop")));
     if (standalone) { dk.classList.add("lit"); say("app.using"); const w = () => (window.BJ_power ? window.BJ_power("done") : setTimeout(w, 200)); w(); }
     else if (isIOS && !inApp && new URLSearchParams(location.search).get("install") === "1") setTimeout(openIOS, 900);
   }
