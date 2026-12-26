@@ -33,7 +33,7 @@ self.addEventListener("fetch", (e) => {
 });
 """
 import re as _re
-V = "130"  # bump to refresh browser caches after a change
+V = "131"  # bump to refresh browser caches after a change
 ROOT = Path(__file__).resolve().parent.parent
 LANGS = ["en", "tr", "fr", "it", "es", "de", "uk", "ro"]
 
@@ -42,7 +42,7 @@ PAGES = [
     ("home.html", "index.html", "", "title.home", "Bejustt — By law students, for law students",
      "Bejustt is a legal community founded by law students, for law students. A voice for those at the beginning of their journey in law.", "home"),
     ("magazine.html", "magazine/index.html", "../", "title.mag", "Magazine — Bejustt",
-     "The Bejustt Magazine: writing by law students from different countries. Issue 01 is in preparation.", "mag"),
+     "The Bejustt Magazine: writing by law students from different countries. The First Edition is in preparation.", "mag"),
     ("join.html", "join/index.html", "../", "title.join", "Team — Bejustt",
      "Bejustt was founded by Berkay Torun, a law student in Ankara. Meet the team and join it as a country representative, student writer or interviewer.", "join"),
     ("app.html", "app/index.html", "../", "title.app", "App — Bejustt",

@@ -460,6 +460,14 @@
     build(); light();
     document.addEventListener("bj:lang", () => { build(); light(); });
     onS(light);
+    // "Discover Bejustt": the page falls gently into this sentence, so it is read before anything is asked. A touch or the wheel stops it at once
+    document.querySelector("[data-discover]")?.addEventListener("click", (e) => {
+      e.preventDefault(); const r = sec.getBoundingClientRect(), from = scrollY, to = from + r.top + (r.height - innerHeight) * .93;
+      if (reduce) { scrollTo({ top: to, behavior: "instant" }); return; }
+      let on = true; const t0 = performance.now(), stop = () => { on = false; }, ev = ["wheel", "touchstart", "keydown", "pointerdown"]; ev.forEach((n) => addEventListener(n, stop, { once: true, passive: true }));
+      const go = (now) => { if (!on) return; const k = clamp((now - t0) / 2800), z = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; scrollTo({ top: from + (to - from) * z, behavior: "instant" }); if (k < 1) requestAnimationFrame(go); else ev.forEach((n) => removeEventListener(n, stop)); };
+      requestAnimationFrame(go);
+    });
   }
 
   /* ---------- Ice crackle (shared) ---------- */
@@ -845,7 +853,9 @@
     $$("#join, #download, .wd-end, .finale, #instagram").forEach((el) => jo.observe(el));
     // it never covers what you are reading: it steps aside while you scroll and returns when you pause
     let idle = true, idleT = 0;
-    const upd = () => dock.classList.toggle("on", idle && !closed && !footIn && !joinIn && scrollY > innerHeight * 1.3 && !document.body.classList.contains("lang-open"));
+    // on the home page nobody is asked to join before they have met us: who we are, the magazine and the countries come first
+    const lands = $("#borders"), met = () => lands ? lands.getBoundingClientRect().bottom < innerHeight * .6 : scrollY > innerHeight * 1.3;
+    const upd = () => dock.classList.toggle("on", idle && !closed && !footIn && !joinIn && met() && !document.body.classList.contains("lang-open"));
     onS(() => { idle = false; upd(); clearTimeout(idleT); idleT = setTimeout(() => { idle = true; upd(); }, 1400); }); upd();
     $(".jd-x", dock).addEventListener("click", () => { closed = true; try { sessionStorage.setItem("bj-dock", "0"); } catch {} upd(); snd.tap(); });
     $("a", dock).addEventListener("click", () => snd.tap());

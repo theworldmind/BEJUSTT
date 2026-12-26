@@ -22,9 +22,9 @@
     out.push(page((x) => {                                        // 0 the cover
       cover(x, im.cover, .5, 1, 1);
       if (im.logo) { const w = TW - M * 1.5; x.drawImage(im.logo, M * .75, 132, w, w * im.logo.height / im.logo.width); }
-      tag(x, say("issue"), M * .8, 88, 0, "#e8edf8"); tag(x, "by oneside", TW - M * .8, 88, 1, "#e8edf8");
-      text(x, say("tag"), M * .8, TH - 176, 820, 76, 1.12, { i: 1, c: "#fff", up: 1, max: 4 });
-      tag(x, say("soon"), M * .8, TH - 84, 0, "#e8edf8"); tag(x, "N° 01", TW - M * .8, TH - 84, 1, "#e8edf8");
+      tag(x, say("soon"), M * .8, 88, 0, "#e8edf8"); tag(x, "by oneside", TW - M * .8, 88, 1, "#e8edf8");
+      text(x, say("tag"), M * .8, TH - 196, 820, 62, 1.12, { i: 1, c: "#fff", up: 1, max: 4 });
+      text(x, say("issue"), M * .8, TH - 88, 900, 84, 1, { c: "#fff", max: 1 });
     }, "#04060c")); if (only) return out;
     out.push(page((x) => { cover(x, im.night, .28, .93, .60); const a = x.createLinearGradient(0, 0, 0, 760); a.addColorStop(0, "rgba(4,6,14,.75)"); a.addColorStop(1, "rgba(4,6,14,0)"); x.fillStyle = a; x.fillRect(0, 0, TW, 760); text(x, say("world"), M, 230, TW - M * 2, 92, 1.1, { c: "#fff", max: 5 }); }, "#04060c"));
     out.push(page((x) => {                                        // 2 contents

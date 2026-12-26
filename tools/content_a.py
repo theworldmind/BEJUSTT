@@ -77,7 +77,7 @@ k("tp.6", "International law", "Uluslararası hukuk", "Droit international", "Di
 k("tp.7", "Technology and law", "Teknoloji ve hukuk", "Technologie et droit", "Tecnologia e diritto", "Tecnología y Derecho", "Technologie und Recht", "Технології та право", "Tehnologie și drept")
 k("tp.8", "Legal education", "Hukuk eğitimi", "Enseignement du droit", "Formazione giuridica", "Educación jurídica", "Juristische Ausbildung", "Юридична освіта", "Educație juridică")
 k("pb.le", "Latest", "Son yayınlar", "Derniers textes", "Ultime uscite", "Lo último", "Neueste Beiträge", "Нові матеріали", "Cele mai noi")
-k("pb.lt", "Issue 01 is in preparation.", "İlk sayı hazırlanıyor.", "Le numéro 01 est en préparation.", "Il Numero 01 è in preparazione.", "El Número 01 está en preparación.", "Ausgabe 01 ist in Vorbereitung.", "Випуск 01 готується.", "Numărul 01 este în pregătire.")
+k("pb.lt", "The First Edition is in preparation.", "İlk sayı hazırlanıyor.", "La First Edition est en préparation.", "La First Edition è in preparazione.", "La First Edition está en preparación.", "Die First Edition ist in Vorbereitung.", "First Edition готується.", "First Edition este în pregătire.")
 k("pb.pe", "Editorial process", "Yayın süreci", "Processus éditorial", "Processo editoriale", "Proceso editorial", "Redaktioneller Ablauf", "Редакційний процес", "Procesul editorial")
 k("pb.ph", "Every piece, the same care.", "Her yazı aynı özenle.", "Chaque texte, le même soin.", "Ogni testo, la stessa cura.", "Cada texto, el mismo cuidado.", "Jeder Text, dieselbe Sorgfalt.", "Кожен текст — з однаковою увагою.", "Fiecare text, aceeași grijă.")
 k("pb.s1t", "Submission", "Gönderim", "Soumission", "Invio", "Envío", "Einreichung", "Подання", "Trimitere")
