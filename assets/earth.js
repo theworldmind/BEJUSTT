@@ -16,7 +16,7 @@
   precision highp float;
   uniform sampler2D uL, uD, uK, uM;
   uniform vec2 uRes, uC; uniform vec3 uS, uPin; 
-  uniform float uR, uLat, uLon, uAng, uInt, uRise, uLit, uDim, uDay, uT, uPinA, uDrift, uPx, uNeb, uFoc, uOn;
+  uniform float uR, uLat, uLon, uAng, uInt, uRise, uLit, uDim, uDay, uT, uPinA, uDrift, uPx, uNeb, uFoc, uOn, uOrb, uHead, uLen, uFull;
   out vec4 o;
   float h(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x*p.y); }
   vec3 stars(vec2 p){
@@ -45,6 +45,9 @@
     float ne = exp(-pow(ang/.24, 2.)), mid = exp(-pow(ang/.62, 2.)), far = exp(-pow(ang/1.5, 2.));
     float I = (.07 + .10*far)*mix(.55, 1., uOn) + uInt*(.05 + .50*far + .80*mid);
     vec3 blue = mix(vec3(.17, .49, 1.), vec3(.40, .34, 1.), uNeb), pale = mix(vec3(.54, .79, 1.), vec3(.80, .76, 1.), uNeb), gold = vec3(1., .74, .42), white = vec3(1., .95, .86);
+    // while the app is on its way, the line of air itself is the loading line: one soft arc of it travels round the dark world, and closes when it has arrived
+    float arc = 0.;
+    if (uOrb > .001) { float bk = mod(uHead + .5 - atan(q.y, q.x), 6.2831853); arc = uOrb*mix(smoothstep(0., .5, bk)*pow(clamp(1. - (bk - .5)/uLen, 0., 1.), 1.3)*1.12, .80, uFull); I *= 1. - .55*uOrb*(1. - uFull); }
     vec3 col = vec3(0.);
     if (r < 1. + aa) {
       vec3 n = vec3(q, sqrt(max(0., 1. - r*r)));
@@ -74,6 +77,7 @@
         col += night*m2*(mix(vec3(1., .62, .26), vec3(1., .88, .66), smoothstep(.5, 1.6, tn))*tn*1.7 + vec3(1., .56, .22)*(pow(G2, .8)*1.5 + pow(G, .9)*.8 + .16)); }
       float edge = exp(-(1. - r)/.018), edge2 = exp(-(1. - r)/.09);
       col += blue*(edge*.75 + edge2*.24)*I + pale*edge*mid*.45*uInt + gold*exp(-(1. - r)/.006)*ne*1.2*uInt;
+      if (arc > .001) col += arc*(blue*(edge*.95 + edge2*.34) + pale*exp(-(1. - r)/.007)*.75 + land*.55*exp(-(1. - r)/.30));
       // a new light on the planet (a piece has been published)
       if (uPinA > .001) { float a = acos(clamp(dot(normalize(vec3(sin(lon)*cos(lat), sin(lat), cos(lon)*cos(lat))), uPin), -1., 1.))*57.3;
         col += uPinA*vec3(1., .82, .52)*(exp(-a*a/1.1)*2.4 + exp(-a/3.4)*.55); }
@@ -84,7 +88,8 @@
       col *= ins;
     }
     float ou = max(0., r - 1.), out_ = 1. - ins;
-    vec3 air = pale*exp(-ou/.006)*I*.75 + blue*exp(-ou/.022)*I*.5 + blue*exp(-ou/.10)*(far*.4 + mid*.5)*.16*(.35 + uInt*.65) + gold*exp(-ou/.005)*ne*1.3*uInt;
+    vec3 air = pale*exp(-ou/.006)*I*.75 + blue*exp(-ou/.022)*I*.5 + blue*exp(-ou/.10)*(far*.4 + mid*.5)*.16*(.35 + uInt*.65) + gold*exp(-ou/.005)*ne*1.3*uInt
+      + arc*(pale*exp(-ou/.007)*1.25 + blue*exp(-ou/.024)*.75 + blue*exp(-ou/.11)*.13);
     if (uDay > .5) {
       vec3 sky = mix(vec3(.80, .885, .975), vec3(.965, .98, 1.), clamp(p.y + .5, 0., 1.));
       col += (sky + vec3(.10, .08, .03)*exp(-ou/.05))*out_;
@@ -212,8 +217,8 @@
     addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
     window.BJ_warp = () => { warpT = 1; };
     // downloading: the lights of the dark world come on ("on"), and when it is done the sun rises on it ("done")
-    let pw = 0, sun = 0, fall = 0, pTo = [0, 1.2, 0];
-    window.BJ_power = (st) => { pTo = st === "done" ? [1, 10, 1] : st === "on" ? [.9, 15, 0] : st === "half" ? [.5, 16, 0] : [0, 2, 0]; if (st && st !== "half") pw = Math.max(pw, .1); if (reduce) { pw = pTo[0]; sun = pTo[2]; redraw(); } };
+    let pw = 0, sun = 0, fall = 0, pTo = [0, 1.2, 0], orbTo = 0, orb = 0, head = 1.9, beat = 0, full = 0;
+    window.BJ_power = (st) => { pTo = st === "done" ? [1, 6.5, 1] : st === "half" ? [.5, 16, 0] : [0, 1.6, 0]; orbTo = st === "done" ? 2 : st === "on" || st === "wait" ? 1 : 0; if (reduce) { pw = pTo[0]; sun = pTo[2]; orb = orbTo === 1 ? 1 : 0; full = orb; redraw(); } };
     // a piece is published: a new light is lit on the planet, in the middle of what you see
     let view = { lat: 0, lon: 0 };
     window.BJ_light = (on) => { spot = on ? { p: [cl(view.lat + Math.asin(cl((-.40 - cur.y) / cur.r, -1, .985)) * 57.3, -60, 78), view.lon - cl(cur.x * 20, -12, 12)], at: performance.now() } : null; };
@@ -245,11 +250,17 @@
         turn = -105 * Math.pow(1 - cl(wt / 5.2), 2.4); sweep = sm((wt - 1.7) / 2.5); rise = .25 * sm(wt / 1.4) + .75 * sm((wt - 2.3) / 2.1); C.dim = cur.dim * sm(wt / 1.3);
         if (wt >= LONG) { wake = false; awake(); }
       }
-      if (!reduce) { const rdt = Math.min(.26, Math.max(0, raw)); pw += cl(pTo[0] - pw, -rdt / pTo[1], rdt / pTo[1]); fall = cl(fall + (pTo[2] ? rdt / 8.5 : -rdt / 1.5)); sun = sm((fall - .5) / .5);   // steady: city after city, and the sun only when the last one is lit
+      if (!reduce) { const rdt = Math.min(.26, Math.max(0, raw)); // the line first: it comes in, travels, and when the app has arrived it runs on until the ring is whole. Only then do the cities wake
+        const go = orbTo === 2, whole = !go || full > .97 || orb < .02; full = cl(full + (go ? rdt / 1.5 : -rdt / .8)); beat += rdt; head -= rdt * 2 * Math.PI / 3.1 * (1 - .6 * sm(full));
+        orb = cl(orb + (orbTo === 1 ? rdt / 1.3 : go ? (fall > .12 ? -rdt / 3.4 : 0) : -rdt / .9));
+        if (!pTo[2] || whole) pw += cl(pTo[0] - pw, -rdt / pTo[1], rdt / pTo[1]); fall = cl(fall + (pTo[2] ? (whole ? rdt / 8.5 : 0) : -rdt / 1.5)); sun = sm((fall - .5) / .5);   // steady: city after city, and the sun only when the last one is lit
         }
-      const dark = 1 - C.l; if (fall > 0 && dark > .01) { const T = V.land[narrow ? 1 : 0], f = sm(fall) * dark; C.r = C.r * Math.pow(T.r / C.r, f); const tp = (cur.y + cur.r) + ((T.y + T.r) - (cur.y + cur.r)) * f; C.y = tp - C.r; ["x", "lat", "a", "e", "dim"].forEach((q) => (C[q] += (T[q] - C[q]) * f)); }
+      const dark = 1 - C.l;
+      // the whole ring has to be seen: on a phone the camera steps back while it travels
+      { const fit = .425 * innerWidth / lh, b = Math.max(sm(orb), fall > 0 ? 1 : 0) * dark; if (C.r > fit) C.r += (fit - C.r) * b; }
+      if (fall > 0 && dark > .01) { const T = V.land[narrow ? 1 : 0], f = sm(fall) * dark; C.r = C.r * Math.pow(T.r / C.r, f); const tp = (cur.y + cur.r) + ((T.y + T.r) - (cur.y + cur.r)) * f; C.y = tp - C.r; ["x", "lat", "a", "e", "dim"].forEach((q) => (C[q] += (T[q] - C[q]) * f)); }
       const on = C.l + dark * (.56 * pw + .44 * Math.pow(pw, 9)); C.i += (.34 - C.i) * sun * dark;
-      gl.uniform1f(U.uOn, on);
+      gl.uniform1f(U.uOn, on); gl.uniform1f(U.uOrb, sm(orb) * dark); gl.uniform1f(U.uHead, head); gl.uniform1f(U.uLen, Math.min(5.7, 2.6 + 1.1 * Math.sin(beat * 1.45) + 2.6 * sm(full))); gl.uniform1f(U.uFull, sm(full));
       // it always turns, slowly and one way; a chosen country brings it round to that country
       const G = word ? cur.g : 0, Q = cur.h, F = Math.max(G, Q), who = Q > G ? land : word;
       if (!reduce && !held) spin += dt * TURN * (1 - F * .97);

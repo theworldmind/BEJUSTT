@@ -779,9 +779,9 @@
   const light = (st) => {
     if (!dk) return; clearTimeout(litT);
         if (st === "on") { litAt = performance.now(); litT = setTimeout(async () => { if (navigator.getInstalledRelatedApps && !(await installed())) await new Promise((ok) => setTimeout(ok, 15000)); if (!dk.classList.contains("lit")) light("done"); }, 25000); dk.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" }); }
-    dk.classList.toggle("lighting", st === "on"); dk.classList.toggle("lit", st === "done"); window.BJ_power?.(st);
-    document.documentElement.classList.toggle("arriving", st === "on" || st === "done"); if (st === "done") setTimeout(() => document.documentElement.classList.remove("arriving"), 24000);
-    if (st === "on") say("app.installing"); else if (st === "done") say(""); else if (st !== "half") say("");
+    dk.classList.toggle("lighting", st === "on" || st === "wait"); dk.classList.toggle("lit", st === "done"); window.BJ_power?.(st);
+    document.documentElement.classList.toggle("arriving", st === "on" || st === "wait" || st === "done"); if (st === "done") setTimeout(() => document.documentElement.classList.remove("arriving"), 24000);
+    if (st === "on") say("app.installing"); else if (st === "wait") say("app.wait"); else if (st === "done") say(""); else if (st !== "half") say("");
   };
   const openIOS = () => { sheetEl.hidden = false; sheetEl.classList.toggle("ipad", /iPad/.test(UA) || navigator.maxTouchPoints > 1 && !/iPhone/.test(UA)); snd.open(); light("half"); $(".ios-close", sheetEl).focus(); };
   sheetEl?.addEventListener("click", (e) => { if (e.target === sheetEl || e.target.closest(".ios-close")) { sheetEl.hidden = true; snd.tap(); light(""); } });
@@ -802,11 +802,11 @@
     // 3. the browser is not ready yet: wait for it in the dark, and go on by itself the moment it is
     if ("onbeforeinstallprompt" in window) {
       if (await installed()) { free(); light("done"); say("app.have"); return; }
-      say("app.wait"); let ev = await promptSoon(isAndroid && !handed ? 2600 : 40000);
+      light("wait"); let ev = await promptSoon(isAndroid && !handed ? 2600 : 40000);
       // no sign of it: this is Chrome inside another app, which cannot install. Go on in Chrome itself
-      if (!ev && isAndroid && !handed) { free(); say(""); if (toBrowser()) return; }
+      if (!ev && isAndroid && !handed) { free(); light(""); if (toBrowser()) return; }
       free();
-      say("");
+      light("");
       // asked for already: if the browser insists on a fresh touch, the next one anywhere is enough
       if (ev && !(await ask())) nextTouch();
       return;
