@@ -7,11 +7,14 @@
   precision highp float; uniform vec2 R, C; uniform vec4 B; uniform float Q, H, F, V, W; uniform sampler2D M; out vec4 o;
   // the name goes round behind the world: its two ends are near you, and letter by letter, evenly from both sides, it recedes to the U in the middle.
   // As it rises the curve opens (W: 1 to 0): the U comes forward, the ends step back, and what is left standing is the logo itself, straight and whole
+  // graphics chips round their own sin, asin and atan near zero, which split the letter in the middle: these are worked out by hand, the same on every device
   const float D = .4;
+  float sn(float a){ float q = a*a; return a*(1. - q/6.*(1. - q/20.*(1. - q/42.*(1. - q/72.*(1. - q/110.))))); }
+  float cs(float a){ float q = a*a; return 1. - q/2.*(1. - q/12.*(1. - q/30.*(1. - q/56.*(1. - q/90.*(1. - q/132.))))); }
   void main(){
-    vec2 p = vec2(gl_FragCoord.x, R.y - gl_FragCoord.y); float A = max(.002, 1.19*W), hc = B.w*A*(D + cos(A))/(sin(A)*(D + 1.)), x = (p.x - B.x)/B.z*2. - 1.;
+    vec2 p = vec2(gl_FragCoord.x, R.y - gl_FragCoord.y); float A = max(.002, 1.19*W), hc = B.w*A*(D + cs(A))/(sn(A)*(D + 1.)), x = (p.x - B.x)/B.z*2. - 1.;
     if (abs(x) > 1. || p.y < B.y - B.w || p.y > B.y + B.w*2.) { o = vec4(0.); return; }
-    float k = x*sin(A)/(D + cos(A)), th = atan(k) + asin(k*D/sqrt(1. + k*k)), near = (D + 1.)/(D + cos(th));   // where on the curve, and how much larger there
+    float k = x*sn(A)/(D + cs(A)), th = x*A; for (int i = 0; i < 4; i++) th -= (sn(th) - k*(D + cs(th)))/(cs(th) + k*sn(th)); float near = (D + 1.)/(D + cs(th));   // where on the curve, and how much larger there
     float dx = p.x - C.x, eye = B.y + B.w - hc*.74 + (Q - sqrt(max(0., Q*Q - dx*dx)))*(1. - F),   // it leaves the edge of the planet all along its length at once
        v = .26 + (p.y - eye)/(hc*near); vec2 t = vec2(th/A*.5 + .5, v);
     vec2 ts = vec2(textureSize(M, 0)); float dv = 1./(hc*near), l = max(0., log2(ts.y*dv) - .35);
