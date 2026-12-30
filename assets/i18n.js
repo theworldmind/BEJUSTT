@@ -482,7 +482,7 @@ window.BJ_initialLang = function () {
 (function () {
   const X = {
     en: {
-      "title.join": "Join — Bejustt", "title.privacy": "Privacy — Bejustt", "title.404": "Not found — Bejustt",
+      "title.join": "Founder Berkay Torun and the team — Bejustt", "title.privacy": "Privacy — Bejustt", "title.404": "Not found — Bejustt",
       "a11y.skip": "Skip to content", "nav.apply": "Apply", "lang.done": "Done", "foot.privacy": "Privacy",
       "th.dark": "Dark", "th.light": "Light", "th.auto": "Auto", "join.apply": "Apply now",
       "jp.e": "Join Bejustt", "jp.h": "Build it<br>with us.", "jp.sub": "We are in our founding period. The people who join now will shape what Bejustt becomes.",
@@ -510,7 +510,7 @@ window.BJ_initialLang = function () {
       "nf.e": "Error 404", "nf.h": "This page is<br>not in session.", "nf.p": "The page you are looking for does not exist or has moved.", "nf.btn": "Back to home",
     },
     tr: {
-      "title.join": "Katıl — Bejustt", "title.privacy": "Gizlilik — Bejustt", "title.404": "Bulunamadı — Bejustt",
+      "title.join": "Kurucu Berkay Torun ve ekip — Bejustt", "title.privacy": "Gizlilik — Bejustt", "title.404": "Bulunamadı — Bejustt",
       "a11y.skip": "İçeriğe geç", "nav.apply": "Başvur", "lang.done": "Bitti", "foot.privacy": "Gizlilik",
       "th.dark": "Koyu", "th.light": "Açık", "th.auto": "Otomatik", "join.apply": "Hemen başvur",
       "jp.e": "Bejustt’a katıl", "jp.h": "Birlikte<br>inşa edelim.", "jp.sub": "Kuruluş dönemindeyiz. Şimdi katılanlar Bejustt’ın neye dönüşeceğini belirleyecek.",

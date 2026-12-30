@@ -33,7 +33,7 @@ self.addEventListener("fetch", (e) => {
 });
 """
 import re as _re
-V = "131"  # bump to refresh browser caches after a change
+V = "132"  # bump to refresh browser caches after a change
 ROOT = Path(__file__).resolve().parent.parent
 LANGS = ["en", "tr", "fr", "it", "es", "de", "uk", "ro"]
 
@@ -43,7 +43,7 @@ PAGES = [
      "Bejustt is a legal community founded by law students, for law students. A voice for those at the beginning of their journey in law.", "home"),
     ("magazine.html", "magazine/index.html", "../", "title.mag", "Magazine — Bejustt",
      "The Bejustt Magazine: writing by law students from different countries. The First Edition is in preparation.", "mag"),
-    ("join.html", "join/index.html", "../", "title.join", "Team — Bejustt",
+    ("join.html", "join/index.html", "../", "title.join", "Founder Berkay Torun and the team — Bejustt",
      "Bejustt was founded by Berkay Torun, a law student in Ankara. Meet the team and join it as a country representative, student writer or interviewer.", "join"),
     ("app.html", "app/index.html", "../", "title.app", "App — Bejustt",
      "Install the Bejustt app on iPhone, Android, Mac and PC.", "app"),
@@ -156,7 +156,7 @@ OURS = """<div class="one-ours"><div class="wrap">
     <div class="ou-w"><a class="ou-n" href="%(me)sprojects/#oneside" data-me="oneside" target="_blank" rel="noopener" aria-label="oneside">%(star)s<span>one<b>side</b></span></a>
       <a class="ou-h" href="%(me)sprojects/#oneside" data-me="oneside" target="_blank" rel="noopener"><svg class="d" viewBox="0 0 150 70" aria-hidden="true"><path pathLength="1" d="M146 20C118 50 70 62 8 41"/><path pathLength="1" d="M27 29C20 34 14 38 7 41C15 46 22 52 27 60"/></svg><svg class="m" viewBox="0 0 64 74" aria-hidden="true"><path pathLength="1" d="M58 64C34 62 17 42 15 8"/><path pathLength="1" d="M4 22C9 17 12 12 15 7C20 12 25 16 31 19"/></svg><span data-i18n="tm.hand">Click to see our projects</span></a></div>
     <p data-i18n="tm.part">Bejustt is part of oneside, together with these projects.</p>
-    <div class="ou-p"><a href="%(me)sprojects/#nvny" data-me="nvny" target="_blank" rel="noopener"><img src="{R}assets/p-nvny.webp" alt="Ne Var Ne Yok" width="308" height="159"></a><a class="co" href="%(me)sprojects/#corpus" data-me="corpus" target="_blank" rel="noopener"><img src="{R}assets/p-corpus.webp" alt="" width="160" height="160"><span lang="tr">CORPUS IURIS GAZİ</span></a></div>
+    <div class="ou-p"><a href="%(me)sprojects/#nvny" data-me="nvny" target="_blank" rel="noopener"><img src="{R}assets/p-nvny.webp" alt="Ne Var Ne Yok" width="308" height="159"></a><a class="co" href="%(me)sprojects/#corpus" data-me="corpus" target="_blank" rel="noopener"><span lang="en">LAW SPHERE</span></a></div>
   </div></div>
 """ % {"me": "https://berkaytorun.nevarneyok.net.tr/", "star": '''<svg viewBox="-100 -100 200 200" aria-hidden="true"><g fill="currentColor"><path d="M0,100C4,25 25,4 100,0L0,0Z"/><path d="M0,-100C-4,-25 -25,-4 -100,0L0,0Z"/><path d="M-2.4-100h4.8v200h-4.8z"/><path d="M-100-2.4h200v4.8h-200z"/></g></svg>'''}
 
@@ -180,6 +180,7 @@ def footer(R, key=""):
       <img src="{R}assets/logo-sm.png" alt="Bejustt" width="113" height="27">
       <div data-i18n="foot.tag">A legal community founded by law students, for law students.</div>
       <div>© <span data-year></span> Bejustt</div>
+      <div><span data-i18n="tm.f">Founder</span>: <a href="https://berkaytorun.nevarneyok.net.tr/" data-me="" target="_blank" rel="noopener author">Berkay Torun</a></div>
     </div>
     <div class="f-side">
       <nav aria-label="Footer" class="f-cols">
@@ -237,16 +238,16 @@ def footer(R, key=""):
 JSONLD = """<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Bejustt",
 "url":"%s","logo":"%sassets/icon-512.png","description":"A legal community founded by law students, for law students.",
 "@id":"%s#organization","email":"bejustt@gmail.com","sameAs":["https://instagram.com/bejustt.law","https://www.linkedin.com/in/bejustt"],
-"founder":{"@type":"Person","@id":"https://berkaytorun.nevarneyok.net.tr/#berkay-torun","name":"Berkay Torun","url":"https://berkaytorun.nevarneyok.net.tr/","image":["https://bejustt.org/assets/berkay-torun-1x1.jpg","https://bejustt.org/assets/berkay-torun-4x3.jpg","https://bejustt.org/assets/berkay-torun-16x9.jpg"],"jobTitle":"Founder of Bejustt",
+"founder":{"@type":"Person","@id":"https://berkaytorun.nevarneyok.net.tr/#berkay-torun","name":"Berkay Torun","url":"https://berkaytorun.nevarneyok.net.tr/","image":"https://berkaytorun.nevarneyok.net.tr/assets/berkay-torun.jpg","jobTitle":"Founder of Bejustt",
 "sameAs":["https://www.linkedin.com/in/berkaytorun55","https://www.instagram.com/berkaytorun55","https://x.com/berkaytorun55"]}}</script>""" % (SITE, SITE, SITE)
 
 PROFILE = """<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","url":"%sjoin/","about":{"@id":"%s#organization"},
 "mainEntity":{"@type":"Person","@id":"https://berkaytorun.nevarneyok.net.tr/#berkay-torun","name":"Berkay Torun","jobTitle":"Founder of Bejustt","description":"Law student in Ankara and the founder of Bejustt.",
-"url":"https://berkaytorun.nevarneyok.net.tr/","image":["https://bejustt.org/assets/berkay-torun-1x1.jpg","https://bejustt.org/assets/berkay-torun-4x3.jpg","https://bejustt.org/assets/berkay-torun-16x9.jpg"],"worksFor":{"@id":"%s#organization"},
+"url":"https://berkaytorun.nevarneyok.net.tr/","image":"https://berkaytorun.nevarneyok.net.tr/assets/berkay-torun.jpg","worksFor":{"@id":"%s#organization"},
 "sameAs":["https://www.linkedin.com/in/berkaytorun55","https://www.instagram.com/berkaytorun55","https://x.com/berkaytorun55"]}}</script>""" % (SITE, SITE, SITE)
 
 JOIN_LOC = f"<loc>{SITE}join/</loc>"
-JOIN_IMG = "".join(f"<image:image><image:loc>{SITE}assets/{n}</image:loc></image:image>" for n in ("berkay-torun.webp", "berkay-torun-1x1.jpg", "berkay-torun-4x3.jpg", "berkay-torun-16x9.jpg"))
+JOIN_IMG = "".join(f"<image:image><image:loc>{SITE}assets/{n}</image:loc></image:image>" for n in ("berkay-torun.webp",))
 INTRO = ""  # no opening: the page is there at once
 
 
