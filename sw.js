@@ -1,6 +1,6 @@
-/* Bejustt service worker — v132 */
-const C = "bejustt-132";
-const CORE = ["./", "magazine/", "join/", "app/", "studio/", "assets/style.css?v=132", "assets/site.js?v=132", "assets/i18n.js?v=132", "assets/earth.css?v=132", "assets/earth.js?v=132", "assets/earth/lights.jpg", "assets/earth/day.jpg", "assets/earth/clouds.jpg"];
+/* Bejustt service worker — v133 */
+const C = "bejustt-133";
+const CORE = ["./", "magazine/", "join/", "app/", "studio/", "assets/style.css?v=133", "assets/site.js?v=133", "assets/i18n.js?v=133", "assets/earth.css?v=133", "assets/earth.js?v=133", "assets/earth/lights.jpg", "assets/earth/day.jpg", "assets/earth/clouds.jpg"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(C).then((c) => c.addAll(CORE).catch(() => {})).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("message", (e) => { if (e.data === "skip") self.skipWaiting(); });
